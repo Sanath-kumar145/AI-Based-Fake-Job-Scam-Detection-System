@@ -114,6 +114,15 @@ class FakeCollection:
                 candidate = copy.deepcopy(doc)
                 if "$set" in update:
                     candidate.update(copy.deepcopy(update["$set"]))
+                if "$inc" in update:
+                    for field, delta in update["$inc"].items():
+                        current = candidate.get(field, 0)
+                        if current is None:
+                            current = 0
+                        candidate[field] = current + delta
+                if "$unset" in update:
+                    for field in update["$unset"]:
+                        candidate.pop(field, None)
                 self._check_unique(candidate, ignore_id=doc["_id"])
                 doc.clear()
                 doc.update(candidate)
@@ -586,3 +595,187 @@ def test_role_based_authorization(client: FlaskClient, fake_db: FakeDatabase) ->
     admin_resp = client.get("/api/users/admin-check", headers=_auth_header(admin_token))
     assert admin_resp.status_code == 200
     assert admin_resp.get_json()["data"]["role"] == ROLE_ADMIN
+
+
+# ---------------------------------------------------------------------------
+# Phase 3D.4B – JWT session invalidation regression tests
+# ---------------------------------------------------------------------------
+
+
+def test_password_change_invalidates_old_jwt_and_sets_audit_timestamp(
+    client: FlaskClient, fake_db: FakeDatabase
+) -> None:
+    """Changing password immediately revokes prior JWTs and allows new login."""
+    _register_sample_user(client)
+    old_token = _login_user(client).get_json()["data"]["access_token"]
+    assert client.get("/api/auth/me", headers=_auth_header(old_token)).status_code == 200
+
+    change_resp = client.put(
+        "/api/users/change-password",
+        headers=_auth_header(old_token),
+        json={"current_password": "ExamplePassword123", "new_password": "NewPassword456"},
+    )
+    assert change_resp.status_code == 200
+
+    # Prior JWT must be rejected immediately (same second, no iat race).
+    me_old = client.get("/api/auth/me", headers=_auth_header(old_token))
+    assert me_old.status_code == 401
+    assert me_old.get_json()["success"] is False
+
+    stored = fake_db[USERS_COLLECTION].find_one({"email": "user@example.com"})
+    assert stored is not None
+    assert stored["token_version"] == 1
+    assert isinstance(stored.get("password_changed_at"), datetime)
+
+    # New login immediately works in the same second.
+    new_token = _login_user(client, password="NewPassword456").get_json()["data"]["access_token"]
+    assert client.get("/api/auth/me", headers=_auth_header(new_token)).status_code == 200
+
+
+def test_password_reset_invalidates_multiple_existing_jwts(
+    client: FlaskClient, fake_db: FakeDatabase, fake_email: RecordingEmailService
+) -> None:
+    """Resetting password invalidates all prior sessions while keeping reset single-use."""
+    _register_sample_user(client)
+    tok_desktop = _login_user(client).get_json()["data"]["access_token"]
+    tok_mobile = _login_user(client).get_json()["data"]["access_token"]
+
+    assert client.get("/api/auth/me", headers=_auth_header(tok_desktop)).status_code == 200
+    assert client.get("/api/auth/me", headers=_auth_header(tok_mobile)).status_code == 200
+
+    client.post("/api/auth/forgot-password", json={"email": "user@example.com"})
+    raw_token = _extract_token_from_link(fake_email.messages[0][1])
+
+    reset_resp = client.post(
+        "/api/auth/reset-password",
+        json={"token": raw_token, "new_password": "ResetPassword789"},
+    )
+    assert reset_resp.status_code == 200
+
+    # Both pre-reset tokens must fail immediately.
+    assert client.get("/api/auth/me", headers=_auth_header(tok_desktop)).status_code == 401
+    assert client.get("/api/auth/me", headers=_auth_header(tok_mobile)).status_code == 401
+
+    # Single-use reset token still rejects reuse.
+    assert (
+        client.post(
+            "/api/auth/reset-password",
+            json={"token": raw_token, "new_password": "ThirdPassword999"},
+        ).status_code
+        == 400
+    )
+
+    stored = fake_db[USERS_COLLECTION].find_one({"email": "user@example.com"})
+    assert stored is not None
+    assert stored["token_version"] == 1
+    assert isinstance(stored.get("password_changed_at"), datetime)
+
+    fresh_token = _login_user(client, password="ResetPassword789").get_json()["data"]["access_token"]
+    assert client.get("/api/auth/me", headers=_auth_header(fresh_token)).status_code == 200
+
+
+def test_password_change_does_not_affect_other_user_sessions(client: FlaskClient) -> None:
+    """User A changing password never invalidates User B's active JWT."""
+    _register_sample_user(client, email="alice@example.com")
+    _register_sample_user(client, email="bob@example.com")
+
+    token_a = _login_user(client, email="alice@example.com").get_json()["data"]["access_token"]
+    token_b = _login_user(client, email="bob@example.com").get_json()["data"]["access_token"]
+
+    resp = client.put(
+        "/api/users/change-password",
+        headers=_auth_header(token_a),
+        json={"current_password": "ExamplePassword123", "new_password": "AliceNewPassword1"},
+    )
+    assert resp.status_code == 200
+    assert client.get("/api/auth/me", headers=_auth_header(token_a)).status_code == 401
+    assert client.get("/api/auth/me", headers=_auth_header(token_b)).status_code == 200
+
+
+def test_legacy_user_and_legacy_jwt_compatibility_and_invalidation(
+    app: Flask, client: FlaskClient, fake_db: FakeDatabase
+) -> None:
+    """Legacy users/JWTs lacking token_version and tv stay valid until password change."""
+    reg = _register_sample_user(client, email="legacy@example.com")
+    user_id = reg.get_json()["data"]["user"]["id"]
+
+    # Simulate legacy MongoDB record without token_version.
+    fake_db[USERS_COLLECTION].update_one(
+        {"email": "legacy@example.com"},
+        {"$unset": {"token_version": ""}},
+    )
+
+    # Simulate legacy JWT without 'tv' claim.
+    with app.app_context():
+        legacy_token = create_access_token(
+            identity=user_id,
+            additional_claims={"role": "user"},
+        )
+
+    assert client.get("/api/auth/me", headers=_auth_header(legacy_token)).status_code == 200
+
+    # Password change increments missing token_version (0 -> 1) and invalidates legacy token.
+    change_resp = client.put(
+        "/api/users/change-password",
+        headers=_auth_header(legacy_token),
+        json={"current_password": "ExamplePassword123", "new_password": "LegacyNewPassword1"},
+    )
+    assert change_resp.status_code == 200
+    assert client.get("/api/auth/me", headers=_auth_header(legacy_token)).status_code == 401
+
+    stored = fake_db[USERS_COLLECTION].find_one({"email": "legacy@example.com"})
+    assert stored is not None and stored["token_version"] == 1
+
+
+@pytest.mark.parametrize("bad_tv", ["1", "0", True, False, None, 1.5])
+def test_malformed_tv_claim_rejected_with_401(
+    app: Flask, client: FlaskClient, bad_tv: Any
+) -> None:
+    """Non-integer or boolean 'tv' claims must fail closed with HTTP 401."""
+    reg = _register_sample_user(client, email="badtv@example.com")
+    user_id = reg.get_json()["data"]["user"]["id"]
+
+    with app.app_context():
+        tampered = create_access_token(
+            identity=user_id,
+            additional_claims={"role": "user", "tv": bad_tv},
+        )
+
+    resp = client.get("/api/auth/me", headers=_auth_header(tampered))
+    assert resp.status_code == 401
+    assert resp.get_json()["success"] is False
+
+
+def test_logout_blocklist_does_not_increment_token_version(
+    client: FlaskClient, fake_db: FakeDatabase
+) -> None:
+    """Explicit logout revokes only that token JTI without invalidating sibling sessions."""
+    _register_sample_user(client, email="logouttv@example.com")
+    tok1 = _login_user(client, email="logouttv@example.com").get_json()["data"]["access_token"]
+    tok2 = _login_user(client, email="logouttv@example.com").get_json()["data"]["access_token"]
+
+    assert client.post("/api/auth/logout", headers=_auth_header(tok1)).status_code == 200
+    assert client.get("/api/auth/me", headers=_auth_header(tok1)).status_code == 401
+    assert client.get("/api/auth/me", headers=_auth_header(tok2)).status_code == 200
+
+    stored = fake_db[USERS_COLLECTION].find_one({"email": "logouttv@example.com"})
+    assert stored is not None and stored["token_version"] == 0
+
+
+def test_internal_session_fields_not_exposed_in_serialized_user(
+    client: FlaskClient,
+) -> None:
+    """token_version and password_changed_at never leak in auth/profile responses."""
+    reg = _register_sample_user(client, email="privacy@example.com")
+    reg_user = reg.get_json()["data"]["user"]
+    assert "token_version" not in reg_user
+    assert "password_changed_at" not in reg_user
+
+    token = _login_user(client, email="privacy@example.com").get_json()["data"]["access_token"]
+    me_user = client.get("/api/auth/me", headers=_auth_header(token)).get_json()["data"]["user"]
+    assert "token_version" not in me_user
+    assert "password_changed_at" not in me_user
+
+    prof_user = client.get("/api/users/profile", headers=_auth_header(token)).get_json()["data"]["user"]
+    assert "token_version" not in prof_user
+    assert "password_changed_at" not in prof_user

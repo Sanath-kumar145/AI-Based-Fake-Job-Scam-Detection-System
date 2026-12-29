@@ -49,6 +49,20 @@ export async function login({ email, password }) {
   };
 }
 
+export async function googleLogin(idToken) {
+  // Never decode or trust Google token claims client-side; send straight to backend.
+  const response = await apiRequest('/auth/google', {
+    method: 'POST',
+    body: { id_token: idToken },
+    skipUnauthorizedHandler: true,
+  });
+  return {
+    ...response,
+    accessToken: response?.data?.access_token || '',
+    user: normalizeUser(response?.data?.user),
+  };
+}
+
 export async function logout() {
   return apiRequest('/auth/logout', {
     method: 'POST',
@@ -66,4 +80,20 @@ export async function getCurrentUser() {
     ...response,
     user: normalizeUser(response?.data?.user),
   };
+}
+
+export async function forgotPassword(email) {
+  return apiRequest('/auth/forgot-password', {
+    method: 'POST',
+    body: { email },
+    skipUnauthorizedHandler: true,
+  });
+}
+
+export async function resetPassword({ token, new_password }) {
+  return apiRequest('/auth/reset-password', {
+    method: 'POST',
+    body: { token, new_password },
+    skipUnauthorizedHandler: true,
+  });
 }

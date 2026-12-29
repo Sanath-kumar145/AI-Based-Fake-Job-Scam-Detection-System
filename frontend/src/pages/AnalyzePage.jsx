@@ -11,22 +11,20 @@ import {
   ShieldAlert,
   Sparkles,
 } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
 import { SAMPLE_GENUINE_JOB, SAMPLE_SCAM_JOB } from '../data/mockData';
 
 const ANALYSIS_STEPS = [
-  'Parsing job text & extracting key entities...',
-  'Scanning NLP patterns for payment & scam keywords...',
-  'Checking SSL/HTTPS, domain match & suspicious TLDs...',
-  'Computing ML fraud risk score & salary anomaly index...',
+  'Sending job details securely to backend API...',
+  'Running payment, fee & keyword rule checks...',
+  'Inspecting URL, TLD, shortener & email domain metadata...',
+  'Saving analysis report to your account...',
 ];
 
 export default function AnalyzePage() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { user } = useAuth();
-  const { analyzeJob } = useData();
+  const { createAnalysis } = useData();
 
   const [activeTab, setActiveTab] = useState(
     location.state?.mode === 'url' ? 'url' : 'text'
@@ -43,14 +41,7 @@ export default function AnalyzePage() {
   const [jobUrl, setJobUrl] = useState('');
   const [error, setError] = useState('');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
-  const [stepIndex, setStepIndex] = useState(0);
-  const timersRef = useRef([]);
-
-  useEffect(() => {
-    return () => {
-      timersRef.current.forEach(clearTimeout);
-    };
-  }, []);
+  const submittingRef = useRef(false);
 
   // Apply prefill passed from Landing Page quick-input
   useEffect(() => {
@@ -76,45 +67,62 @@ export default function AnalyzePage() {
     setError('');
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submittingRef.current || isAnalyzing) return;
     setError('');
 
+    let payload;
     if (activeTab === 'text') {
       if (!form.jobDescription.trim() && !form.jobTitle.trim()) {
         setError('Please enter at least a job title or paste the job description.');
         return;
       }
+      payload = {
+        source_type: 'text',
+        job_title: form.jobTitle.trim() || null,
+        company_name: form.companyName.trim() || null,
+        website: form.website.trim() || null,
+        contact_email: form.contactEmail.trim() || null,
+        salary_range: form.salaryRange.trim() || null,
+        application_link: form.applicationLink.trim() || null,
+        job_description: form.jobDescription.trim(),
+      };
     } else {
-      if (!jobUrl.trim()) {
+      const trimmedUrl = jobUrl.trim();
+      if (!trimmedUrl) {
         setError('Please enter a job posting URL to analyze.');
         return;
       }
-      if (!/^(https?:\/\/)?[\w.-]+\.[a-z]{2,}/i.test(jobUrl.trim())) {
-        setError('Please enter a valid web URL (e.g. https://company.com/careers/role).');
+      if (!/^https?:\/\/\S+\.\S+/i.test(trimmedUrl)) {
+        setError(
+          'Please enter a valid URL starting with http:// or https:// (e.g. https://company.com/careers/role).'
+        );
         return;
       }
+      payload = {
+        source_type: 'url',
+        job_url: trimmedUrl,
+      };
     }
 
+    submittingRef.current = true;
     setIsAnalyzing(true);
-    setStepIndex(0);
-
-    const payload =
-      activeTab === 'text'
-        ? { ...form, mode: 'text', userId: user?.id }
-        : { jobUrl: jobUrl.trim(), mode: 'url', userId: user?.id };
-
-    timersRef.current.forEach(clearTimeout);
-    timersRef.current = [
-      setTimeout(() => setStepIndex(1), 550),
-      setTimeout(() => setStepIndex(2), 1150),
-      setTimeout(() => setStepIndex(3), 1750),
-      setTimeout(() => {
-        const result = analyzeJob(payload);
-        setIsAnalyzing(false);
-        navigate(`/results/${result.id}`);
-      }, 2350),
-    ];
+    try {
+      const result = await createAnalysis(payload);
+      if (result?.id) {
+        navigate(`/results/${result.id}`, { state: { analysis: result } });
+      } else {
+        setError('Analysis completed, but no report ID was returned.');
+      }
+    } catch (err) {
+      setError(
+        err?.message || 'Unable to analyze job listing right now. Please try again.'
+      );
+    } finally {
+      submittingRef.current = false;
+      setIsAnalyzing(false);
+    }
   };
 
   return (
@@ -126,7 +134,7 @@ export default function AnalyzePage() {
             Analyze a Job Listing
           </h1>
           <p className="mt-1 text-sm text-[#475569]">
-            Submit complete job details or paste a URL to run NLP keyword, domain, and ML fraud risk checks.
+            Submit complete job details or a URL to run backend rules-based scam, domain, and email checks.
           </p>
         </div>
 
@@ -134,16 +142,18 @@ export default function AnalyzePage() {
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
+            disabled={isAnalyzing}
             onClick={() => applySample(SAMPLE_SCAM_JOB)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-1.5 text-xs font-semibold text-[#DC2626] hover:bg-[#FEE2E2] transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-1.5 text-xs font-semibold text-[#DC2626] hover:bg-[#FEE2E2] transition-colors disabled:opacity-50"
           >
             <ShieldAlert className="h-3.5 w-3.5" />
             Try Scam Sample
           </button>
           <button
             type="button"
+            disabled={isAnalyzing}
             onClick={() => applySample(SAMPLE_GENUINE_JOB)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-1.5 text-xs font-semibold text-[#047857] hover:bg-[#D1FAE5] transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-1.5 text-xs font-semibold text-[#047857] hover:bg-[#D1FAE5] transition-colors disabled:opacity-50"
           >
             <CheckCircle2 className="h-3.5 w-3.5" />
             Try Genuine Sample
@@ -151,7 +161,7 @@ export default function AnalyzePage() {
         </div>
       </div>
 
-      {/* Animated Loading State */}
+      {/* Loading State */}
       {isAnalyzing ? (
         <div className="card p-10 sm:p-14 text-center space-y-6">
           <div className="mx-auto relative flex h-20 w-20 items-center justify-center">
@@ -162,39 +172,23 @@ export default function AnalyzePage() {
 
           <div>
             <h2 className="text-xl font-bold text-[#0F172A]">
-              Analyzing keywords, company domain &amp; ML risk...
+              Running backend rules-based analysis...
             </h2>
             <p className="mt-1.5 text-sm text-[#475569]">
-              {ANALYSIS_STEPS[stepIndex]}
+              Please wait while your report is scored and saved securely.
             </p>
           </div>
 
           <div className="max-w-md mx-auto space-y-2 text-left pt-2">
-            {ANALYSIS_STEPS.map((label, idx) => {
-              const done = idx < stepIndex;
-              const current = idx === stepIndex;
-              return (
-                <div
-                  key={label}
-                  className={`flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-xs font-medium transition-all border ${
-                    done
-                      ? 'bg-[#ECFDF5] border-[#A7F3D0] text-[#047857]'
-                      : current
-                      ? 'bg-[#EEF2FF] border-[#C7D2FE] text-[#4F46E5]'
-                      : 'bg-[#F8FAFC] border-[#E2E8F0] text-[#94A3B8]'
-                  }`}
-                >
-                  {done ? (
-                    <CheckCircle2 className="h-4 w-4 shrink-0" />
-                  ) : current ? (
-                    <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
-                  ) : (
-                    <span className="h-4 w-4 rounded-full border border-current shrink-0" />
-                  )}
-                  <span>{label}</span>
-                </div>
-              );
-            })}
+            {ANALYSIS_STEPS.map((label) => (
+              <div
+                key={label}
+                className="flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-xs font-medium border bg-[#EEF2FF] border-[#C7D2FE] text-[#4F46E5]"
+              >
+                <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
+                <span>{label}</span>
+              </div>
+            ))}
           </div>
         </div>
       ) : (
@@ -370,7 +364,7 @@ export default function AnalyzePage() {
                     />
                   </div>
                   <p className="mt-2 text-xs text-[#64748B]">
-                    JobShield AI inspects SSL certificates, domain age heuristics, TLD abuse reputation, and URL shorteners.
+                    URL mode currently analyzes URL metadata only (protocol, domain, shorteners, and suspicious TLDs). External webpage content is not fetched.
                   </p>
                 </div>
 
@@ -408,6 +402,7 @@ export default function AnalyzePage() {
             <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3 pt-4 border-t border-[#F1F5F9]">
               <button
                 type="button"
+                disabled={isAnalyzing}
                 onClick={() => {
                   setForm({
                     jobTitle: '',
@@ -425,9 +420,9 @@ export default function AnalyzePage() {
               >
                 Clear Form
               </button>
-              <button type="submit" className="btn-primary !px-6">
+              <button type="submit" disabled={isAnalyzing} className="btn-primary !px-6">
                 <ScanSearch className="h-4 w-4" />
-                <span>Run AI Scam Analysis</span>
+                <span>Run Scam Analysis</span>
               </button>
             </div>
           </form>

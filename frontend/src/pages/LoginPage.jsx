@@ -12,10 +12,11 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import BrandLogo from '../components/BrandLogo';
+import GoogleSignInButton from '../components/GoogleSignInButton';
 import { useAuth } from '../context/AuthContext';
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { login, googleLogin } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -25,8 +26,29 @@ export default function LoginPage() {
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isGoogleSubmitting, setIsGoogleSubmitting] = useState(false);
 
   const infoMessage = location.state?.registeredMessage || '';
+  const isBusy = isSubmitting || isGoogleSubmitting;
+
+  const redirectAfterAuth = (authenticatedUser) => {
+    const intendedPath = location.state?.from;
+    const analyzePrefill = location.state?.analyzePrefill;
+    const analyzeMode = location.state?.analyzeMode;
+
+    if (authenticatedUser.role === 'admin') {
+      navigate('/admin', { replace: true });
+    } else if (intendedPath === '/analyze') {
+      navigate('/analyze', {
+        replace: true,
+        state: { mode: analyzeMode, prefill: analyzePrefill },
+      });
+    } else if (intendedPath && intendedPath !== '/admin') {
+      navigate(intendedPath, { replace: true });
+    } else {
+      navigate('/dashboard', { replace: true });
+    }
+  };
 
   const validate = () => {
     const next = {};
@@ -41,7 +63,7 @@ export default function LoginPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (isSubmitting) return;
+    if (isBusy) return;
     setServerError('');
     if (!validate()) return;
 
@@ -52,27 +74,26 @@ export default function LoginPage() {
         password,
       });
       if (!authenticatedUser) return;
-
-      const intendedPath = location.state?.from;
-      const analyzePrefill = location.state?.analyzePrefill;
-      const analyzeMode = location.state?.analyzeMode;
-
-      if (authenticatedUser.role === 'admin') {
-        navigate(intendedPath === '/admin' ? '/admin' : '/admin', { replace: true });
-      } else if (intendedPath === '/analyze') {
-        navigate('/analyze', {
-          replace: true,
-          state: { mode: analyzeMode, prefill: analyzePrefill },
-        });
-      } else if (intendedPath && intendedPath !== '/admin') {
-        navigate(intendedPath, { replace: true });
-      } else {
-        navigate('/dashboard', { replace: true });
-      }
+      redirectAfterAuth(authenticatedUser);
     } catch (err) {
       setServerError(err?.message || 'Unable to sign in. Please try again.');
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleGoogleCredential = async (idToken) => {
+    if (isBusy) return;
+    setServerError('');
+    setIsGoogleSubmitting(true);
+    try {
+      const authenticatedUser = await googleLogin(idToken);
+      if (!authenticatedUser) return;
+      redirectAfterAuth(authenticatedUser);
+    } catch (err) {
+      setServerError(err?.message || 'Unable to sign in with Google. Please try again.');
+    } finally {
+      setIsGoogleSubmitting(false);
     }
   };
 
@@ -178,9 +199,17 @@ export default function LoginPage() {
             </div>
 
             <div>
-              <label htmlFor="login-password" className="label-text">
-                Password
-              </label>
+              <div className="flex items-center justify-between mb-1.5">
+                <label htmlFor="login-password" className="label-text !mb-0">
+                  Password
+                </label>
+                <Link
+                  to="/forgot-password"
+                  className="text-xs font-semibold text-[#4F46E5] hover:underline"
+                >
+                  Forgot password?
+                </Link>
+              </div>
               <div className="relative">
                 <Lock className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#94A3B8]" />
                 <input
@@ -215,7 +244,7 @@ export default function LoginPage() {
 
             <button
               type="submit"
-              disabled={isSubmitting}
+              disabled={isBusy}
               className="btn-primary w-full !py-3 mt-2"
             >
               {isSubmitting ? (
@@ -230,6 +259,25 @@ export default function LoginPage() {
                 </>
               )}
             </button>
+
+            <div className="relative py-1">
+              <div className="absolute inset-0 flex items-center" aria-hidden="true">
+                <div className="w-full border-t border-[#E2E8F0]" />
+              </div>
+              <div className="relative flex justify-center text-xs">
+                <span className="bg-white px-2.5 text-[#64748B] font-medium">
+                  or continue with
+                </span>
+              </div>
+            </div>
+
+            <GoogleSignInButton
+              context="signin"
+              disabled={isSubmitting}
+              loading={isGoogleSubmitting}
+              onCredential={handleGoogleCredential}
+              onError={(msg) => setServerError(msg)}
+            />
           </form>
 
           <p className="mt-6 text-center text-sm text-[#475569]">

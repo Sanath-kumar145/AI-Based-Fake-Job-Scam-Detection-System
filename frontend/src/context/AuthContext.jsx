@@ -83,6 +83,21 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
+  const googleLogin = useCallback(async (idToken) => {
+    if (authBusyRef.current) return null;
+    authBusyRef.current = true;
+    try {
+      const result = await authService.googleLogin(idToken);
+      if (result.accessToken) {
+        setAccessToken(result.accessToken);
+      }
+      setUser(result.user);
+      return result.user;
+    } finally {
+      authBusyRef.current = false;
+    }
+  }, []);
+
   const register = useCallback(async ({ full_name, email, phone, password }) => {
     if (authBusyRef.current) return null;
     authBusyRef.current = true;
@@ -139,6 +154,7 @@ export function AuthProvider({ children }) {
         isAuthenticated: Boolean(user),
         isAdmin: user?.role === 'admin',
         login,
+        googleLogin,
         register,
         logout,
         refreshProfile,

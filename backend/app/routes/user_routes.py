@@ -1,8 +1,9 @@
 """User profile and role-protected routes blueprint (/api/users/*)."""
 
-from flask import Blueprint, g
+from flask import Blueprint, current_app, g
 from flask_jwt_extended import get_jwt_identity
 
+from app.extensions import limiter, user_or_ip_rate_limit_key
 from app.middleware.auth_middleware import auth_required, role_required
 from app.models.user_model import ROLE_ADMIN
 from app.services.auth_service import change_user_password, update_user_profile
@@ -38,6 +39,10 @@ def put_profile():
 
 @user_bp.put("/change-password")
 @auth_required
+@limiter.limit(
+    lambda: current_app.config["RATE_LIMIT_CHANGE_PASSWORD"],
+    key_func=user_or_ip_rate_limit_key,
+)
 def put_change_password():
     """Change the authenticated user's password after verifying current password."""
     payload, err = get_json_object()

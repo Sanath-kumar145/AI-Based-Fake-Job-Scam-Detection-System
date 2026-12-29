@@ -1,182 +1,383 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
-import {
-  INITIAL_ANALYSES,
-  INITIAL_NOTIFICATIONS,
-  INITIAL_REPORTS,
-  INITIAL_USERS,
-} from '../data/mockData';
-import { runJobAnalysis } from '../utils/analyzer';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
+import * as analysisService from '../services/analysisService';
+import * as notificationService from '../services/notificationService';
+import * as reportService from '../services/reportService';
+import { useAuth } from './AuthContext';
 
-const STORAGE_KEYS = {
-  analyses: 'jobshield_analyses_v1',
-  reports: 'jobshield_reports_v1',
-  notifications: 'jobshield_notifications_v1',
-  users: 'jobshield_users_v1',
+const EMPTY_SUMMARY = {
+  total: 0,
+  genuine: 0,
+  suspicious: 0,
+  highRisk: 0,
+  avgRiskScore: 0,
 };
 
-function readStorage(key, fallback) {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : fallback;
-  } catch {
-    return fallback;
-  }
-}
+const EMPTY_NOTIFICATION_PAGINATION = {
+  page: 1,
+  limit: 20,
+  total: 0,
+  totalPages: 0,
+};
 
 const DataContext = createContext(null);
 
 export function DataProvider({ children }) {
-  const [analyses, setAnalyses] = useState(() =>
-    readStorage(STORAGE_KEYS.analyses, INITIAL_ANALYSES)
+  const { user, loading: authLoading, isAuthenticated } = useAuth();
+  const currentUserId = user?.id || null;
+
+  // Real per-user analyses loaded strictly from the Flask API (never seeded mock data).
+  const [analyses, setAnalyses] = useState([]);
+  const [analysisSummary, setAnalysisSummary] = useState(EMPTY_SUMMARY);
+  const [analysesLoading, setAnalysesLoading] = useState(false);
+  const [analysesError, setAnalysesError] = useState('');
+  const requestSeqRef = useRef(0);
+  const reportSeqRef = useRef(0);
+  const notifSeqRef = useRef(0);
+  const unreadSeqRef = useRef(0);
+
+  // Real per-user reports loaded strictly from the Flask API (never seeded mock data).
+  const [reports, setReports] = useState([]);
+  const [reportsLoading, setReportsLoading] = useState(false);
+  const [reportsError, setReportsError] = useState('');
+
+  // Real per-user notifications loaded strictly from the Flask API (never seeded mock data).
+  const [notifications, setNotifications] = useState([]);
+  const [notificationsPagination, setNotificationsPagination] = useState(
+    EMPTY_NOTIFICATION_PAGINATION
   );
-  const [reports, setReports] = useState(() =>
-    readStorage(STORAGE_KEYS.reports, INITIAL_REPORTS)
+  const [notificationsAllTotal, setNotificationsAllTotal] = useState(0);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [notificationsLoading, setNotificationsLoading] = useState(false);
+  const [notificationsError, setNotificationsError] = useState('');
+
+  // Immediately clear user-specific analysis, report, and notification state on logout or account switch.
+  useEffect(() => {
+    requestSeqRef.current += 1;
+    reportSeqRef.current += 1;
+    notifSeqRef.current += 1;
+    unreadSeqRef.current += 1;
+    setAnalyses([]);
+    setAnalysisSummary(EMPTY_SUMMARY);
+    setAnalysesError('');
+    setAnalysesLoading(false);
+    setReports([]);
+    setReportsError('');
+    setReportsLoading(false);
+    setNotifications([]);
+    setNotificationsPagination(EMPTY_NOTIFICATION_PAGINATION);
+    setNotificationsAllTotal(0);
+    setUnreadCount(0);
+    setNotificationsError('');
+    setNotificationsLoading(false);
+  }, [currentUserId, isAuthenticated]);
+
+  const refreshUnreadCount = useCallback(async () => {
+    if (authLoading || !isAuthenticated) {
+      setUnreadCount(0);
+      return 0;
+    }
+
+    const seq = ++unreadSeqRef.current;
+    try {
+      const count = await notificationService.getUnreadCount();
+      if (seq === unreadSeqRef.current) {
+        setUnreadCount(count);
+      }
+      return count;
+    } catch {
+      return null;
+    }
+  }, [authLoading, isAuthenticated]);
+
+  const refreshNotifications = useCallback(
+    async ({ filter = 'all', page = 1, limit = 20 } = {}) => {
+      if (authLoading || !isAuthenticated) {
+        setNotifications([]);
+        setNotificationsPagination(EMPTY_NOTIFICATION_PAGINATION);
+        setNotificationsAllTotal(0);
+        setUnreadCount(0);
+        return null;
+      }
+
+      const seq = ++notifSeqRef.current;
+      // Bump unreadSeqRef so an older in-flight unread-count call cannot overwrite fresher list data.
+      unreadSeqRef.current += 1;
+      setNotificationsLoading(true);
+      setNotificationsError('');
+      try {
+        const result = await notificationService.getNotifications({
+          filter,
+          page,
+          limit,
+        });
+        if (seq === notifSeqRef.current) {
+          setNotifications(result.items);
+          setNotificationsPagination(result.pagination);
+          setUnreadCount(result.unreadCount);
+          if (filter === 'all') {
+            setNotificationsAllTotal(result.pagination.total);
+          }
+        }
+        return result;
+      } catch (err) {
+        if (seq === notifSeqRef.current) {
+          // Preserve existing notifications on current page when refresh fails.
+          setNotificationsError(err?.message || 'Unable to load notifications.');
+        }
+        throw err;
+      } finally {
+        if (seq === notifSeqRef.current) {
+          setNotificationsLoading(false);
+        }
+      }
+    },
+    [authLoading, isAuthenticated]
   );
-  const [notifications, setNotifications] = useState(() =>
-    readStorage(STORAGE_KEYS.notifications, INITIAL_NOTIFICATIONS)
-  );
-  const [users, setUsers] = useState(() =>
-    readStorage(STORAGE_KEYS.users, INITIAL_USERS)
-  );
 
+  // Hydrate unread badge once auth is ready, and refresh lightly when the tab becomes visible.
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEYS.analyses, JSON.stringify(analyses));
-    } catch {}
-  }, [analyses]);
+    if (authLoading || !isAuthenticated) return undefined;
+    refreshUnreadCount();
 
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEYS.reports, JSON.stringify(reports));
-    } catch {}
-  }, [reports]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEYS.notifications, JSON.stringify(notifications));
-    } catch {}
-  }, [notifications]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(users));
-    } catch {}
-  }, [users]);
-
-  const analyzeJob = (input) => {
-    const result = runJobAnalysis(input);
-    setAnalyses((prev) => [result, ...prev]);
-    // Push matching alert notification
-    const newNotif = {
-      id: `ntf-${Date.now().toString().slice(-5)}`,
-      title:
-        result.riskScore >= 70
-          ? 'High-Risk Scam Detected'
-          : result.riskScore >= 40
-          ? 'Suspicious Posting Flagged'
-          : 'Scan Complete: Potentially Genuine',
-      message: `"${result.jobTitle}" at ${result.companyName} scored ${result.riskScore}/100 (${result.classification}).`,
-      type: result.riskScore >= 70 ? 'danger' : result.riskScore >= 40 ? 'warning' : 'success',
-      read: false,
-      createdAt: result.analyzedAt,
-      link: `/results/${result.id}`,
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        refreshUnreadCount();
+      }
     };
-    setNotifications((prev) => [newNotif, ...prev]);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, [authLoading, isAuthenticated, currentUserId, refreshUnreadCount]);
+
+  const refreshAnalyses = useCallback(
+    async (params = { page: 1, limit: 6 }) => {
+      if (!isAuthenticated) {
+        setAnalyses([]);
+        setAnalysisSummary(EMPTY_SUMMARY);
+        return null;
+      }
+
+      const seq = ++requestSeqRef.current;
+      setAnalysesLoading(true);
+      setAnalysesError('');
+      try {
+        const result = await analysisService.getAnalyses(params);
+        if (seq === requestSeqRef.current) {
+          setAnalyses(result.items);
+          setAnalysisSummary(result.summary);
+        }
+        return result;
+      } catch (err) {
+        if (seq === requestSeqRef.current) {
+          setAnalysesError(err?.message || 'Unable to load analyses.');
+        }
+        throw err;
+      } finally {
+        if (seq === requestSeqRef.current) {
+          setAnalysesLoading(false);
+        }
+      }
+    },
+    [isAuthenticated]
+  );
+
+  const createAnalysis = useCallback(async (payload) => {
+    const result = await analysisService.createAnalysis(payload);
+    if (result) {
+      setAnalyses((prev) => [result, ...prev.filter((item) => item.id !== result.id)].slice(0, 6));
+      setAnalysisSummary((prev) => {
+        const nextTotal = prev.total + 1;
+        const nextGenuine = prev.genuine + (result.riskScore < 40 ? 1 : 0);
+        const nextSuspicious =
+          prev.suspicious + (result.riskScore >= 40 && result.riskScore < 70 ? 1 : 0);
+        const nextHighRisk = prev.highRisk + (result.riskScore >= 70 ? 1 : 0);
+        const nextAvg = Math.round(
+          (prev.avgRiskScore * prev.total + result.riskScore) / nextTotal
+        );
+        return {
+          total: nextTotal,
+          genuine: nextGenuine,
+          suspicious: nextSuspicious,
+          highRisk: nextHighRisk,
+          avgRiskScore: nextAvg,
+        };
+      });
+    }
     return result;
-  };
+  }, []);
 
-  const getAnalysisById = (id) => analyses.find((a) => a.id === id) || null;
+  const deleteAnalysis = useCallback(
+    async (analysisId) => {
+      const response = await analysisService.deleteAnalysis(analysisId);
+      setAnalyses((prev) => prev.filter((item) => item.id !== analysisId));
+      // Re-sync exact counts from backend.
+      try {
+        await refreshAnalyses({ page: 1, limit: 6 });
+      } catch {
+        // Ignore background refresh error; caller handles UI feedback.
+      }
+      return response;
+    },
+    [refreshAnalyses]
+  );
 
-  const submitReport = ({ scanId, reason, details, reportedBy, reporterEmail }) => {
-    const scan = analyses.find((a) => a.id === scanId);
-    const newReport = {
-      id: `rep-${Date.now().toString().slice(-4)}`,
-      scanId,
-      jobTitle: scan?.jobTitle || 'Reported Listing',
-      companyName: scan?.companyName || 'Unknown Company',
-      reportedBy: reportedBy || 'JobShield User',
-      reporterEmail: reporterEmail || 'user@example.com',
-      riskScore: scan?.riskScore ?? 75,
-      reason,
-      details,
-      status: 'Pending',
-      submittedAt: new Date().toISOString(),
-      adminNotes: '',
-    };
-    setReports((prev) => [newReport, ...prev]);
+  const getAnalysisById = useCallback(
+    (id) => analyses.find((a) => a.id === id) || null,
+    [analyses]
+  );
+
+  const markAnalysisReported = useCallback((analysisId) => {
+    if (!analysisId) return;
     setAnalyses((prev) =>
-      prev.map((a) => (a.id === scanId ? { ...a, reported: true } : a))
+      prev.map((a) => (a.id === analysisId ? { ...a, reported: true } : a))
     );
-    setNotifications((prev) => [
-      {
-        id: `ntf-${Date.now().toString().slice(-5)}`,
-        title: 'Report Submitted Successfully',
-        message: `Your report for "${newReport.jobTitle}" (${newReport.companyName}) is queued for admin review.`,
-        type: 'info',
-        read: false,
-        createdAt: new Date().toISOString(),
-        link: `/results/${scanId}`,
-      },
-      ...prev,
-    ]);
-    return newReport;
-  };
+  }, []);
 
-  const updateReportStatus = (reportId, status) => {
-    setReports((prev) =>
-      prev.map((r) => (r.id === reportId ? { ...r, status } : r))
-    );
-  };
+  const refreshMyReports = useCallback(
+    async (params = { page: 1, limit: 10 }) => {
+      if (!isAuthenticated) {
+        setReports([]);
+        return null;
+      }
 
-  const updateReportNotes = (reportId, adminNotes) => {
-    setReports((prev) =>
-      prev.map((r) => (r.id === reportId ? { ...r, adminNotes } : r))
-    );
-  };
+      const seq = ++reportSeqRef.current;
+      setReportsLoading(true);
+      setReportsError('');
+      try {
+        const result = await reportService.getMyReports(params);
+        if (seq === reportSeqRef.current) {
+          setReports(result.items);
+        }
+        return result;
+      } catch (err) {
+        if (seq === reportSeqRef.current) {
+          setReportsError(err?.message || 'Unable to load reports.');
+        }
+        throw err;
+      } finally {
+        if (seq === reportSeqRef.current) {
+          setReportsLoading(false);
+        }
+      }
+    },
+    [isAuthenticated]
+  );
 
-  const markNotificationRead = (id) => {
+  const submitReport = useCallback(
+    async (payload) => {
+      const created = await reportService.submitReport(payload);
+      if (created) {
+        setReports((prev) => [
+          created,
+          ...prev.filter((item) => item.id !== created.id),
+        ]);
+      }
+      if (payload?.analysis_id) {
+        markAnalysisReported(payload.analysis_id);
+      }
+      // Backend auto-creates a confirmation notification on successful report submission.
+      refreshUnreadCount();
+      return created;
+    },
+    [markAnalysisReported, refreshUnreadCount]
+  );
+
+  const markNotificationRead = useCallback(async (id) => {
+    const seq = ++unreadSeqRef.current;
+    const updated = await notificationService.markNotificationRead(id);
+    if (seq !== unreadSeqRef.current) {
+      return updated;
+    }
+
+    let wasUnread = false;
     setNotifications((prev) =>
-      prev.map((n) => (n.id === id ? { ...n, read: true } : n))
+      prev.map((n) => {
+        if (n.id === id) {
+          if (!n.read) wasUnread = true;
+          return updated || { ...n, read: true };
+        }
+        return n;
+      })
     );
-  };
+    if (wasUnread) {
+      setUnreadCount((prev) => Math.max(0, prev - 1));
+    } else {
+      refreshUnreadCount();
+    }
+    return updated;
+  }, [refreshUnreadCount]);
 
-  const markAllNotificationsRead = () => {
-    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
-  };
+  const markAllNotificationsRead = useCallback(async () => {
+    unreadSeqRef.current += 1;
+    const result = await notificationService.markAllNotificationsRead();
+    setNotifications((prev) =>
+      prev.map((n) => ({
+        ...n,
+        read: true,
+        readAt: n.readAt || new Date().toISOString(),
+      }))
+    );
+    setUnreadCount(result.unreadCount);
+    return result;
+  }, []);
 
-  const deleteNotification = (id) => {
+  const deleteNotification = useCallback(async (id) => {
+    let wasUnread = false;
+    setNotifications((prev) => {
+      const target = prev.find((n) => n.id === id);
+      if (target && !target.read) wasUnread = true;
+      return prev;
+    });
+
+    await notificationService.deleteNotification(id);
     setNotifications((prev) => prev.filter((n) => n.id !== id));
-  };
-
-  const toggleUserStatus = (userId) => {
-    setUsers((prev) =>
-      prev.map((u) =>
-        u.id === userId
-          ? { ...u, status: u.status === 'Suspended' ? 'Active' : 'Suspended' }
-          : u
-      )
-    );
-  };
-
-  const unreadCount = notifications.filter((n) => !n.read).length;
+    setNotificationsPagination((prev) => ({
+      ...prev,
+      total: Math.max(0, prev.total - 1),
+    }));
+    setNotificationsAllTotal((prev) => Math.max(0, prev - 1));
+    if (wasUnread) {
+      setUnreadCount((prev) => Math.max(0, prev - 1));
+    }
+    refreshUnreadCount();
+  }, [refreshUnreadCount]);
 
   return (
     <DataContext.Provider
       value={{
         analyses,
+        analysisSummary,
+        analysesLoading,
+        analysesError,
         reports,
+        reportsLoading,
+        reportsError,
         notifications,
-        users,
+        notificationsPagination,
+        notificationsAllTotal,
+        notificationsLoading,
+        notificationsError,
         unreadCount,
-        analyzeJob,
+        refreshAnalyses,
+        createAnalysis,
+        deleteAnalysis,
         getAnalysisById,
+        markAnalysisReported,
+        refreshMyReports,
         submitReport,
-        updateReportStatus,
-        updateReportNotes,
+        refreshNotifications,
+        refreshUnreadCount,
         markNotificationRead,
         markAllNotificationsRead,
         deleteNotification,
-        toggleUserStatus,
       }}
     >
       {children}

@@ -20,3 +20,14 @@ dist/
 # IDE
 .vscode/
 .idea/
+
+# ML datasets and generated model artifacts
+backend/ml/dataset/*
+!backend/ml/dataset/.gitkeep
+backend/ml/artifacts/*
+!backend/ml/artifacts/.gitkeep
+*.joblib
+!backend/ml/artifacts/job_scam_pipeline.joblib
+!backend/ml/artifacts/serving_aligned_pipeline.joblib
+*.pkl
+*.pickle

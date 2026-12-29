@@ -1,65 +1,107 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  AlertCircle,
   ArrowRight,
   ChevronLeft,
   ChevronRight,
   Filter,
+  Loader2,
   RotateCcw,
   ScanSearch,
   Search,
+  Trash2,
 } from 'lucide-react';
 import RiskBadge from '../components/RiskBadge';
+import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
+import { getAnalyses } from '../services/analysisService';
 import { formatDate, getRiskMeta } from '../utils/theme';
 
 const PAGE_SIZE = 6;
 
 export default function HistoryPage() {
-  const { analyses } = useData();
+  const { user } = useAuth();
+  const { deleteAnalysis } = useData();
+
+  const [items, setItems] = useState([]);
+  const [pagination, setPagination] = useState({
+    page: 1,
+    limit: PAGE_SIZE,
+    total: 0,
+    totalPages: 1,
+  });
+  const [totalAll, setTotalAll] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [deletingId, setDeletingId] = useState('');
+
   const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedQuery, setDebouncedQuery] = useState('');
   const [riskFilter, setRiskFilter] = useState('all');
   const [dateFilter, setDateFilter] = useState('all');
   const [page, setPage] = useState(1);
 
-  const filtered = useMemo(() => {
-    const now = new Date('2026-12-28T15:30:00+05:30').getTime();
-    return analyses.filter((item) => {
-      const q = searchQuery.trim().toLowerCase();
-      const matchesSearch =
-        !q ||
-        item.jobTitle.toLowerCase().includes(q) ||
-        item.companyName.toLowerCase().includes(q) ||
-        item.contactEmail.toLowerCase().includes(q) ||
-        item.id.toLowerCase().includes(q);
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setDebouncedQuery(searchQuery.trim());
+    }, 250);
+    return () => window.clearTimeout(timer);
+  }, [searchQuery]);
 
-      const matchesRisk =
-        riskFilter === 'all' ||
-        (riskFilter === 'genuine' && item.riskScore < 40) ||
-        (riskFilter === 'suspicious' && item.riskScore >= 40 && item.riskScore < 70) ||
-        (riskFilter === 'high' && item.riskScore >= 70);
+  const fetchHistory = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const result = await getAnalyses({
+        page,
+        limit: PAGE_SIZE,
+        q: debouncedQuery,
+        risk: riskFilter,
+        days: dateFilter,
+      });
+      setItems(result.items);
+      setPagination(result.pagination);
+      setTotalAll(result.summary.total);
+    } catch (err) {
+      setError(err?.message || 'Unable to load analysis history.');
+    } finally {
+      setLoading(false);
+    }
+  }, [page, debouncedQuery, riskFilter, dateFilter, user?.id]);
 
-      let matchesDate = true;
-      if (dateFilter !== 'all') {
-        const days = Number(dateFilter);
-        const itemTime = new Date(item.analyzedAt).getTime();
-        matchesDate = now - itemTime <= days * 24 * 60 * 60 * 1000;
-      }
-
-      return matchesSearch && matchesRisk && matchesDate;
-    });
-  }, [analyses, searchQuery, riskFilter, dateFilter]);
-
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const safePage = Math.min(page, totalPages);
-  const paginated = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
+  useEffect(() => {
+    fetchHistory();
+  }, [fetchHistory]);
 
   const resetFilters = () => {
     setSearchQuery('');
+    setDebouncedQuery('');
     setRiskFilter('all');
     setDateFilter('all');
     setPage(1);
   };
+
+  const handleDelete = async (analysisId) => {
+    if (deletingId) return;
+    setDeletingId(analysisId);
+    setError('');
+    try {
+      await deleteAnalysis(analysisId);
+      if (items.length === 1 && page > 1) {
+        setPage((p) => p - 1);
+      } else {
+        await fetchHistory();
+      }
+    } catch (err) {
+      setError(err?.message || 'Unable to delete analysis.');
+    } finally {
+      setDeletingId('');
+    }
+  };
+
+  const totalPages = Math.max(1, pagination.totalPages);
+  const safePage = Math.min(page, totalPages);
 
   return (
     <div className="space-y-6">
@@ -69,7 +111,7 @@ export default function HistoryPage() {
             Analysis History &amp; Search
           </h1>
           <p className="mt-1 text-sm text-[#475569]">
-            Search, filter, and revisit all past job scam inspections stored in your workspace.
+            Search, filter, revisit, or delete past job scam analyses saved to your account.
           </p>
         </div>
         <Link to="/analyze" className="btn-primary self-start sm:self-auto">
@@ -144,7 +186,7 @@ export default function HistoryPage() {
         <div className="mt-3 flex items-center justify-between text-xs text-[#64748B] pt-3 border-t border-[#F1F5F9]">
           <span className="inline-flex items-center gap-1.5">
             <Filter className="h-3.5 w-3.5" />
-            Showing <strong className="text-[#0F172A]">{filtered.length}</strong> of {analyses.length} records
+            Showing <strong className="text-[#0F172A]">{pagination.total}</strong> of {totalAll} records
           </span>
           <span>
             Page <strong className="text-[#0F172A]">{safePage}</strong> of {totalPages}
@@ -152,17 +194,40 @@ export default function HistoryPage() {
         </div>
       </div>
 
+      {error && (
+        <div className="flex items-center gap-2 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-sm text-[#DC2626]">
+          <AlertCircle className="h-4 w-4 shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
+
       {/* Table */}
       <div className="card overflow-hidden">
-        {paginated.length === 0 ? (
+        {loading ? (
+          <div className="p-12 flex flex-col items-center justify-center gap-3">
+            <Loader2 className="h-6 w-6 animate-spin text-[#4F46E5]" />
+            <p className="text-sm text-[#475569]">Loading analysis history...</p>
+          </div>
+        ) : items.length === 0 ? (
           <div className="p-12 text-center">
-            <p className="text-base font-bold text-[#0F172A]">No matching analyses found</p>
-            <p className="mt-1 text-sm text-[#475569]">
-              Try adjusting your search query or clearing filters.
+            <p className="text-base font-bold text-[#0F172A]">
+              {totalAll === 0 ? 'No analyses saved yet' : 'No matching analyses found'}
             </p>
-            <button type="button" onClick={resetFilters} className="btn-secondary mt-4">
-              Reset Filters
-            </button>
+            <p className="mt-1 text-sm text-[#475569]">
+              {totalAll === 0
+                ? 'Submit your first job posting or URL to start building your scan history.'
+                : 'Try adjusting your search query or clearing filters.'}
+            </p>
+            {totalAll === 0 ? (
+              <Link to="/analyze" className="btn-primary mt-4 inline-flex">
+                <ScanSearch className="h-4 w-4" />
+                Analyze a Job
+              </Link>
+            ) : (
+              <button type="button" onClick={resetFilters} className="btn-secondary mt-4">
+                Reset Filters
+              </button>
+            )}
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -175,11 +240,11 @@ export default function HistoryPage() {
                   <th className="py-3 px-4">Status</th>
                   <th className="py-3 px-4">Flags</th>
                   <th className="py-3 px-4">Date</th>
-                  <th className="py-3 px-6 text-right">Report</th>
+                  <th className="py-3 px-6 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#F1F5F9] text-sm">
-                {paginated.map((scan) => {
+                {items.map((scan) => {
                   const meta = getRiskMeta(scan.riskScore);
                   return (
                     <tr key={scan.id} className="hover:bg-[#F8FAFC] transition-colors">
@@ -195,7 +260,7 @@ export default function HistoryPage() {
                         </span>
                       </td>
                       <td className="py-3.5 px-4 font-mono text-xs text-[#64748B] whitespace-nowrap">
-                        {scan.id}
+                        {scan.id.slice(-8)}
                       </td>
                       <td className="py-3.5 px-4">
                         <span
@@ -215,13 +280,28 @@ export default function HistoryPage() {
                         {formatDate(scan.analyzedAt)}
                       </td>
                       <td className="py-3.5 px-6 text-right">
-                        <Link
-                          to={`/results/${scan.id}`}
-                          className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0F172A] hover:border-[#C7D2FE] hover:bg-[#EEF2FF] hover:text-[#4F46E5] transition-colors"
-                        >
-                          Inspect
-                          <ArrowRight className="h-3 w-3" />
-                        </Link>
+                        <div className="inline-flex items-center gap-1.5">
+                          <Link
+                            to={`/results/${scan.id}`}
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0F172A] hover:border-[#C7D2FE] hover:bg-[#EEF2FF] hover:text-[#4F46E5] transition-colors"
+                          >
+                            Inspect
+                            <ArrowRight className="h-3 w-3" />
+                          </Link>
+                          <button
+                            type="button"
+                            disabled={deletingId === scan.id}
+                            onClick={() => handleDelete(scan.id)}
+                            aria-label={`Delete analysis ${scan.jobTitle}`}
+                            className="inline-flex items-center justify-center rounded-lg border border-[#E2E8F0] bg-white p-1.5 text-[#94A3B8] hover:border-[#FECACA] hover:bg-[#FEF2F2] hover:text-[#DC2626] transition-colors disabled:opacity-50"
+                          >
+                            {deletingId === scan.id ? (
+                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                            ) : (
+                              <Trash2 className="h-3.5 w-3.5" />
+                            )}
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   );
@@ -232,16 +312,16 @@ export default function HistoryPage() {
         )}
 
         {/* Pagination Controls */}
-        {filtered.length > PAGE_SIZE && (
+        {pagination.total > PAGE_SIZE && (
           <div className="flex items-center justify-between border-t border-[#E2E8F0] bg-[#F8FAFC] px-6 py-3">
             <p className="text-xs text-[#64748B]">
               Rows {(safePage - 1) * PAGE_SIZE + 1}–
-              {Math.min(safePage * PAGE_SIZE, filtered.length)} of {filtered.length}
+              {Math.min(safePage * PAGE_SIZE, pagination.total)} of {pagination.total}
             </p>
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
-                disabled={safePage === 1}
+                disabled={safePage === 1 || loading}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#475569] hover:bg-[#F8FAFC] disabled:opacity-40 disabled:cursor-not-allowed"
               >
@@ -254,6 +334,7 @@ export default function HistoryPage() {
                   <button
                     key={pageNum}
                     type="button"
+                    disabled={loading}
                     onClick={() => setPage(pageNum)}
                     className={`h-8 w-8 rounded-lg text-xs font-bold transition-colors ${
                       safePage === pageNum
@@ -267,7 +348,7 @@ export default function HistoryPage() {
               })}
               <button
                 type="button"
-                disabled={safePage === totalPages}
+                disabled={safePage === totalPages || loading}
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#475569] hover:bg-[#F8FAFC] disabled:opacity-40 disabled:cursor-not-allowed"
               >

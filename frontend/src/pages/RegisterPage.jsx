@@ -14,12 +14,13 @@ import {
   User,
 } from 'lucide-react';
 import BrandLogo from '../components/BrandLogo';
+import GoogleSignInButton from '../components/GoogleSignInButton';
 import { useAuth } from '../context/AuthContext';
 
 const PHONE_ALLOWED_REGEX = /^\+?[\d\s\-()]{7,20}$/;
 
 export default function RegisterPage() {
-  const { register } = useAuth();
+  const { register, googleLogin } = useAuth();
   const navigate = useNavigate();
 
   const [form, setForm] = useState({
@@ -33,6 +34,8 @@ export default function RegisterPage() {
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isGoogleSubmitting, setIsGoogleSubmitting] = useState(false);
+  const isBusy = isSubmitting || isGoogleSubmitting;
 
   const updateField = (key, value) => {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -86,7 +89,7 @@ export default function RegisterPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (isSubmitting) return;
+    if (isBusy) return;
     setServerError('');
     if (!validate()) return;
 
@@ -109,6 +112,23 @@ export default function RegisterPage() {
       setServerError(err?.message || 'Unable to create account. Please try again.');
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleGoogleCredential = async (idToken) => {
+    if (isBusy) return;
+    setServerError('');
+    setIsGoogleSubmitting(true);
+    try {
+      const authenticatedUser = await googleLogin(idToken);
+      if (!authenticatedUser) return;
+      navigate(authenticatedUser.role === 'admin' ? '/admin' : '/dashboard', {
+        replace: true,
+      });
+    } catch (err) {
+      setServerError(err?.message || 'Unable to continue with Google. Please try again.');
+    } finally {
+      setIsGoogleSubmitting(false);
     }
   };
 
@@ -296,7 +316,7 @@ export default function RegisterPage() {
 
             <button
               type="submit"
-              disabled={isSubmitting}
+              disabled={isBusy}
               className="btn-primary w-full !py-3 mt-1"
             >
               {isSubmitting ? (
@@ -311,6 +331,25 @@ export default function RegisterPage() {
                 </>
               )}
             </button>
+
+            <div className="relative py-1">
+              <div className="absolute inset-0 flex items-center" aria-hidden="true">
+                <div className="w-full border-t border-[#E2E8F0]" />
+              </div>
+              <div className="relative flex justify-center text-xs">
+                <span className="bg-white px-2.5 text-[#64748B] font-medium">
+                  or continue with
+                </span>
+              </div>
+            </div>
+
+            <GoogleSignInButton
+              context="signup"
+              disabled={isSubmitting}
+              loading={isGoogleSubmitting}
+              onCredential={handleGoogleCredential}
+              onError={(msg) => setServerError(msg)}
+            />
           </form>
 
           <p className="mt-6 text-center text-sm text-[#475569]">

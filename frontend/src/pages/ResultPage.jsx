@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -10,6 +10,7 @@ import {
   Flag,
   Globe,
   Info,
+  Loader2,
   Mail,
   Printer,
   ShieldAlert,
@@ -29,23 +30,82 @@ import {
 import RiskGauge from '../components/RiskGauge';
 import RiskBadge from '../components/RiskBadge';
 import Modal from '../components/Modal';
-import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
+import { getAnalysisById } from '../services/analysisService';
 import { formatDateTime, getRiskMeta, highlightKeywords } from '../utils/theme';
 
 export default function ResultPage() {
   const { id } = useParams();
-  const { user } = useAuth();
-  const { getAnalysisById, submitReport } = useData();
+  const { submitReport, markAnalysisReported } = useData();
 
-  const scan = getAnalysisById(id);
+  const [scan, setScan] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [notFound, setNotFound] = useState(false);
 
   const [reportOpen, setReportOpen] = useState(false);
   const [reportReason, setReportReason] = useState('Upfront payment / registration fee requested');
   const [reportDetails, setReportDetails] = useState('');
-  const [reportSubmittedToast, setReportSubmittedToast] = useState(false);
+  const [reportSubmitting, setReportSubmitting] = useState(false);
+  const [reportError, setReportError] = useState('');
+  const [reportToastMessage, setReportToastMessage] = useState('');
 
-  if (!scan) {
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setLoadError('');
+    setNotFound(false);
+
+    (async () => {
+      try {
+        const fetched = await getAnalysisById(id);
+        if (active) {
+          setScan(fetched);
+          if (!fetched) setNotFound(true);
+        }
+      } catch (err) {
+        if (!active) return;
+        if (err?.status === 404) {
+          setNotFound(true);
+        } else {
+          setLoadError(err?.message || 'Unable to load analysis report.');
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, [id]);
+
+  if (loading) {
+    return (
+      <div className="min-h-[55vh] flex flex-col items-center justify-center gap-3">
+        <Loader2 className="h-8 w-8 animate-spin text-[#4F46E5]" />
+        <p className="text-sm font-medium text-[#475569]">Loading analysis report...</p>
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className="card p-12 text-center max-w-lg mx-auto my-10">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FEF2F2] text-[#EF4444]">
+          <AlertTriangle className="h-7 w-7" />
+        </div>
+        <h2 className="mt-4 text-xl font-bold text-[#0F172A]">Unable to Load Report</h2>
+        <p className="mt-2 text-sm text-[#475569]">{loadError}</p>
+        <div className="mt-6 flex justify-center gap-3">
+          <Link to="/history" className="btn-secondary">View History</Link>
+          <Link to="/analyze" className="btn-primary">Analyze New Job</Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (notFound || !scan) {
     return (
       <div className="card p-12 text-center max-w-lg mx-auto my-10">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F1F5F9] text-[#64748B]">
@@ -53,7 +113,7 @@ export default function ResultPage() {
         </div>
         <h2 className="mt-4 text-xl font-bold text-[#0F172A]">Analysis Report Not Found</h2>
         <p className="mt-2 text-sm text-[#475569]">
-          We couldn’t find a scan matching ID <code className="font-mono text-xs bg-[#F1F5F9] px-1.5 py-0.5 rounded">{id}</code>.
+          We couldn’t find a scan matching ID <code className="font-mono text-xs bg-[#F1F5F9] px-1.5 py-0.5 rounded">{id}</code>, or you do not have access to it.
         </p>
         <div className="mt-6 flex justify-center gap-3">
           <Link to="/history" className="btn-secondary">View History</Link>
@@ -64,24 +124,57 @@ export default function ResultPage() {
   }
 
   const meta = getRiskMeta(scan.riskScore);
+  const isRulesOnly = scan.analysisEngine === 'rules-only' || !scan.modelVersion;
+  const engineLabel = isRulesOnly
+    ? 'Rules-Only Engine (No ML Model)'
+    : `ML Model ${scan.modelVersion}`;
+
   const segments = highlightKeywords(
     scan.jobDescription,
     (scan.flaggedKeywords || []).map((k) => k.phrase)
   );
 
-  const handleReportSubmit = (e) => {
+  const showReportToast = (message) => {
+    setReportToastMessage(message);
+    setTimeout(() => setReportToastMessage(''), 4500);
+  };
+
+  const handleReportSubmit = async (e) => {
     e.preventDefault();
-    submitReport({
-      scanId: scan.id,
-      reason: reportReason,
-      details: reportDetails.trim() || 'Flagged directly from analysis result report.',
-      reportedBy: user?.name || 'JobShield User',
-      reporterEmail: user?.email || 'user@example.com',
-    });
-    setReportOpen(false);
-    setReportDetails('');
-    setReportSubmittedToast(true);
-    setTimeout(() => setReportSubmittedToast(false), 4500);
+    if (reportSubmitting || scan.reported) return;
+
+    setReportSubmitting(true);
+    setReportError('');
+
+    try {
+      await submitReport({
+        analysis_id: scan.id,
+        reason: reportReason,
+        details: reportDetails.trim(),
+      });
+      setScan((prev) => (prev ? { ...prev, reported: true } : prev));
+      setReportOpen(false);
+      setReportDetails('');
+      showReportToast(
+        'Thank you! This job listing has been queued for Trust & Safety admin review.'
+      );
+    } catch (err) {
+      if (err?.status === 409) {
+        markAnalysisReported(scan.id);
+        setScan((prev) => (prev ? { ...prev, reported: true } : prev));
+        setReportOpen(false);
+        setReportDetails('');
+        showReportToast(
+          'You have already reported this analysis. It is already in the Trust & Safety review queue.'
+        );
+      } else {
+        setReportError(
+          err?.message || 'Unable to submit report right now. Please try again.'
+        );
+      }
+    } finally {
+      setReportSubmitting(false);
+    }
   };
 
   return (
@@ -117,7 +210,10 @@ export default function ResultPage() {
           </button>
           <button
             type="button"
-            onClick={() => setReportOpen(true)}
+            onClick={() => {
+              setReportError('');
+              setReportOpen(true);
+            }}
             disabled={scan.reported}
             className={
               scan.reported
@@ -141,12 +237,10 @@ export default function ResultPage() {
       </div>
 
       {/* Confirmation Banner */}
-      {reportSubmittedToast && (
+      {reportToastMessage && (
         <div className="flex items-center gap-2.5 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] px-4 py-3 text-sm font-medium text-[#047857] no-print">
           <CheckCircle2 className="h-4 w-4 shrink-0" />
-          <span>
-            Thank you! This job listing has been queued for Trust &amp; Safety admin review.
-          </span>
+          <span>{reportToastMessage}</span>
         </div>
       )}
 
@@ -159,7 +253,15 @@ export default function ResultPage() {
               <RiskBadge score={scan.riskScore} size="lg" />
             </div>
             <p className="mt-2 text-xs font-medium text-[#64748B]">
-              Model confidence: <span className="font-bold text-[#0F172A]">{scan.confidence}%</span>
+              {scan.confidence != null ? (
+                <>
+                  Model confidence: <span className="font-bold text-[#0F172A]">{scan.confidence}%</span>
+                </>
+              ) : (
+                <>
+                  Engine: <span className="font-bold text-[#0F172A]">Rules-only heuristics</span>
+                </>
+              )}
             </p>
           </div>
 
@@ -167,10 +269,10 @@ export default function ResultPage() {
             <div>
               <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#475569] uppercase tracking-wider">
                 <span className="rounded bg-[#EEF2FF] px-2 py-0.5 text-[#4F46E5]">
-                  {scan.sourceType === 'url' ? 'URL Inspection' : 'Text & Metadata Scan'}
+                  {scan.sourceType === 'url' ? 'URL Metadata Inspection' : 'Text & Metadata Scan'}
                 </span>
                 <span>•</span>
-                <span>JobShield-Ensemble v3.4</span>
+                <span>{engineLabel}</span>
               </div>
               <h2 className="mt-2 text-2xl sm:text-3xl font-extrabold text-[#0F172A]">
                 {scan.jobTitle}
@@ -205,7 +307,7 @@ export default function ResultPage() {
             {/* Risk Factor Breakdown Chart */}
             <div className="pt-1">
               <p className="text-xs font-semibold uppercase tracking-wide text-[#64748B] mb-2">
-                Sub-Model Risk Breakdown (Higher = More Risky)
+                Rule Factor Breakdown (Higher = More Risky)
               </p>
               <div className="h-44">
                 <ResponsiveContainer width="100%" height="100%">
@@ -218,7 +320,7 @@ export default function ResultPage() {
                     <YAxis
                       type="category"
                       dataKey="factor"
-                      width={136}
+                      width={156}
                       tick={{ fontSize: 12, fill: '#475569' }}
                       axisLine={false}
                       tickLine={false}
@@ -279,21 +381,27 @@ export default function ResultPage() {
           {/* Highlighted Job Posting Preview */}
           <div>
             <p className="label-text">Analyzed Text with Flagged Terms</p>
-            <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-sm leading-relaxed text-[#334155]">
-              {segments.map((seg, i) =>
-                seg.flagged ? (
-                  <mark
-                    key={i}
-                    className="rounded bg-[#FEF2F2] px-1.5 py-0.5 font-semibold text-[#DC2626] ring-1 ring-[#FECACA]"
-                    title="Flagged suspicious keyword"
-                  >
-                    {seg.text}
-                  </mark>
-                ) : (
-                  <React.Fragment key={i}>{seg.text}</React.Fragment>
-                )
-              )}
-            </div>
+            {scan.jobDescription ? (
+              <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-sm leading-relaxed text-[#334155]">
+                {segments.map((seg, i) =>
+                  seg.flagged ? (
+                    <mark
+                      key={i}
+                      className="rounded bg-[#FEF2F2] px-1.5 py-0.5 font-semibold text-[#DC2626] ring-1 ring-[#FECACA]"
+                      title="Flagged suspicious keyword"
+                    >
+                      {seg.text}
+                    </mark>
+                  ) : (
+                    <React.Fragment key={i}>{seg.text}</React.Fragment>
+                  )
+                )}
+              </div>
+            ) : (
+              <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-xs text-[#64748B]">
+                No webpage content or job description text was submitted. Analysis reflects URL metadata only.
+              </div>
+            )}
           </div>
 
           {/* Flagged Keyword Tags */}
@@ -429,7 +537,7 @@ export default function ResultPage() {
                   Extracted Job Entities
                 </h3>
                 <p className="text-xs text-[#64748B]">
-                  Structured metadata parsed by NLP extraction.
+                  Structured details parsed from submitted fields.
                 </p>
               </div>
             </div>
@@ -440,7 +548,15 @@ export default function ResultPage() {
                   <Briefcase className="h-3.5 w-3.5" /> Job Title
                 </p>
                 <p className="mt-1 font-bold text-[#0F172A] text-sm">
-                  {scan.entities?.title}
+                  {scan.entities?.title || 'Not provided'}
+                </p>
+              </div>
+              <div className="rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] p-3">
+                <p className="font-semibold text-[#64748B] flex items-center gap-1">
+                  <Building2 className="h-3.5 w-3.5" /> Company
+                </p>
+                <p className="mt-1 font-bold text-[#0F172A] text-sm">
+                  {scan.entities?.company || 'Not provided'}
                 </p>
               </div>
               <div className="rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] p-3">
@@ -448,47 +564,55 @@ export default function ResultPage() {
                   <DollarSign className="h-3.5 w-3.5" /> Salary
                 </p>
                 <p className="mt-1 font-bold text-[#0F172A] text-sm">
-                  {scan.entities?.salary}
+                  {scan.entities?.salary || 'Not disclosed'}
                 </p>
               </div>
               <div className="rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] p-3">
                 <p className="font-semibold text-[#64748B]">Experience</p>
                 <p className="mt-1 font-semibold text-[#0F172A]">
-                  {scan.entities?.experience}
+                  {scan.entities?.experience || 'Not specified'}
                 </p>
               </div>
-              <div className="rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] p-3">
+              <div className="rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] p-3 sm:col-span-2">
                 <p className="font-semibold text-[#64748B]">Employment Type</p>
                 <p className="mt-1 font-semibold text-[#0F172A]">
-                  {scan.entities?.employmentType || 'Full-Time'}
+                  {scan.entities?.employmentType || 'Not specified'}
                 </p>
               </div>
             </div>
 
             <div>
               <p className="label-text">Skills &amp; Keywords</p>
-              <div className="flex flex-wrap gap-1.5">
-                {(scan.entities?.skills || []).map((skill) => (
-                  <span
-                    key={skill}
-                    className="rounded-full border border-[#C7D2FE] bg-[#EEF2FF] px-2.5 py-1 text-xs font-semibold text-[#4F46E5]"
-                  >
-                    {skill}
-                  </span>
-                ))}
-              </div>
+              {(scan.entities?.skills || []).length > 0 ? (
+                <div className="flex flex-wrap gap-1.5">
+                  {scan.entities.skills.map((skill) => (
+                    <span
+                      key={skill}
+                      className="rounded-full border border-[#C7D2FE] bg-[#EEF2FF] px-2.5 py-1 text-xs font-semibold text-[#4F46E5]"
+                    >
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs text-[#64748B]">No skills extracted from submitted text.</p>
+              )}
             </div>
 
             <div>
               <p className="label-text">Key Responsibilities</p>
-              <ul className="space-y-1.5 text-xs text-[#475569]">
-                {(scan.entities?.responsibilities || []).map((resp, idx) => (
-                  <li key={idx} className="flex items-start gap-2">
-                    <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-[#4F46E5] shrink-0" />
-                    <span className="leading-relaxed">{resp}</span>
-                  </li>
-                ))}
-              </ul>
+              {(scan.entities?.responsibilities || []).length > 0 ? (
+                <ul className="space-y-1.5 text-xs text-[#475569]">
+                  {scan.entities.responsibilities.map((resp, idx) => (
+                    <li key={idx} className="flex items-start gap-2">
+                      <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-[#4F46E5] shrink-0" />
+                      <span className="leading-relaxed">{resp}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-xs text-[#64748B]">No responsibilities extracted from submitted text.</p>
+              )}
             </div>
           </div>
         </div>
@@ -497,14 +621,23 @@ export default function ResultPage() {
       {/* Report Suspicious Job Modal */}
       <Modal
         isOpen={reportOpen}
-        onClose={() => setReportOpen(false)}
+        onClose={() => {
+          if (!reportSubmitting) {
+            setReportOpen(false);
+            setReportError('');
+          }
+        }}
         title="Report Suspicious Job"
         subtitle={`Submit "${scan.jobTitle}" (${scan.companyName}) to the Trust & Safety queue.`}
         footer={
           <>
             <button
               type="button"
-              onClick={() => setReportOpen(false)}
+              onClick={() => {
+                setReportOpen(false);
+                setReportError('');
+              }}
+              disabled={reportSubmitting}
               className="btn-secondary"
             >
               Cancel
@@ -512,15 +645,31 @@ export default function ResultPage() {
             <button
               type="submit"
               form="report-job-form"
+              disabled={reportSubmitting}
               className="btn-danger"
             >
-              <Flag className="h-4 w-4" />
-              Submit Report
+              {reportSubmitting ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <span>Submitting...</span>
+                </>
+              ) : (
+                <>
+                  <Flag className="h-4 w-4" />
+                  <span>Submit Report</span>
+                </>
+              )}
             </button>
           </>
         }
       >
         <form id="report-job-form" onSubmit={handleReportSubmit} className="space-y-4">
+          {reportError && (
+            <div className="flex items-start gap-2 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2.5 text-xs font-medium text-[#B91C1C]">
+              <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+              <span>{reportError}</span>
+            </div>
+          )}
           <div>
             <label htmlFor="report-reason" className="label-text">
               Primary Reason
@@ -529,6 +678,7 @@ export default function ResultPage() {
               id="report-reason"
               value={reportReason}
               onChange={(e) => setReportReason(e.target.value)}
+              disabled={reportSubmitting}
               className="input-field"
             >
               <option>Upfront payment / registration fee requested</option>
@@ -548,6 +698,7 @@ export default function ResultPage() {
               rows={4}
               value={reportDetails}
               onChange={(e) => setReportDetails(e.target.value)}
+              disabled={reportSubmitting}
               placeholder="Share any recruiter messages, payment instructions, or suspicious links you encountered..."
               className="input-field resize-none"
             />

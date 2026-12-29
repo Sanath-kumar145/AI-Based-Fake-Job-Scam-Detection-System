@@ -81,7 +81,7 @@ export function formatDateTime(isoString) {
 }
 
 export function formatRelativeTime(isoString) {
-  const now = new Date('2026-12-28T15:25:00+05:30').getTime();
+  const now = Date.now();
   const then = new Date(isoString).getTime();
   const diffMin = Math.max(1, Math.round((now - then) / 60000));
   if (diffMin < 60) return `${diffMin}m ago`;

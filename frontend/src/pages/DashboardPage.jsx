@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   FileCheck2,
   History,
+  Loader2,
   ScanSearch,
   ShieldAlert,
   Sparkles,
@@ -25,18 +26,21 @@ import { formatDate, getRiskMeta } from '../utils/theme';
 
 export default function DashboardPage() {
   const { user } = useAuth();
-  const { analyses } = useData();
+  const {
+    analyses,
+    analysisSummary,
+    analysesLoading,
+    analysesError,
+    refreshAnalyses,
+  } = useData();
 
-  const stats = useMemo(() => {
-    const total = analyses.length;
-    const genuine = analyses.filter((a) => a.riskScore < 40).length;
-    const suspicious = analyses.filter((a) => a.riskScore >= 40 && a.riskScore < 70).length;
-    const highRisk = analyses.filter((a) => a.riskScore >= 70).length;
-    const avgScore = total
-      ? Math.round(analyses.reduce((sum, a) => sum + a.riskScore, 0) / total)
-      : 0;
-    return { total, genuine, suspicious, highRisk, avgScore };
-  }, [analyses]);
+  useEffect(() => {
+    refreshAnalyses({ page: 1, limit: 6 }).catch(() => {
+      // Error surfaced via analysesError
+    });
+  }, [refreshAnalyses, user?.id]);
+
+  const stats = analysisSummary;
 
   const pieData = [
     { name: 'Potentially Genuine', value: stats.genuine, color: '#10B981' },
@@ -52,7 +56,7 @@ export default function DashboardPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight text-[#0F172A]">
-            Welcome back, {user?.name?.split(' ')[0] || 'there'}
+            Welcome back, {(user?.full_name || user?.name)?.split(' ')[0] || 'there'}
           </h1>
           <p className="mt-1 text-sm text-[#475569]">
             Here is your real-time job scam screening overview and recent analyses.
@@ -69,7 +73,7 @@ export default function DashboardPage() {
         <StatCard
           label="Total Analyzed"
           value={stats.total}
-          subtext={`Avg. risk score: ${stats.avgScore}/100`}
+          subtext={`Avg. risk score: ${stats.avgRiskScore}/100`}
           icon={FileCheck2}
           accent="indigo"
         />
@@ -109,7 +113,7 @@ export default function DashboardPage() {
               Received a suspicious recruiter email or link?
             </h2>
             <p className="mt-2 text-sm text-indigo-100/95 leading-relaxed">
-              Paste the job text or application URL to inspect scam phrases, check domain age & SSL encryption, detect salary anomalies, and generate a shareable safety report.
+              Paste the job text or application URL to inspect scam phrases, check domain age &amp; SSL encryption, detect salary anomalies, and generate a shareable safety report.
             </p>
           </div>
           <div className="relative z-10 flex flex-wrap gap-3">
@@ -138,48 +142,62 @@ export default function DashboardPage() {
               {stats.total} scans
             </span>
           </div>
-          <div className="h-44 mt-2">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie
-                  data={pieData}
-                  cx="50%"
-                  cy="50%"
-                  innerRadius={44}
-                  outerRadius={68}
-                  paddingAngle={3}
-                  dataKey="value"
-                >
-                  {pieData.map((entry) => (
-                    <Cell key={entry.name} fill={entry.color} strokeWidth={0} />
-                  ))}
-                </Pie>
-                <Tooltip
-                  formatter={(value, name) => [`${value} scans`, name]}
-                  contentStyle={{
-                    borderRadius: '10px',
-                    border: '1px solid #E2E8F0',
-                    fontSize: '12px',
-                  }}
-                />
-              </PieChart>
-            </ResponsiveContainer>
+          <div className="h-44 mt-2 flex items-center justify-center">
+            {analysesLoading ? (
+              <Loader2 className="h-6 w-6 animate-spin text-[#4F46E5]" />
+            ) : pieData.length === 0 ? (
+              <p className="text-xs text-[#64748B] text-center px-4">
+                No scans yet. Run your first analysis to view risk distribution.
+              </p>
+            ) : (
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={pieData}
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={44}
+                    outerRadius={68}
+                    paddingAngle={3}
+                    dataKey="value"
+                  >
+                    {pieData.map((entry) => (
+                      <Cell key={entry.name} fill={entry.color} strokeWidth={0} />
+                    ))}
+                  </Pie>
+                  <Tooltip
+                    formatter={(value, name) => [`${value} scans`, name]}
+                    contentStyle={{
+                      borderRadius: '10px',
+                      border: '1px solid #E2E8F0',
+                      fontSize: '12px',
+                    }}
+                  />
+                </PieChart>
+              </ResponsiveContainer>
+            )}
           </div>
           <div className="mt-auto space-y-1.5 pt-2 border-t border-[#F1F5F9]">
-            {pieData.map((d) => (
-              <div key={d.name} className="flex items-center justify-between text-xs">
-                <span className="inline-flex items-center gap-2 text-[#475569]">
-                  <span
-                    className="h-2.5 w-2.5 rounded-full"
-                    style={{ backgroundColor: d.color }}
-                  />
-                  {d.name}
-                </span>
-                <span className="font-bold text-[#0F172A] tabular-nums">
-                  {d.value} ({stats.total ? Math.round((d.value / stats.total) * 100) : 0}%)
-                </span>
+            {pieData.length === 0 ? (
+              <div className="text-xs text-[#64748B] text-center">
+                Genuine: 0 · Suspicious: 0 · High Risk: 0
               </div>
-            ))}
+            ) : (
+              pieData.map((d) => (
+                <div key={d.name} className="flex items-center justify-between text-xs">
+                  <span className="inline-flex items-center gap-2 text-[#475569]">
+                    <span
+                      className="h-2.5 w-2.5 rounded-full"
+                      style={{ backgroundColor: d.color }}
+                    />
+                    {d.name}
+                  </span>
+                  <span className="font-bold text-[#0F172A] tabular-nums">
+                    {d.value} ({stats.total ? Math.round((d.value / stats.total) * 100) : 0}%)
+                  </span>
+                </div>
+              ))
+            )}
           </div>
         </div>
       </div>
@@ -203,78 +221,102 @@ export default function DashboardPage() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
-                <th className="py-3 px-6">Job Title & Company</th>
-                <th className="py-3 px-4">Source</th>
-                <th className="py-3 px-4">Risk Score</th>
-                <th className="py-3 px-4">Classification</th>
-                <th className="py-3 px-4">Analyzed</th>
-                <th className="py-3 px-6 text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#F1F5F9] text-sm">
-              {recentScans.map((scan) => {
-                const meta = getRiskMeta(scan.riskScore);
-                return (
-                  <tr
-                    key={scan.id}
-                    className="hover:bg-[#F8FAFC] transition-colors"
-                  >
-                    <td className="py-3.5 px-6">
-                      <Link
-                        to={`/results/${scan.id}`}
-                        className="font-semibold text-[#0F172A] hover:text-[#4F46E5] transition-colors block"
-                      >
-                        {scan.jobTitle}
-                      </Link>
-                      <span className="text-xs text-[#64748B]">{scan.companyName}</span>
-                    </td>
-                    <td className="py-3.5 px-4">
-                      <span className="inline-flex items-center rounded-md bg-[#F1F5F9] px-2 py-0.5 text-[11px] font-medium text-[#475569] uppercase">
-                        {scan.sourceType}
-                      </span>
-                    </td>
-                    <td className="py-3.5 px-4">
-                      <div className="flex items-center gap-2.5 min-w-[100px]">
-                        <span
-                          className="text-sm font-bold tabular-nums w-7"
-                          style={{ color: meta.color }}
+          {analysesLoading ? (
+            <div className="py-10 flex flex-col items-center justify-center gap-2">
+              <Loader2 className="h-5 w-5 animate-spin text-[#4F46E5]" />
+              <p className="text-xs text-[#64748B]">Loading recent scans...</p>
+            </div>
+          ) : analysesError ? (
+            <div className="py-8 px-6 text-center text-sm text-[#DC2626]">
+              {analysesError}
+            </div>
+          ) : recentScans.length === 0 ? (
+            <div className="py-10 px-6 text-center">
+              <p className="text-sm font-semibold text-[#0F172A]">
+                No job analyses yet
+              </p>
+              <p className="mt-1 text-xs text-[#64748B]">
+                Submit a job posting or URL to start seeing real scan results here.
+              </p>
+              <Link to="/analyze" className="btn-primary mt-4 inline-flex !py-2 !px-4 text-xs">
+                <ScanSearch className="h-3.5 w-3.5" />
+                Run First Analysis
+              </Link>
+            </div>
+          ) : (
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+                  <th className="py-3 px-6">Job Title &amp; Company</th>
+                  <th className="py-3 px-4">Source</th>
+                  <th className="py-3 px-4">Risk Score</th>
+                  <th className="py-3 px-4">Classification</th>
+                  <th className="py-3 px-4">Analyzed</th>
+                  <th className="py-3 px-6 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#F1F5F9] text-sm">
+                {recentScans.map((scan) => {
+                  const meta = getRiskMeta(scan.riskScore);
+                  return (
+                    <tr
+                      key={scan.id}
+                      className="hover:bg-[#F8FAFC] transition-colors"
+                    >
+                      <td className="py-3.5 px-6">
+                        <Link
+                          to={`/results/${scan.id}`}
+                          className="font-semibold text-[#0F172A] hover:text-[#4F46E5] transition-colors block"
                         >
-                          {scan.riskScore}
+                          {scan.jobTitle}
+                        </Link>
+                        <span className="text-xs text-[#64748B]">{scan.companyName}</span>
+                      </td>
+                      <td className="py-3.5 px-4">
+                        <span className="inline-flex items-center rounded-md bg-[#F1F5F9] px-2 py-0.5 text-[11px] font-medium text-[#475569] uppercase">
+                          {scan.sourceType}
                         </span>
-                        <div className="h-1.5 w-16 rounded-full bg-[#E2E8F0] overflow-hidden">
-                          <div
-                            className="h-full rounded-full"
-                            style={{
-                              width: `${scan.riskScore}%`,
-                              backgroundColor: meta.color,
-                            }}
-                          />
+                      </td>
+                      <td className="py-3.5 px-4">
+                        <div className="flex items-center gap-2.5 min-w-[100px]">
+                          <span
+                            className="text-sm font-bold tabular-nums w-7"
+                            style={{ color: meta.color }}
+                          >
+                            {scan.riskScore}
+                          </span>
+                          <div className="h-1.5 w-16 rounded-full bg-[#E2E8F0] overflow-hidden">
+                            <div
+                              className="h-full rounded-full"
+                              style={{
+                                width: `${scan.riskScore}%`,
+                                backgroundColor: meta.color,
+                              }}
+                            />
+                          </div>
                         </div>
-                      </div>
-                    </td>
-                    <td className="py-3.5 px-4">
-                      <RiskBadge score={scan.riskScore} />
-                    </td>
-                    <td className="py-3.5 px-4 text-xs text-[#64748B] whitespace-nowrap">
-                      {formatDate(scan.analyzedAt)}
-                    </td>
-                    <td className="py-3.5 px-6 text-right">
-                      <Link
-                        to={`/results/${scan.id}`}
-                        className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0F172A] hover:border-[#C7D2FE] hover:bg-[#EEF2FF] hover:text-[#4F46E5] transition-colors"
-                      >
-                        View
-                        <ArrowRight className="h-3 w-3" />
-                      </Link>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                      </td>
+                      <td className="py-3.5 px-4">
+                        <RiskBadge score={scan.riskScore} />
+                      </td>
+                      <td className="py-3.5 px-4 text-xs text-[#64748B] whitespace-nowrap">
+                        {formatDate(scan.analyzedAt)}
+                      </td>
+                      <td className="py-3.5 px-6 text-right">
+                        <Link
+                          to={`/results/${scan.id}`}
+                          className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0F172A] hover:border-[#C7D2FE] hover:bg-[#EEF2FF] hover:text-[#4F46E5] transition-colors"
+                        >
+                          View
+                          <ArrowRight className="h-3 w-3" />
+                        </Link>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          )}
         </div>
       </div>
     </div>

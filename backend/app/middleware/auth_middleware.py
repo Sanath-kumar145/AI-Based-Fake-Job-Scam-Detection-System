@@ -4,7 +4,7 @@ from functools import wraps
 from typing import Any, Callable
 
 from flask import current_app, g
-from flask_jwt_extended import JWTManager, get_jwt_identity, verify_jwt_in_request
+from flask_jwt_extended import JWTManager, get_jwt, get_jwt_identity, verify_jwt_in_request
 from pymongo.errors import PyMongoError
 
 from app.extensions import get_db
@@ -98,6 +98,31 @@ def _load_authenticated_user() -> tuple[dict[str, Any] | None, Any]:
             error="Forbidden",
             status_code=403,
         )
+
+    # Validate monotonic per-user token_version so password changes/resets
+    # immediately invalidate all previously issued JWTs without clock-skew races.
+    jwt_claims = get_jwt()
+    raw_tv = jwt_claims.get("tv", 0)
+    if isinstance(raw_tv, bool) or not isinstance(raw_tv, int):
+        return None, error_response(
+            message="Authentication token is invalid. Please sign in again.",
+            error="Unauthorized",
+            status_code=401,
+        )
+    raw_db_tv = user_doc.get("token_version", 0)
+    if isinstance(raw_db_tv, bool) or not isinstance(raw_db_tv, int):
+        return None, error_response(
+            message="Authentication token has been invalidated. Please sign in again.",
+            error="Unauthorized",
+            status_code=401,
+        )
+    if raw_tv != raw_db_tv:
+        return None, error_response(
+            message="Authentication token has been invalidated. Please sign in again.",
+            error="Unauthorized",
+            status_code=401,
+        )
+
     g.current_user_doc = user_doc
     g.current_user = serialize_user(user_doc)
     return user_doc, None

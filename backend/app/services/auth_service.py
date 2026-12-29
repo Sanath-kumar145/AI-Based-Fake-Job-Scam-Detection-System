@@ -25,11 +25,13 @@ from app.models.token_model import (
 from app.models.user_model import (
     UPDATABLE_PROFILE_FIELDS,
     USERS_COLLECTION,
+    build_google_user_document,
     build_user_document,
     serialize_user,
     utc_now,
 )
 from app.services.email_service import EmailService, get_email_service
+from app.services.google_auth_service import verify_google_id_token
 from app.utils.validators import (
     validate_email_field,
     validate_full_name,
@@ -166,7 +168,13 @@ def login_user(payload: dict[str, Any]) -> ServiceResult:
         )
 
     # Generic message prevents leaking whether the email is registered.
-    if not user_doc or not check_password_hash(user_doc.get("password_hash", ""), password):
+    stored_hash = user_doc.get("password_hash") if user_doc else None
+    if (
+        not user_doc
+        or not isinstance(stored_hash, str)
+        or not stored_hash
+        or not check_password_hash(stored_hash, password)
+    ):
         return ServiceResult(
             ok=False,
             error="Unauthorized",
@@ -184,7 +192,10 @@ def login_user(payload: dict[str, Any]) -> ServiceResult:
 
     access_token = create_access_token(
         identity=str(user_doc["_id"]),
-        additional_claims={"role": user_doc.get("role", "user")},
+        additional_claims={
+            "role": user_doc.get("role", "user"),
+            "tv": int(user_doc.get("token_version", 0)),
+        },
     )
 
     return ServiceResult(
@@ -319,7 +330,16 @@ def change_user_password(user_id: str, payload: dict[str, Any]) -> ServiceResult
     if user_doc is None:
         return ServiceResult(False, "User not found.", 404, error="Not Found")
 
-    if not check_password_hash(user_doc.get("password_hash", ""), current_password):
+    stored_hash = user_doc.get("password_hash")
+    if not isinstance(stored_hash, str) or not stored_hash:
+        return ServiceResult(
+            ok=False,
+            error="Bad Request",
+            message="Password login is not enabled for this account.",
+            status_code=400,
+        )
+
+    if not check_password_hash(stored_hash, current_password):
         return ServiceResult(
             ok=False,
             error="Unauthorized",
@@ -336,10 +356,18 @@ def change_user_password(user_id: str, payload: dict[str, Any]) -> ServiceResult
         )
 
     new_hash = generate_password_hash(new_password)  # type: ignore[arg-type]
+    now = utc_now()
     try:
         db[USERS_COLLECTION].update_one(
             {"_id": user_doc["_id"]},
-            {"$set": {"password_hash": new_hash, "updated_at": utc_now()}},
+            {
+                "$set": {
+                    "password_hash": new_hash,
+                    "password_changed_at": now,
+                    "updated_at": now,
+                },
+                "$inc": {"token_version": 1},
+            },
         )
     except PyMongoError as exc:
         current_app.logger.error("Password update failed (%s).", type(exc).__name__)
@@ -508,7 +536,14 @@ def reset_password(payload: dict[str, Any]) -> ServiceResult:
     try:
         update_result = db[USERS_COLLECTION].update_one(
             {"_id": ObjectId(user_id), "is_active": True},
-            {"$set": {"password_hash": new_hash, "updated_at": now}},
+            {
+                "$set": {
+                    "password_hash": new_hash,
+                    "password_changed_at": now,
+                    "updated_at": now,
+                },
+                "$inc": {"token_version": 1},
+            },
         )
     except PyMongoError as exc:
         current_app.logger.error("Password reset update failed (%s).", type(exc).__name__)
@@ -532,3 +567,115 @@ def reset_password(payload: dict[str, Any]) -> ServiceResult:
         message="Password has been reset successfully.",
         status_code=200,
     )
+
+
+def _issue_google_auth_response(user_doc: dict[str, Any]) -> ServiceResult:
+    """Issue a JWT response for a verified, active Google user document."""
+    if not user_doc.get("is_active", True):
+        return ServiceResult(
+            ok=False,
+            error="Forbidden",
+            message="Your account is inactive. Please contact support.",
+            status_code=403,
+        )
+
+    access_token = create_access_token(
+        identity=str(user_doc["_id"]),
+        additional_claims={
+            "role": user_doc.get("role", "user"),
+            "tv": int(user_doc.get("token_version", 0)),
+        },
+    )
+    return ServiceResult(
+        ok=True,
+        message="Google authentication successful",
+        status_code=200,
+        data={
+            "access_token": access_token,
+            "user": serialize_user(user_doc),
+        },
+    )
+
+
+def authenticate_google_user(payload: dict[str, Any]) -> ServiceResult:
+    """Verify a Google ID token and sign in or create a standard user account.
+
+    - Strictly ignores any frontend-supplied email, name, or role fields.
+    - Looks up existing Google accounts solely by verified `google_sub`.
+    - Never auto-links an existing email/password account by email alone.
+    - Never overwrites existing password hashes or conflicting `google_sub` values.
+    """
+    db, db_err = _require_db()
+    if db_err is not None or db is None:
+        return db_err  # type: ignore[return-value]
+
+    verification = verify_google_id_token(payload.get("id_token"))
+    if not verification.ok or verification.identity is None:
+        return ServiceResult(
+            ok=False,
+            error=verification.error or "Unauthorized",
+            message=verification.message or "Invalid Google ID token.",
+            status_code=verification.status_code,
+        )
+
+    identity = verification.identity
+    users = db[USERS_COLLECTION]
+
+    try:
+        existing_by_sub = users.find_one({"google_sub": identity.google_sub})
+        if existing_by_sub is not None:
+            return _issue_google_auth_response(existing_by_sub)
+
+        existing_by_email = users.find_one({"email": identity.email})
+        if existing_by_email is not None:
+            existing_sub = existing_by_email.get("google_sub")
+            if existing_sub and existing_sub != identity.google_sub:
+                return ServiceResult(
+                    ok=False,
+                    error="Conflict",
+                    message="This email is already linked to a different Google account.",
+                    status_code=409,
+                )
+            # Do not auto-link password-based accounts using email alone.
+            return ServiceResult(
+                ok=False,
+                error="Conflict",
+                message=(
+                    "An account with this email already exists. "
+                    "Please sign in with your email and password."
+                ),
+                status_code=409,
+            )
+
+        user_doc = build_google_user_document(
+            full_name=identity.full_name,
+            email=identity.email,
+            google_sub=identity.google_sub,
+        )
+        insert_result = users.insert_one(user_doc)
+        user_doc["_id"] = insert_result.inserted_id
+        return _issue_google_auth_response(user_doc)
+    except DuplicateKeyError:
+        # Handle concurrent requests for the same Google account or email safely.
+        try:
+            concurrent_by_sub = users.find_one({"google_sub": identity.google_sub})
+            if concurrent_by_sub is not None:
+                return _issue_google_auth_response(concurrent_by_sub)
+        except PyMongoError:
+            pass
+        return ServiceResult(
+            ok=False,
+            error="Conflict",
+            message="An account with this email or Google identity already exists.",
+            status_code=409,
+        )
+    except PyMongoError as exc:
+        current_app.logger.error(
+            "Google authentication database error (%s).", type(exc).__name__
+        )
+        return ServiceResult(
+            ok=False,
+            error="Internal Server Error",
+            message="Unable to complete Google authentication at this time.",
+            status_code=500,
+        )

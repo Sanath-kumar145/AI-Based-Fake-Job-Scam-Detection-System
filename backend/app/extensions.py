@@ -7,11 +7,16 @@ imported elsewhere without circular dependencies.
 
 from flask import Flask, current_app
 from flask_cors import CORS
-from flask_jwt_extended import JWTManager
-from pymongo import ASCENDING, MongoClient
+from flask_jwt_extended import JWTManager, get_jwt_identity
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
+from pymongo import ASCENDING, DESCENDING, MongoClient
 from pymongo.database import Database
 from pymongo.errors import ConfigurationError, PyMongoError
 
+from app.models.analysis_model import ANALYSES_COLLECTION
+from app.models.notification_model import NOTIFICATIONS_COLLECTION
+from app.models.report_model import REPORTS_COLLECTION
 from app.models.token_model import (
     PASSWORD_RESET_TOKENS_COLLECTION,
     TOKEN_BLOCKLIST_COLLECTION,
@@ -23,6 +28,26 @@ cors = CORS()
 
 # JSON Web Token authentication manager
 jwt = JWTManager()
+
+
+def user_or_ip_rate_limit_key() -> str:
+    """Rate-limit key scoped to authenticated user ID, falling back to client IP."""
+    try:
+        identity = get_jwt_identity()
+        if identity is not None and str(identity).strip():
+            return f"user:{str(identity).strip()}"
+    except Exception:
+        pass
+    return f"ip:{get_remote_address()}"
+
+
+# Shared request rate limiter (defaults to memory://; override via RATE_LIMIT_STORAGE_URI).
+limiter = Limiter(
+    key_func=get_remote_address,
+    default_limits=[],
+    swallow_errors=True,
+    headers_enabled=True,
+)
 
 # App extension keys for MongoDB state
 _MONGO_CLIENT_KEY = "mongo_client"
@@ -63,6 +88,12 @@ def ensure_mongo_indexes(db: Database, app: Flask | None = None) -> None:
             name="uniq_users_email",
             unique=True,
         )
+        db[USERS_COLLECTION].create_index(
+            [("google_sub", ASCENDING)],
+            name="uniq_users_google_sub",
+            unique=True,
+            sparse=True,
+        )
         db[TOKEN_BLOCKLIST_COLLECTION].create_index(
             [("jti", ASCENDING)],
             name="uniq_blocklist_jti",
@@ -86,6 +117,49 @@ def ensure_mongo_indexes(db: Database, app: Flask | None = None) -> None:
             [("expires_at", ASCENDING)],
             name="ttl_reset_expires_at",
             expireAfterSeconds=0,
+        )
+        db[ANALYSES_COLLECTION].create_index(
+            [("user_id", ASCENDING), ("analyzed_at", DESCENDING)],
+            name="idx_analyses_user_date",
+        )
+        db[ANALYSES_COLLECTION].create_index(
+            [("user_id", ASCENDING), ("risk_score", ASCENDING)],
+            name="idx_analyses_user_risk",
+        )
+        db[REPORTS_COLLECTION].create_index(
+            [("user_id", ASCENDING), ("submitted_at", DESCENDING)],
+            name="idx_reports_user_date",
+        )
+        db[REPORTS_COLLECTION].create_index(
+            [("status", ASCENDING), ("submitted_at", DESCENDING)],
+            name="idx_reports_status_date",
+        )
+        db[REPORTS_COLLECTION].create_index(
+            [
+                ("user_id", ASCENDING),
+                ("status", ASCENDING),
+                ("submitted_at", DESCENDING),
+                ("_id", DESCENDING),
+            ],
+            name="idx_reports_user_status_date",
+        )
+        db[REPORTS_COLLECTION].create_index(
+            [("submitted_at", DESCENDING), ("_id", DESCENDING)],
+            name="idx_reports_date_id",
+        )
+        db[REPORTS_COLLECTION].create_index(
+            [("user_id", ASCENDING), ("analysis_id", ASCENDING)],
+            name="uniq_reports_user_analysis",
+            unique=True,
+            partialFilterExpression={"analysis_id": {"$type": "string"}},
+        )
+        db[NOTIFICATIONS_COLLECTION].create_index(
+            [("user_id", ASCENDING), ("created_at", DESCENDING)],
+            name="idx_notifications_user_date",
+        )
+        db[NOTIFICATIONS_COLLECTION].create_index(
+            [("user_id", ASCENDING), ("read", ASCENDING), ("created_at", DESCENDING)],
+            name="idx_notifications_user_read_date",
         )
     except PyMongoError as exc:
         if app is not None:

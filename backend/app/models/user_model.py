@@ -23,7 +23,11 @@ def build_user_document(
     phone: str,
     password_hash: str,
 ) -> dict[str, Any]:
-    """Build a new user document with role strictly assigned to 'user'."""
+    """Build a new user document with role strictly assigned to 'user'.
+
+    Omits google_sub so MongoDB's sparse unique index only covers Google-linked
+    documents.
+    """
     now = utc_now()
     return {
         "full_name": full_name,
@@ -32,6 +36,31 @@ def build_user_document(
         "password_hash": password_hash,
         "role": ROLE_USER,
         "is_active": True,
+        "token_version": 0,
+        "created_at": now,
+        "updated_at": now,
+    }
+
+
+def build_google_user_document(
+    full_name: str,
+    email: str,
+    google_sub: str,
+) -> dict[str, Any]:
+    """Build a new verified Google user document with role forced to 'user'.
+
+    Omits password_hash because password login is not enabled for Google-only
+    accounts.
+    """
+    now = utc_now()
+    return {
+        "full_name": full_name,
+        "email": email,
+        "phone": None,
+        "google_sub": google_sub,
+        "role": ROLE_USER,
+        "is_active": True,
+        "token_version": 0,
         "created_at": now,
         "updated_at": now,
     }

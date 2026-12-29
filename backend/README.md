@@ -5,7 +5,7 @@ Modular Python/Flask REST API backend for the AI-Based Fake Job Scam Detection S
 Implemented milestones:
 - **Milestone 1:** Flask application factory, environment config, CORS, health check, JSON error handling, Pytest suite.
 - **Milestone 2:** MongoDB Atlas (PyMongo) integration with startup/live `ping`, sanitized error handling, and `GET /api/health/db`.
-- **Milestone 3:** JWT authentication, user registration/login/logout with MongoDB token blocklist, role-based authorization (`user` / `admin`), profile management, password change, and single-use hashed password reset flow.
+- **Milestone 3:** JWT authentication, user registration/login/logout with MongoDB token blocklist, Google OAuth ID-token signup/signin (`POST /api/auth/google`), role-based authorization (`user` / `admin`), profile management, password change, and single-use hashed password reset flow.
 
 ## Project Structure
 
@@ -29,8 +29,9 @@ backend/
 │   │   └── user_routes.py          # /api/users/*
 │   ├── services/
 │   │   ├── __init__.py
-│   │   ├── auth_service.py         # Auth, profile, and password-reset logic
-│   │   └── email_service.py        # Email service abstraction (SMTP implementation)
+│   │   ├── auth_service.py         # Auth, Google account handling, profile & reset logic
+│   │   ├── email_service.py        # Email service abstraction (SMTP implementation)
+│   │   └── google_auth_service.py  # Official google-auth ID token verification
 │   └── utils/
 │       ├── __init__.py
 │       ├── responses.py            # Standardized JSON response helpers
@@ -38,7 +39,8 @@ backend/
 ├── tests/
 │   ├── test_health.py              # App startup, health, CORS & error tests
 │   ├── test_database.py            # MongoDB init, ping & failure redaction tests
-│   └── test_auth.py                # Auth, JWT, blocklist, RBAC, profile & reset tests
+│   ├── test_auth.py                # Auth, JWT, blocklist, RBAC, profile & reset tests
+│   └── test_google_auth.py         # Mocked Google OAuth verification & account tests
 ├── .env.example                    # Placeholder environment variables
 ├── .gitignore
 ├── requirements.txt
@@ -86,6 +88,7 @@ python -c "import secrets; print(secrets.token_hex(32))"
 | `MAIL_USERNAME` | SMTP username | `None` |
 | `MAIL_PASSWORD` | SMTP password | `None` |
 | `MAIL_FROM` | Sender address (`From` header) | `MAIL_USERNAME` |
+| `GOOGLE_CLIENT_ID` | Google OAuth 2.0 Web Client ID (for `POST /api/auth/google`) | `None` |
 
 > **Security note:** Never put real credentials in `.env.example` or commit `.env`. Use a least-privilege Atlas user scoped to `fake_job_detection` only.
 
@@ -110,6 +113,7 @@ Server starts at `http://127.0.0.1:5000`.
 | --- | --- | --- | --- |
 | `POST` | `/api/auth/register` | Public | Register a new `user` account (ignores any supplied `role`) |
 | `POST` | `/api/auth/login` | Public | Authenticate credentials and issue a Bearer JWT |
+| `POST` | `/api/auth/google` | Public | Verify a Google ID token and sign in or create a `user` account |
 | `POST` | `/api/auth/logout` | Bearer JWT | Revoke the current JWT in MongoDB `token_blocklist` |
 | `GET` | `/api/auth/me` | Bearer JWT | Get the authenticated user's sanitized info |
 | `POST` | `/api/auth/forgot-password` | Public | Generate a single-use hashed reset token (generic response) |
@@ -149,6 +153,57 @@ POST /api/auth/register
 }
 ```
 
+#### Example: Google Signup / Signin
+
+```json
+POST /api/auth/google
+{
+  "id_token": "GOOGLE_ID_TOKEN"
+}
+```
+
+Successful response (`200 OK`):
+
+```json
+{
+  "success": true,
+  "message": "Google authentication successful",
+  "data": {
+    "access_token": "JWT_TOKEN",
+    "user": {
+      "id": "USER_ID",
+      "full_name": "Sample User",
+      "email": "user@example.com",
+      "phone": null,
+      "role": "user",
+      "is_active": true,
+      "created_at": "2026-12-29T10:00:00+00:00",
+      "updated_at": "2026-12-29T10:00:00+00:00"
+    }
+  }
+}
+```
+
+**Google Cloud Console Setup:**
+1. Open Google Cloud Console → **APIs & Services** → **OAuth consent screen** and configure the app consent screen.
+2. Go to **Credentials** → **Create Credentials** → **OAuth client ID** → select **Web application**.
+3. Add your frontend origins (e.g. `http://localhost:5173`) under **Authorized JavaScript origins**.
+4. Copy the generated Web Client ID into `backend/.env` as `GOOGLE_CLIENT_ID=<your-client-id>.apps.googleusercontent.com`.
+5. Never commit `GOOGLE_CLIENT_ID` values from production or any client secret. (Backend ID-token verification requires only `GOOGLE_CLIENT_ID`.)
+
+**Account Linking Policy:**
+- Existing Google accounts are matched strictly by verified `google_sub`.
+- Existing email/password accounts are **not** automatically linked by matching email address (returns `409 Conflict` without modifying `password_hash`).
+- New verified Google accounts always receive `role: "user"` and `phone: null`; existing `admin` roles are preserved.
+
+**API Testing (with a real Google ID token):**
+
+```bash
+curl -X POST http://127.0.0.1:5000/api/auth/google \
+  -H "Content-Type: application/json" \
+  -d '{"id_token":"<REAL_GOOGLE_ID_TOKEN>"}'
+```
+
 #### Using JWT Authentication
 
 Send the token on protected requests via the `Authorization` header:
@@ -181,6 +236,7 @@ Automatically ensured on startup (idempotent) when MongoDB is connected:
 
 - `users`
   - `uniq_users_email` — unique index on normalized `email`
+  - `uniq_users_google_sub` — unique sparse index on `google_sub`
 - `token_blocklist`
   - `uniq_blocklist_jti` — unique index on JWT `jti`
   - `ttl_blocklist_expires_at` — TTL index on `expires_at` (`expireAfterSeconds=0`)

@@ -1,0 +1,414 @@
+{
+  "full_text_logistic_regression": {
+    "fraud_indicative": [
+      {
+        "term": "link __url__",
+        "weight": 4.0116
+      },
+      {
+        "term": "using link",
+        "weight": 3.425
+      },
+      {
+        "term": "apply using",
+        "weight": 3.391
+      },
+      {
+        "term": "line requirements",
+        "weight": 3.3148
+      },
+      {
+        "term": "earn",
+        "weight": 3.2432
+      },
+      {
+        "term": "administrative assistant",
+        "weight": 3.1625
+      },
+      {
+        "term": "administrative",
+        "weight": 3.0655
+      },
+      {
+        "term": "high school",
+        "weight": 3.0163
+      },
+      {
+        "term": "offshore",
+        "weight": 2.9188
+      },
+      {
+        "term": "data entry",
+        "weight": 2.9085
+      },
+      {
+        "term": "real",
+        "weight": 2.8493
+      },
+      {
+        "term": "club",
+        "weight": 2.8262
+      },
+      {
+        "term": "office manager",
+        "weight": 2.7782
+      },
+      {
+        "term": "__phone__",
+        "weight": 2.7201
+      },
+      {
+        "term": "income",
+        "weight": 2.6549
+      },
+      {
+        "term": "accion",
+        "weight": 2.6383
+      },
+      {
+        "term": "timejob",
+        "weight": 2.6057
+      },
+      {
+        "term": "link",
+        "weight": 2.5807
+      },
+      {
+        "term": "assistant",
+        "weight": 2.5267
+      },
+      {
+        "term": "money",
+        "weight": 2.432
+      },
+      {
+        "term": "sales executive",
+        "weight": 2.3627
+      },
+      {
+        "term": "subsea",
+        "weight": 2.34
+      },
+      {
+        "term": "receptionist",
+        "weight": 2.3061
+      },
+      {
+        "term": "entry",
+        "weight": 2.2311
+      },
+      {
+        "term": "type",
+        "weight": 2.062
+      }
+    ],
+    "genuine_indicative": [
+      {
+        "term": "web",
+        "weight": -2.9258
+      },
+      {
+        "term": "growing",
+        "weight": -2.5945
+      },
+      {
+        "term": "digital",
+        "weight": -2.4578
+      },
+      {
+        "term": "english",
+        "weight": -2.2328
+      },
+      {
+        "term": "marketing",
+        "weight": -2.2254
+      },
+      {
+        "term": "companies",
+        "weight": -2.2248
+      },
+      {
+        "term": "creative",
+        "weight": -2.0843
+      },
+      {
+        "term": "team",
+        "weight": -2.039
+      },
+      {
+        "term": "like",
+        "weight": -1.9956
+      },
+      {
+        "term": "based",
+        "weight": -1.9303
+      },
+      {
+        "term": "website",
+        "weight": -1.9147
+      },
+      {
+        "term": "social",
+        "weight": -1.8729
+      },
+      {
+        "term": "right",
+        "weight": -1.8345
+      },
+      {
+        "term": "way",
+        "weight": -1.8057
+      },
+      {
+        "term": "software",
+        "weight": -1.7788
+      },
+      {
+        "term": "recruitment",
+        "weight": -1.7674
+      },
+      {
+        "term": "client",
+        "weight": -1.7345
+      },
+      {
+        "term": "media",
+        "weight": -1.6953
+      },
+      {
+        "term": "love",
+        "weight": -1.6758
+      },
+      {
+        "term": "new",
+        "weight": -1.6394
+      },
+      {
+        "term": "non",
+        "weight": -1.6165
+      },
+      {
+        "term": "fun",
+        "weight": -1.5933
+      },
+      {
+        "term": "create",
+        "weight": -1.5829
+      },
+      {
+        "term": "fast",
+        "weight": -1.5552
+      },
+      {
+        "term": "know",
+        "weight": -1.5246
+      }
+    ]
+  },
+  "serving_aligned_logistic_regression": {
+    "fraud_indicative": [
+      {
+        "term": "administrative",
+        "weight": 4.0426
+      },
+      {
+        "term": "engineering",
+        "weight": 3.9104
+      },
+      {
+        "term": "data entry",
+        "weight": 3.8368
+      },
+      {
+        "term": "link __url__",
+        "weight": 3.7942
+      },
+      {
+        "term": "clerk",
+        "weight": 3.6557
+      },
+      {
+        "term": "__url__",
+        "weight": 3.4944
+      },
+      {
+        "term": "administrative assistant",
+        "weight": 3.3433
+      },
+      {
+        "term": "apply using",
+        "weight": 3.1972
+      },
+      {
+        "term": "using link",
+        "weight": 3.1972
+      },
+      {
+        "term": "real",
+        "weight": 3.1144
+      },
+      {
+        "term": "assistant",
+        "weight": 3.0984
+      },
+      {
+        "term": "__phone__",
+        "weight": 3.0408
+      },
+      {
+        "term": "office manager",
+        "weight": 2.9867
+      },
+      {
+        "term": "earn",
+        "weight": 2.8058
+      },
+      {
+        "term": "process",
+        "weight": 2.7839
+      },
+      {
+        "term": "entry",
+        "weight": 2.7446
+      },
+      {
+        "term": "type",
+        "weight": 2.7003
+      },
+      {
+        "term": "bw",
+        "weight": 2.6716
+      },
+      {
+        "term": "pay",
+        "weight": 2.6097
+      },
+      {
+        "term": "life",
+        "weight": 2.5923
+      },
+      {
+        "term": "girls",
+        "weight": 2.585
+      },
+      {
+        "term": "link",
+        "weight": 2.5367
+      },
+      {
+        "term": "subsea",
+        "weight": 2.5087
+      },
+      {
+        "term": "assist",
+        "weight": 2.4194
+      },
+      {
+        "term": "executive sales",
+        "weight": 2.3931
+      }
+    ],
+    "genuine_indicative": [
+      {
+        "term": "web",
+        "weight": -3.0189
+      },
+      {
+        "term": "marketing",
+        "weight": -2.6189
+      },
+      {
+        "term": "growing",
+        "weight": -2.4663
+      },
+      {
+        "term": "team",
+        "weight": -2.4286
+      },
+      {
+        "term": "ll",
+        "weight": -2.3951
+      },
+      {
+        "term": "based",
+        "weight": -2.1908
+      },
+      {
+        "term": "client",
+        "weight": -2.1787
+      },
+      {
+        "term": "right",
+        "weight": -1.9986
+      },
+      {
+        "term": "user",
+        "weight": -1.9751
+      },
+      {
+        "term": "role",
+        "weight": -1.9598
+      },
+      {
+        "term": "website",
+        "weight": -1.9439
+      },
+      {
+        "term": "candidate",
+        "weight": -1.9328
+      },
+      {
+        "term": "creative",
+        "weight": -1.8288
+      },
+      {
+        "term": "end",
+        "weight": -1.7703
+      },
+      {
+        "term": "developer",
+        "weight": -1.763
+      },
+      {
+        "term": "media",
+        "weight": -1.7156
+      },
+      {
+        "term": "ensuring",
+        "weight": -1.6777
+      },
+      {
+        "term": "analyst",
+        "weight": -1.6245
+      },
+      {
+        "term": "currently",
+        "weight": -1.624
+      },
+      {
+        "term": "passionate",
+        "weight": -1.601
+      },
+      {
+        "term": "users",
+        "weight": -1.5796
+      },
+      {
+        "term": "love",
+        "weight": -1.551
+      },
+      {
+        "term": "revenue",
+        "weight": -1.5457
+      },
+      {
+        "term": "base",
+        "weight": -1.5285
+      },
+      {
+        "term": "join",
+        "weight": -1.4815
+      }
+    ]
+  }
+}

@@ -10,8 +10,11 @@ credentials or secrets directly.
 import os
 import secrets
 from datetime import timedelta
+from pathlib import Path
 
 from dotenv import load_dotenv
+
+BACKEND_ROOT = Path(__file__).resolve().parent.parent
 
 # Load variables from a local .env file when present.
 # Existing OS environment variables take precedence.
@@ -50,6 +53,17 @@ def _parse_positive_int(raw_value: str | None, default: int) -> int:
     return parsed if parsed > 0 else default
 
 
+def _parse_non_negative_int(raw_value: str | None, default: int) -> int:
+    """Parse a non-negative integer setting, falling back to default if invalid."""
+    if raw_value is None or not raw_value.strip():
+        return default
+    try:
+        parsed = int(raw_value.strip())
+    except ValueError:
+        return default
+    return parsed if parsed >= 0 else default
+
+
 def _parse_bool(raw_value: str | None, default: bool) -> bool:
     """Parse a boolean environment variable string."""
     if raw_value is None or not raw_value.strip():
@@ -62,6 +76,17 @@ def _parse_bool(raw_value: str | None, default: bool) -> bool:
     return default
 
 
+def _parse_probability(raw_value: str | None, default: float) -> float:
+    """Parse a float threshold strictly in (0.0, 1.0), falling back to default."""
+    if raw_value is None or not raw_value.strip():
+        return default
+    try:
+        parsed = float(raw_value.strip())
+    except ValueError:
+        return default
+    return parsed if 0.0 < parsed < 1.0 else default
+
+
 class BaseConfig:
     """Shared base configuration across all environments."""
 
@@ -71,6 +96,10 @@ class BaseConfig:
     # Flask behavior flags
     DEBUG: bool = False
     TESTING: bool = False
+    # Enforce 1 MB maximum request body size to mitigate oversized payload DoS.
+    MAX_CONTENT_LENGTH: int = _parse_positive_int(
+        os.getenv("MAX_CONTENT_LENGTH"), 1 * 1024 * 1024
+    )
 
     # CORS configuration for the React frontend
     CORS_ORIGINS: list[str] = _parse_cors_origins(os.getenv("CORS_ORIGINS"))
@@ -115,6 +144,59 @@ class BaseConfig:
     )
 
 
+    # Google OAuth configuration (Web Client ID from Google Cloud Console)
+    GOOGLE_CLIENT_ID: str | None = os.getenv("GOOGLE_CLIENT_ID")
+
+    # Hybrid ML inference configuration (serving-aligned artifact only)
+    ML_ENABLED: bool = _parse_bool(os.getenv("ML_ENABLED"), True)
+    ML_MODEL_PATH: str = os.getenv(
+        "ML_MODEL_PATH",
+        str(BACKEND_ROOT / "ml" / "artifacts" / "serving_aligned_pipeline.joblib"),
+    )
+    ML_METADATA_PATH: str = os.getenv(
+        "ML_METADATA_PATH",
+        str(BACKEND_ROOT / "ml" / "artifacts" / "metadata.json"),
+    )
+    # Initial advisory threshold (0.50 favors recall; 0.69 kept as val F1 reference in metadata).
+    ML_THRESHOLD: float = _parse_probability(os.getenv("ML_THRESHOLD"), 0.50)
+
+    # Rate limiting & reverse-proxy configuration
+    RATELIMIT_ENABLED: bool = _parse_bool(os.getenv("RATELIMIT_ENABLED"), True)
+    RATELIMIT_HEADERS_ENABLED: bool = True
+    RATELIMIT_STORAGE_URI: str = (
+        os.getenv("RATE_LIMIT_STORAGE_URI", "memory://").strip() or "memory://"
+    )
+    RATE_LIMIT_STORAGE_URI: str = RATELIMIT_STORAGE_URI
+    TRUSTED_PROXY_COUNT: int = _parse_non_negative_int(
+        os.getenv("TRUSTED_PROXY_COUNT"), 0
+    )
+
+    RATE_LIMIT_AUTH_REGISTER: str = os.getenv(
+        "RATE_LIMIT_AUTH_REGISTER", "5 per hour"
+    ).strip() or "5 per hour"
+    RATE_LIMIT_AUTH_LOGIN: str = os.getenv(
+        "RATE_LIMIT_AUTH_LOGIN", "10 per minute"
+    ).strip() or "10 per minute"
+    RATE_LIMIT_AUTH_FORGOT_PASSWORD: str = os.getenv(
+        "RATE_LIMIT_AUTH_FORGOT_PASSWORD", "3 per hour"
+    ).strip() or "3 per hour"
+    RATE_LIMIT_AUTH_RESET_PASSWORD: str = os.getenv(
+        "RATE_LIMIT_AUTH_RESET_PASSWORD", "5 per 15 minutes"
+    ).strip() or "5 per 15 minutes"
+    RATE_LIMIT_AUTH_GOOGLE: str = os.getenv(
+        "RATE_LIMIT_AUTH_GOOGLE", "10 per minute"
+    ).strip() or "10 per minute"
+    RATE_LIMIT_ANALYSES_CREATE: str = os.getenv(
+        "RATE_LIMIT_ANALYSES_CREATE", "20 per minute"
+    ).strip() or "20 per minute"
+    RATE_LIMIT_CHANGE_PASSWORD: str = os.getenv(
+        "RATE_LIMIT_CHANGE_PASSWORD", "5 per hour"
+    ).strip() or "5 per hour"
+    RATE_LIMIT_REPORTS_CREATE: str = os.getenv(
+        "RATE_LIMIT_REPORTS_CREATE", "10 per hour"
+    ).strip() or "10 per hour"
+
+
 class DevelopmentConfig(BaseConfig):
     """Configuration for local development."""
 
@@ -131,6 +213,15 @@ class TestingConfig(BaseConfig):
     MONGO_URI: str | None = None
     # Ephemeral secret generated per process when not supplied via environment.
     JWT_SECRET_KEY: str = os.getenv("JWT_SECRET_KEY") or secrets.token_hex(32)
+    # Tests explicitly configure mock Google Client IDs when needed.
+    GOOGLE_CLIENT_ID: str | None = None
+    # Unit tests run without loading disk ML artifacts unless explicitly enabled.
+    ML_ENABLED: bool = False
+    # Disable global rate limiting by default so isolated tests never collide.
+    RATELIMIT_ENABLED: bool = False
+    RATELIMIT_STORAGE_URI: str = "memory://"
+    RATE_LIMIT_STORAGE_URI: str = "memory://"
+    TRUSTED_PROXY_COUNT: int = 0
     # Disable exception propagation in tests that explicitly check 500 handlers
     # on a per-test basis when needed.
 

@@ -1,0 +1,493 @@
+{
+  "generated_at": "2026-12-29T08:36:07.982223+00:00",
+  "dataset": "job_postings_train.csv",
+  "preprocessing": {
+    "raw_rows": 12000,
+    "empty_text_rows_removed": 0,
+    "conflicting_label_rows_removed": 0,
+    "duplicate_full_text_rows_removed": 995,
+    "deduplicated_rows": 11005,
+    "unique_serving_text_groups": 10864,
+    "columns_excluded": [
+      "id",
+      "telecommuting",
+      "has_company_logo",
+      "has_questions"
+    ]
+  },
+  "tfidf_config": {
+    "ngram_range": [
+      1,
+      2
+    ],
+    "max_features": 30000,
+    "min_df": 2,
+    "max_df": 0.95,
+    "sublinear_tf": true,
+    "strip_accents": "unicode",
+    "stop_words": "english",
+    "token_pattern": "(?u)\\b[a-zA-Z0-9_]{2,}\\b"
+  },
+  "splits": [
+    {
+      "split": "train",
+      "total": 7860,
+      "genuine": 7503,
+      "fraudulent": 357,
+      "fraud_pct": 4.54
+    },
+    {
+      "split": "validation",
+      "total": 1573,
+      "genuine": 1501,
+      "fraudulent": 72,
+      "fraud_pct": 4.58
+    },
+    {
+      "split": "test",
+      "total": 1572,
+      "genuine": 1501,
+      "fraudulent": 71,
+      "fraud_pct": 4.52
+    }
+  ],
+  "validation_results": [
+    {
+      "feature_set": "full_text",
+      "model_name": "logistic_regression",
+      "val_default_threshold": {
+        "threshold": 0.5,
+        "precision": 0.7975,
+        "recall": 0.875,
+        "f1": 0.8344,
+        "macro_f1": 0.913,
+        "pr_auc": 0.8908,
+        "roc_auc": 0.9854,
+        "accuracy": 0.9841,
+        "confusion_matrix": {
+          "tn": 1485,
+          "fp": 16,
+          "fn": 9,
+          "tp": 63,
+          "matrix": [
+            [
+              1485,
+              16
+            ],
+            [
+              9,
+              63
+            ]
+          ]
+        }
+      },
+      "val_tuned_threshold": {
+        "threshold": 0.53,
+        "precision": 0.8493,
+        "recall": 0.8611,
+        "f1": 0.8552,
+        "macro_f1": 0.9241,
+        "pr_auc": 0.8908,
+        "roc_auc": 0.9854,
+        "accuracy": 0.9866,
+        "confusion_matrix": {
+          "tn": 1490,
+          "fp": 11,
+          "fn": 10,
+          "tp": 62,
+          "matrix": [
+            [
+              1490,
+              11
+            ],
+            [
+              10,
+              62
+            ]
+          ]
+        }
+      },
+      "selected_threshold": 0.53
+    },
+    {
+      "feature_set": "full_text",
+      "model_name": "linear_svc_calibrated",
+      "val_default_threshold": {
+        "threshold": 0.5,
+        "precision": 0.8788,
+        "recall": 0.8056,
+        "f1": 0.8406,
+        "macro_f1": 0.9166,
+        "pr_auc": 0.901,
+        "roc_auc": 0.9865,
+        "accuracy": 0.986,
+        "confusion_matrix": {
+          "tn": 1493,
+          "fp": 8,
+          "fn": 14,
+          "tp": 58,
+          "matrix": [
+            [
+              1493,
+              8
+            ],
+            [
+              14,
+              58
+            ]
+          ]
+        }
+      },
+      "val_tuned_threshold": {
+        "threshold": 0.65,
+        "precision": 0.9661,
+        "recall": 0.7917,
+        "f1": 0.8702,
+        "macro_f1": 0.9323,
+        "pr_auc": 0.901,
+        "roc_auc": 0.9865,
+        "accuracy": 0.9892,
+        "confusion_matrix": {
+          "tn": 1499,
+          "fp": 2,
+          "fn": 15,
+          "tp": 57,
+          "matrix": [
+            [
+              1499,
+              2
+            ],
+            [
+              15,
+              57
+            ]
+          ]
+        }
+      },
+      "selected_threshold": 0.65
+    },
+    {
+      "feature_set": "full_text",
+      "model_name": "complement_nb",
+      "val_default_threshold": {
+        "threshold": 0.5,
+        "precision": 0.4,
+        "recall": 0.4444,
+        "f1": 0.4211,
+        "macro_f1": 0.6958,
+        "pr_auc": 0.4825,
+        "roc_auc": 0.9179,
+        "accuracy": 0.9441,
+        "confusion_matrix": {
+          "tn": 1453,
+          "fp": 48,
+          "fn": 40,
+          "tp": 32,
+          "matrix": [
+            [
+              1453,
+              48
+            ],
+            [
+              40,
+              32
+            ]
+          ]
+        }
+      },
+      "val_tuned_threshold": {
+        "threshold": 0.39,
+        "precision": 0.3814,
+        "recall": 0.5139,
+        "f1": 0.4379,
+        "macro_f1": 0.703,
+        "pr_auc": 0.4825,
+        "roc_auc": 0.9179,
+        "accuracy": 0.9396,
+        "confusion_matrix": {
+          "tn": 1441,
+          "fp": 60,
+          "fn": 35,
+          "tp": 37,
+          "matrix": [
+            [
+              1441,
+              60
+            ],
+            [
+              35,
+              37
+            ]
+          ]
+        }
+      },
+      "selected_threshold": 0.39
+    },
+    {
+      "feature_set": "serving_aligned",
+      "model_name": "logistic_regression",
+      "val_default_threshold": {
+        "threshold": 0.5,
+        "precision": 0.6667,
+        "recall": 0.6944,
+        "f1": 0.6803,
+        "macro_f1": 0.8323,
+        "pr_auc": 0.6992,
+        "roc_auc": 0.9346,
+        "accuracy": 0.9701,
+        "confusion_matrix": {
+          "tn": 1476,
+          "fp": 25,
+          "fn": 22,
+          "tp": 50,
+          "matrix": [
+            [
+              1476,
+              25
+            ],
+            [
+              22,
+              50
+            ]
+          ]
+        }
+      },
+      "val_tuned_threshold": {
+        "threshold": 0.69,
+        "precision": 0.898,
+        "recall": 0.6111,
+        "f1": 0.7273,
+        "macro_f1": 0.8582,
+        "pr_auc": 0.6992,
+        "roc_auc": 0.9346,
+        "accuracy": 0.979,
+        "confusion_matrix": {
+          "tn": 1496,
+          "fp": 5,
+          "fn": 28,
+          "tp": 44,
+          "matrix": [
+            [
+              1496,
+              5
+            ],
+            [
+              28,
+              44
+            ]
+          ]
+        }
+      },
+      "selected_threshold": 0.69
+    },
+    {
+      "feature_set": "serving_aligned",
+      "model_name": "linear_svc_calibrated",
+      "val_default_threshold": {
+        "threshold": 0.5,
+        "precision": 0.8723,
+        "recall": 0.5694,
+        "f1": 0.6891,
+        "macro_f1": 0.8384,
+        "pr_auc": 0.6905,
+        "roc_auc": 0.9332,
+        "accuracy": 0.9765,
+        "confusion_matrix": {
+          "tn": 1495,
+          "fp": 6,
+          "fn": 31,
+          "tp": 41,
+          "matrix": [
+            [
+              1495,
+              6
+            ],
+            [
+              31,
+              41
+            ]
+          ]
+        }
+      },
+      "val_tuned_threshold": {
+        "threshold": 0.4,
+        "precision": 0.8364,
+        "recall": 0.6389,
+        "f1": 0.7244,
+        "macro_f1": 0.8564,
+        "pr_auc": 0.6905,
+        "roc_auc": 0.9332,
+        "accuracy": 0.9777,
+        "confusion_matrix": {
+          "tn": 1492,
+          "fp": 9,
+          "fn": 26,
+          "tp": 46,
+          "matrix": [
+            [
+              1492,
+              9
+            ],
+            [
+              26,
+              46
+            ]
+          ]
+        }
+      },
+      "selected_threshold": 0.4
+    },
+    {
+      "feature_set": "serving_aligned",
+      "model_name": "complement_nb",
+      "val_default_threshold": {
+        "threshold": 0.5,
+        "precision": 0.3818,
+        "recall": 0.2917,
+        "f1": 0.3307,
+        "macro_f1": 0.6513,
+        "pr_auc": 0.3818,
+        "roc_auc": 0.8265,
+        "accuracy": 0.946,
+        "confusion_matrix": {
+          "tn": 1467,
+          "fp": 34,
+          "fn": 51,
+          "tp": 21,
+          "matrix": [
+            [
+              1467,
+              34
+            ],
+            [
+              51,
+              21
+            ]
+          ]
+        }
+      },
+      "val_tuned_threshold": {
+        "threshold": 0.83,
+        "precision": 0.7308,
+        "recall": 0.2639,
+        "f1": 0.3878,
+        "macro_f1": 0.684,
+        "pr_auc": 0.3818,
+        "roc_auc": 0.8265,
+        "accuracy": 0.9619,
+        "confusion_matrix": {
+          "tn": 1494,
+          "fp": 7,
+          "fn": 53,
+          "tp": 19,
+          "matrix": [
+            [
+              1494,
+              7
+            ],
+            [
+              53,
+              19
+            ]
+          ]
+        }
+      },
+      "selected_threshold": 0.83
+    }
+  ],
+  "selection_criterion": "validation pr_auc, tie-broken by validation fraudulent-class f1 then recall",
+  "selected_best_full_text": {
+    "model_name": "linear_svc_calibrated",
+    "threshold": 0.65,
+    "val_metrics": {
+      "threshold": 0.65,
+      "precision": 0.9661,
+      "recall": 0.7917,
+      "f1": 0.8702,
+      "macro_f1": 0.9323,
+      "pr_auc": 0.901,
+      "roc_auc": 0.9865,
+      "accuracy": 0.9892,
+      "confusion_matrix": {
+        "tn": 1499,
+        "fp": 2,
+        "fn": 15,
+        "tp": 57,
+        "matrix": [
+          [
+            1499,
+            2
+          ],
+          [
+            15,
+            57
+          ]
+        ]
+      }
+    }
+  },
+  "final_test_evaluation": {
+    "primary": {
+      "feature_set": "full_text",
+      "model_name": "linear_svc_calibrated",
+      "threshold": 0.65,
+      "metrics": {
+        "threshold": 0.65,
+        "precision": 0.9149,
+        "recall": 0.6056,
+        "f1": 0.7288,
+        "macro_f1": 0.8591,
+        "pr_auc": 0.8629,
+        "roc_auc": 0.9815,
+        "accuracy": 0.9796,
+        "confusion_matrix": {
+          "tn": 1497,
+          "fp": 4,
+          "fn": 28,
+          "tp": 43,
+          "matrix": [
+            [
+              1497,
+              4
+            ],
+            [
+              28,
+              43
+            ]
+          ]
+        }
+      }
+    },
+    "serving_aligned": {
+      "feature_set": "serving_aligned",
+      "model_name": "logistic_regression",
+      "threshold": 0.69,
+      "metrics": {
+        "threshold": 0.69,
+        "precision": 0.8,
+        "recall": 0.4507,
+        "f1": 0.5766,
+        "macro_f1": 0.7805,
+        "pr_auc": 0.6606,
+        "roc_auc": 0.9404,
+        "accuracy": 0.9701,
+        "confusion_matrix": {
+          "tn": 1493,
+          "fp": 8,
+          "fn": 39,
+          "tp": 32,
+          "matrix": [
+            [
+              1493,
+              8
+            ],
+            [
+              39,
+              32
+            ]
+          ]
+        }
+      }
+    }
+  }
+}
