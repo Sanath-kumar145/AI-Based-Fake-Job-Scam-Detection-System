@@ -44,12 +44,16 @@ from sklearn.svm import LinearSVC
 
 TRAINING_DIR = Path(__file__).resolve().parent
 ML_ROOT = TRAINING_DIR.parent
+BACKEND_ROOT = ML_ROOT.parent
 DATASET_PATH = ML_ROOT / "dataset" / "job_postings_train.csv"
 ARTIFACTS_DIR = ML_ROOT / "artifacts"
 EVALUATION_DIR = ML_ROOT / "evaluation"
 
-sys.path.insert(0, str(TRAINING_DIR))
-from preprocess import (  # noqa: E402
+if __package__ in (None, "") and str(BACKEND_ROOT) not in sys.path:
+    # Support direct script execution (`python ml/training/train.py`) alongside `python -m ml.training.train`.
+    sys.path.insert(0, str(BACKEND_ROOT))
+
+from ml.training.preprocess import (  # noqa: E402
     FULL_TEXT_COLUMNS,
     SERVING_ALIGNED_COLUMNS,
     build_combined_text,

@@ -17,6 +17,7 @@ import { SAMPLE_GENUINE_JOB, SAMPLE_SCAM_JOB } from '../data/mockData';
 const ANALYSIS_STEPS = [
   'Sending job details securely to backend API...',
   'Running payment, fee & keyword rule checks...',
+  'Scoring text patterns with the serving-aligned ML model (text mode)...',
   'Inspecting URL, TLD, shortener & email domain metadata...',
   'Saving analysis report to your account...',
 ];
@@ -35,6 +36,8 @@ export default function AnalyzePage() {
     website: '',
     contactEmail: '',
     salaryRange: '',
+    requiredSkills: '',
+    experience: '',
     applicationLink: '',
     jobDescription: '',
   });
@@ -63,7 +66,12 @@ export default function AnalyzePage() {
 
   const applySample = (sample) => {
     setActiveTab('text');
-    setForm(sample);
+    setForm((prev) => ({
+      ...prev,
+      requiredSkills: '',
+      experience: '',
+      ...sample,
+    }));
     setError('');
   };
 
@@ -85,6 +93,8 @@ export default function AnalyzePage() {
         website: form.website.trim() || null,
         contact_email: form.contactEmail.trim() || null,
         salary_range: form.salaryRange.trim() || null,
+        required_skills: form.requiredSkills.trim() || null,
+        experience: form.experience.trim() || null,
         application_link: form.applicationLink.trim() || null,
         job_description: form.jobDescription.trim(),
       };
@@ -134,7 +144,7 @@ export default function AnalyzePage() {
             Analyze a Job Listing
           </h1>
           <p className="mt-1 text-sm text-[#475569]">
-            Submit complete job details or a URL to run backend rules-based scam, domain, and email checks.
+            Submit complete job details for hybrid ML + rule-based screening, or submit a URL for metadata checks.
           </p>
         </div>
 
@@ -172,7 +182,9 @@ export default function AnalyzePage() {
 
           <div>
             <h2 className="text-xl font-bold text-[#0F172A]">
-              Running backend rules-based analysis...
+              {activeTab === 'url'
+                ? 'Running URL metadata analysis...'
+                : 'Running hybrid ML & rule-based analysis...'}
             </h2>
             <p className="mt-1.5 text-sm text-[#475569]">
               Please wait while your report is scored and saved securely.
@@ -324,6 +336,35 @@ export default function AnalyzePage() {
                   </div>
                 </div>
 
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label htmlFor="requiredSkills" className="label-text">
+                      Required Skills <span className="font-normal text-[#94A3B8]">(optional)</span>
+                    </label>
+                    <input
+                      id="requiredSkills"
+                      type="text"
+                      value={form.requiredSkills}
+                      onChange={(e) => updateField('requiredSkills', e.target.value)}
+                      placeholder="e.g. Python, SQL, React, Communication"
+                      className="input-field"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="experience" className="label-text">
+                      Experience Requirements <span className="font-normal text-[#94A3B8]">(optional)</span>
+                    </label>
+                    <input
+                      id="experience"
+                      type="text"
+                      value={form.experience}
+                      onChange={(e) => updateField('experience', e.target.value)}
+                      placeholder="e.g. 2-4 years or Entry-level"
+                      className="input-field"
+                    />
+                  </div>
+                </div>
+
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
                     <label htmlFor="jobDescription" className="label-text !mb-0">
@@ -410,6 +451,8 @@ export default function AnalyzePage() {
                     website: '',
                     contactEmail: '',
                     salaryRange: '',
+                    requiredSkills: '',
+                    experience: '',
                     applicationLink: '',
                     jobDescription: '',
                   });

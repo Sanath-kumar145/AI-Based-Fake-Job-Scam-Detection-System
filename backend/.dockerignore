@@ -1,0 +1,16 @@
+.env
+.env.*
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+tests/
+docs/
+ml/dataset/
+ml/artifacts/v2_shadow/
+ml/artifacts/phase6j*/
+ml/evaluation/
+ml/reports/
+*.log
+.git/

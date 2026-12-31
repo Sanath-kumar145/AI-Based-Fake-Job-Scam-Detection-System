@@ -114,7 +114,7 @@ export async function apiRequest(
     if (response.status === 401 && auth && !skipUnauthorizedHandler) {
       clearAccessToken();
       if (unauthorizedHandler) {
-        unauthorizedHandler();
+        unauthorizedHandler(message);
       }
     }
 

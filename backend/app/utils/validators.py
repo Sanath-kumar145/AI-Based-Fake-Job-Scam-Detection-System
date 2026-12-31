@@ -67,6 +67,60 @@ def validate_password(value: Any, field_name: str = "Password") -> tuple[str | N
     return value, None
 
 
+MAX_LOCATION_LENGTH = 120
+MAX_BIO_LENGTH = 500
+_ALLOWED_PREFERENCE_KEYS = frozenset(
+    {"email_alerts", "high_risk_push", "weekly_digest"}
+)
+
+
+def validate_location(value: Any) -> tuple[str | None, str | None]:
+    """Validate an optional user location string."""
+    if value is None:
+        return "", None
+    if not isinstance(value, str):
+        return None, "Location must be a string."
+    if any(ord(ch) < 32 or ord(ch) == 127 for ch in value):
+        return None, "Location contains invalid characters."
+    cleaned = " ".join(value.strip().split())
+    if len(cleaned) > MAX_LOCATION_LENGTH:
+        return None, f"Location must be at most {MAX_LOCATION_LENGTH} characters long."
+    return cleaned, None
+
+
+def validate_bio(value: Any) -> tuple[str | None, str | None]:
+    """Validate an optional user short bio string."""
+    if value is None:
+        return "", None
+    if not isinstance(value, str):
+        return None, "Bio must be a string."
+    if any((ord(ch) < 32 and ch not in ("\n", "\r", "\t")) or ord(ch) == 127 for ch in value):
+        return None, "Bio contains invalid characters."
+    cleaned = value.replace("\r\n", "\n").replace("\r", "\n").strip()
+    if len(cleaned) > MAX_BIO_LENGTH:
+        return None, f"Bio must be at most {MAX_BIO_LENGTH} characters long."
+    return cleaned, None
+
+
+def validate_alert_preferences(
+    payload: dict[str, Any],
+) -> tuple[dict[str, bool] | None, str | None]:
+    """Validate partial or full alert preference updates strictly as booleans."""
+    updates: dict[str, bool] = {}
+    for key in _ALLOWED_PREFERENCE_KEYS:
+        if key in payload:
+            raw_val = payload.get(key)
+            if not isinstance(raw_val, bool):
+                return None, f"{key} must be a boolean value."
+            updates[key] = raw_val
+    if not updates:
+        return (
+            None,
+            "No valid alert preferences provided. Allowed fields: email_alerts, high_risk_push, weekly_digest.",
+        )
+    return updates, None
+
+
 def get_json_object() -> tuple[dict[str, Any] | None, str | None]:
     """Parse and return a JSON object body from the active Flask request."""
     if not request.is_json:

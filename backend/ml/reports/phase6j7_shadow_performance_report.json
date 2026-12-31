@@ -1,0 +1,427 @@
+{
+  "milestone": "Phase 6J-7",
+  "title": "Shadow Evaluation Performance & Reliability Optimization",
+  "generated_at": "2026-12-30T11:01:49.288098+00:00",
+  "experimental": true,
+  "affects_production": false,
+  "writes_to_database": false,
+  "production_unchanged": true,
+  "v2_activated": false,
+  "model_loading_ms": {
+    "v1_serving_ms": 369.26,
+    "v2_raw_ms": 474.96,
+    "v2_sigmoid_ms": 1823.21
+  },
+  "cache_stats_after_cached_runs": {
+    "hits": 945,
+    "misses": 6,
+    "entries": 6,
+    "estimated_bytes": 3798439
+  },
+  "reproducibility": {
+    "phase6b_vs_v2_sigmoid": {
+      "runs_checked": 4,
+      "all_identical": true,
+      "tolerance": 0.0,
+      "diffs": []
+    },
+    "phase6f_vs_v2_sigmoid": {
+      "runs_checked": 3,
+      "all_identical": true,
+      "tolerance": 0.0,
+      "diffs": []
+    }
+  },
+  "benchmarks": {
+    "6b_sig_no_expl": {
+      "summary": {
+        "compared_ml_eligible": 33,
+        "changed_classifications": 3,
+        "mean_score_delta_v2_minus_v1": 0.42,
+        "max_abs_score_delta": 30,
+        "v2_isolated_errors": 0,
+        "v2_explanation_errors": 0,
+        "v1_fp": 2,
+        "v1_fn": 3,
+        "v2_fp": 2,
+        "v2_fn": 4,
+        "v1_prediction_latency_ms": {
+          "samples": 39,
+          "p50_ms": 2.065,
+          "p95_ms": 3.23,
+          "max_ms": 3.344,
+          "mean_ms": 1.971
+        },
+        "v1_explanation_latency_ms": {
+          "samples": 0,
+          "p50_ms": 0.0,
+          "p95_ms": 0.0,
+          "max_ms": 0.0,
+          "mean_ms": 0.0
+        },
+        "v1_latency_ms": {
+          "samples": 39,
+          "p50_ms": 2.065,
+          "p95_ms": 3.23,
+          "max_ms": 3.344,
+          "mean_ms": 1.971
+        },
+        "v2_prediction_latency_ms": {
+          "samples": 33,
+          "p50_ms": 16.244,
+          "p95_ms": 24.306,
+          "max_ms": 35.607,
+          "mean_ms": 17.348
+        },
+        "v2_explanation_latency_ms": {
+          "samples": 0,
+          "p50_ms": 0.0,
+          "p95_ms": 0.0,
+          "max_ms": 0.0,
+          "mean_ms": 0.0
+        },
+        "v2_latency_ms": {
+          "samples": 33,
+          "p50_ms": 16.244,
+          "p95_ms": 24.306,
+          "max_ms": 35.607,
+          "mean_ms": 17.348
+        },
+        "total_shadow_eval_latency_ms": {
+          "samples": 39,
+          "p50_ms": 20.484,
+          "p95_ms": 28.656,
+          "max_ms": 41.26,
+          "mean_ms": 19.48
+        }
+      },
+      "include_explanations": false,
+      "use_explanation_cache": true
+    },
+    "6b_raw_no_expl": {
+      "summary": {
+        "compared_ml_eligible": 33,
+        "changed_classifications": 3,
+        "mean_score_delta_v2_minus_v1": 0.48,
+        "max_abs_score_delta": 14,
+        "v2_isolated_errors": 0,
+        "v2_explanation_errors": 0,
+        "v1_fp": 2,
+        "v1_fn": 3,
+        "v2_fp": 2,
+        "v2_fn": 4,
+        "v1_prediction_latency_ms": {
+          "samples": 39,
+          "p50_ms": 2.256,
+          "p95_ms": 3.272,
+          "max_ms": 3.335,
+          "mean_ms": 2.036
+        },
+        "v1_explanation_latency_ms": {
+          "samples": 0,
+          "p50_ms": 0.0,
+          "p95_ms": 0.0,
+          "max_ms": 0.0,
+          "mean_ms": 0.0
+        },
+        "v1_latency_ms": {
+          "samples": 39,
+          "p50_ms": 2.256,
+          "p95_ms": 3.272,
+          "max_ms": 3.335,
+          "mean_ms": 2.036
+        },
+        "v2_prediction_latency_ms": {
+          "samples": 33,
+          "p50_ms": 2.084,
+          "p95_ms": 3.035,
+          "max_ms": 3.964,
+          "mean_ms": 2.176
+        },
+        "v2_explanation_latency_ms": {
+          "samples": 0,
+          "p50_ms": 0.0,
+          "p95_ms": 0.0,
+          "max_ms": 0.0,
+          "mean_ms": 0.0
+        },
+        "v2_latency_ms": {
+          "samples": 33,
+          "p50_ms": 2.084,
+          "p95_ms": 3.035,
+          "max_ms": 3.964,
+          "mean_ms": 2.176
+        },
+        "total_shadow_eval_latency_ms": {
+          "samples": 39,
+          "p50_ms": 6.195,
+          "p95_ms": 11.137,
+          "max_ms": 11.535,
+          "mean_ms": 6.696
+        }
+      },
+      "include_explanations": false,
+      "use_explanation_cache": true
+    },
+    "6b_sig_uncached": {
+      "summary": {
+        "compared_ml_eligible": 33,
+        "changed_classifications": 3,
+        "mean_score_delta_v2_minus_v1": 0.42,
+        "max_abs_score_delta": 30,
+        "v2_isolated_errors": 0,
+        "v2_explanation_errors": 0,
+        "v1_fp": 2,
+        "v1_fn": 3,
+        "v2_fp": 2,
+        "v2_fn": 4,
+        "v1_prediction_latency_ms": {
+          "samples": 39,
+          "p50_ms": 1.924,
+          "p95_ms": 3.019,
+          "max_ms": 4.308,
+          "mean_ms": 1.813
+        },
+        "v1_explanation_latency_ms": {
+          "samples": 33,
+          "p50_ms": 40.091,
+          "p95_ms": 75.848,
+          "max_ms": 203.108,
+          "mean_ms": 47.711
+        },
+        "v1_latency_ms": {
+          "samples": 39,
+          "p50_ms": 41.443,
+          "p95_ms": 66.453,
+          "max_ms": 205.538,
+          "mean_ms": 42.183
+        },
+        "v2_prediction_latency_ms": {
+          "samples": 33,
+          "p50_ms": 12.563,
+          "p95_ms": 20.258,
+          "max_ms": 29.132,
+          "mean_ms": 13.938
+        },
+        "v2_explanation_latency_ms": {
+          "samples": 33,
+          "p50_ms": 176.698,
+          "p95_ms": 277.649,
+          "max_ms": 294.671,
+          "mean_ms": 183.236
+        },
+        "v2_latency_ms": {
+          "samples": 33,
+          "p50_ms": 190.747,
+          "p95_ms": 302.087,
+          "max_ms": 318.201,
+          "mean_ms": 197.174
+        },
+        "total_shadow_eval_latency_ms": {
+          "samples": 39,
+          "p50_ms": 228.921,
+          "p95_ms": 385.711,
+          "max_ms": 509.766,
+          "mean_ms": 211.331
+        }
+      },
+      "include_explanations": true,
+      "use_explanation_cache": false
+    },
+    "6b_sig_cached": {
+      "summary": {
+        "compared_ml_eligible": 33,
+        "changed_classifications": 3,
+        "mean_score_delta_v2_minus_v1": 0.42,
+        "max_abs_score_delta": 30,
+        "v2_isolated_errors": 0,
+        "v2_explanation_errors": 0,
+        "v1_fp": 2,
+        "v1_fn": 3,
+        "v2_fp": 2,
+        "v2_fn": 4,
+        "v1_prediction_latency_ms": {
+          "samples": 39,
+          "p50_ms": 1.165,
+          "p95_ms": 1.868,
+          "max_ms": 1.961,
+          "mean_ms": 1.087
+        },
+        "v1_explanation_latency_ms": {
+          "samples": 33,
+          "p50_ms": 0.819,
+          "p95_ms": 1.224,
+          "max_ms": 1.273,
+          "mean_ms": 0.899
+        },
+        "v1_latency_ms": {
+          "samples": 39,
+          "p50_ms": 1.97,
+          "p95_ms": 2.974,
+          "max_ms": 3.165,
+          "mean_ms": 1.848
+        },
+        "v2_prediction_latency_ms": {
+          "samples": 33,
+          "p50_ms": 9.622,
+          "p95_ms": 11.903,
+          "max_ms": 13.134,
+          "mean_ms": 9.992
+        },
+        "v2_explanation_latency_ms": {
+          "samples": 33,
+          "p50_ms": 3.479,
+          "p95_ms": 5.449,
+          "max_ms": 5.701,
+          "mean_ms": 3.817
+        },
+        "v2_latency_ms": {
+          "samples": 33,
+          "p50_ms": 13.193,
+          "p95_ms": 16.239,
+          "max_ms": 18.66,
+          "mean_ms": 13.809
+        },
+        "total_shadow_eval_latency_ms": {
+          "samples": 39,
+          "p50_ms": 16.739,
+          "p95_ms": 21.628,
+          "max_ms": 24.739,
+          "mean_ms": 15.25
+        }
+      },
+      "include_explanations": true,
+      "use_explanation_cache": true
+    },
+    "6b_raw_cached": {
+      "summary": {
+        "compared_ml_eligible": 33,
+        "changed_classifications": 3,
+        "mean_score_delta_v2_minus_v1": 0.48,
+        "max_abs_score_delta": 14,
+        "v2_isolated_errors": 0,
+        "v2_explanation_errors": 0,
+        "v1_fp": 2,
+        "v1_fn": 3,
+        "v2_fp": 2,
+        "v2_fn": 4,
+        "v1_prediction_latency_ms": {
+          "samples": 39,
+          "p50_ms": 1.261,
+          "p95_ms": 2.046,
+          "max_ms": 2.164,
+          "mean_ms": 1.202
+        },
+        "v1_explanation_latency_ms": {
+          "samples": 33,
+          "p50_ms": 0.917,
+          "p95_ms": 1.341,
+          "max_ms": 1.44,
+          "mean_ms": 0.963
+        },
+        "v1_latency_ms": {
+          "samples": 39,
+          "p50_ms": 2.208,
+          "p95_ms": 3.248,
+          "max_ms": 3.602,
+          "mean_ms": 2.017
+        },
+        "v2_prediction_latency_ms": {
+          "samples": 33,
+          "p50_ms": 1.213,
+          "p95_ms": 2.193,
+          "max_ms": 2.384,
+          "mean_ms": 1.346
+        },
+        "v2_explanation_latency_ms": {
+          "samples": 33,
+          "p50_ms": 0.904,
+          "p95_ms": 1.536,
+          "max_ms": 41.373,
+          "mean_ms": 2.193
+        },
+        "v2_latency_ms": {
+          "samples": 33,
+          "p50_ms": 2.126,
+          "p95_ms": 3.853,
+          "max_ms": 42.558,
+          "mean_ms": 3.539
+        },
+        "total_shadow_eval_latency_ms": {
+          "samples": 39,
+          "p50_ms": 6.505,
+          "p95_ms": 8.978,
+          "max_ms": 47.038,
+          "mean_ms": 6.774
+        }
+      },
+      "include_explanations": true,
+      "use_explanation_cache": true
+    },
+    "6f_sig_cached": {
+      "summary": {
+        "compared_ml_eligible": 26,
+        "changed_classifications": 1,
+        "mean_score_delta_v2_minus_v1": -1.31,
+        "max_abs_score_delta": 8,
+        "v2_isolated_errors": 0,
+        "v2_explanation_errors": 0,
+        "v1_fp": 0,
+        "v1_fn": 3,
+        "v2_fp": 0,
+        "v2_fn": 4,
+        "v1_prediction_latency_ms": {
+          "samples": 27,
+          "p50_ms": 1.384,
+          "p95_ms": 2.033,
+          "max_ms": 3.242,
+          "mean_ms": 1.378
+        },
+        "v1_explanation_latency_ms": {
+          "samples": 26,
+          "p50_ms": 0.818,
+          "p95_ms": 1.169,
+          "max_ms": 1.189,
+          "mean_ms": 0.916
+        },
+        "v1_latency_ms": {
+          "samples": 27,
+          "p50_ms": 2.194,
+          "p95_ms": 3.174,
+          "max_ms": 4.411,
+          "mean_ms": 2.261
+        },
+        "v2_prediction_latency_ms": {
+          "samples": 26,
+          "p50_ms": 9.619,
+          "p95_ms": 11.903,
+          "max_ms": 12.231,
+          "mean_ms": 9.906
+        },
+        "v2_explanation_latency_ms": {
+          "samples": 26,
+          "p50_ms": 3.268,
+          "p95_ms": 4.522,
+          "max_ms": 4.752,
+          "mean_ms": 3.556
+        },
+        "v2_latency_ms": {
+          "samples": 26,
+          "p50_ms": 12.773,
+          "p95_ms": 16.346,
+          "max_ms": 16.767,
+          "mean_ms": 13.462
+        },
+        "total_shadow_eval_latency_ms": {
+          "samples": 27,
+          "p50_ms": 16.504,
+          "p95_ms": 21.648,
+          "max_ms": 22.394,
+          "mean_ms": 16.996
+        }
+      },
+      "include_explanations": true,
+      "use_explanation_cache": true
+    }
+  }
+}

@@ -1,0 +1,150 @@
+{
+  "milestone": "Phase 6J-14",
+  "title": "Frontend Dependency Security Audit & Safe Remediation",
+  "generated_date": "2026-12-30",
+  "review_status": "PENDING_REVIEW_NOT_ACCEPTED",
+  "dependencies_changed": false,
+  "npm_audit_fix_force_run": false,
+  "backend_or_ml_modified": false,
+  "bug_6j12_02_touched": false,
+  "git_committed_or_pushed": false,
+  "initial_audit_results": {
+    "total_dependencies_scanned": 426,
+    "prod_dependencies": 178,
+    "dev_dependencies": 249,
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 1,
+      "high": 1,
+      "critical": 0,
+      "total": 2
+    },
+    "installed_tree": {
+      "react_router_dom": "6.30.6 (direct ^6.30.6; also deduped peer of firebase@13.5.1 -> @firebase/crashlytics@0.2.1 requiring >= 6.0.0)",
+      "react_router": "6.30.6 (transitive via react-router-dom@6.30.6)",
+      "react": "^18.3.1",
+      "react_dom": "^18.3.1"
+    }
+  },
+  "vulnerabilities": [
+    {
+      "package": "react-router",
+      "dependency_type": "transitive",
+      "installed_version": "6.30.6",
+      "affected_range": "6.0.0 - 7.18.2",
+      "overall_severity": "high",
+      "advisories": [
+        {
+          "id": "GHSA-wrjc-x8rr-h8h6",
+          "severity": "moderate",
+          "cwe": ["CWE-601"],
+          "title": "Open redirect via backslash in <Link> and useNavigate (CVE-2025-68470 bypass)",
+          "patched_range": ">=7.18.0",
+          "app_exposure": "Low: nearly all links/navigate calls use hardcoded internal routes; one dynamic site LoginPage.jsx:47 passes in-memory location.state?.from (recommend allowlist hardening in future phase)."
+        },
+        {
+          "id": "GHSA-337j-9hxr-rhxg",
+          "severity": "moderate",
+          "cwe": ["CWE-470"],
+          "cvss": 6.1,
+          "title": "Arbitrary Constructor Injection via deserializeErrors() in React Router SSR Hydration",
+          "patched_range": ">=7.18.0",
+          "app_exposure": "Not applicable: client-side Vite SPA only; no SSR hydration or data-router loaders/actions."
+        },
+        {
+          "id": "GHSA-7m2v-44vx-v55w",
+          "severity": "moderate",
+          "cwe": ["CWE-601"],
+          "title": "Open redirect via tab character in redirect() paths",
+          "patched_range": ">=7.18.3",
+          "app_exposure": "Not applicable: redirect() is never imported or called anywhere in frontend/src/."
+        },
+        {
+          "id": "GHSA-x8j4-g9rr-8j87",
+          "severity": "high",
+          "cwe": ["CWE-400", "CWE-1333"],
+          "title": "Polynomial-time ReDoS in matchPath and matchRoutes trailing-slash handling",
+          "patched_range": ">=7.18.3",
+          "app_exposure": "Low (client-side only): pure BrowserRouter SPA with no server-side matching; worst case is local browser tab slowdown on a crafted trailing-slash URL."
+        }
+      ],
+      "patched_v6_available": false,
+      "fix_available": {
+        "package": "react-router-dom",
+        "version": "7.18.8",
+        "is_semver_major": true
+      }
+    },
+    {
+      "package": "react-router-dom",
+      "dependency_type": "direct",
+      "installed_version": "6.30.6",
+      "affected_range": "6.0.0-alpha.0 - 7.17.0",
+      "overall_severity": "moderate",
+      "via": ["react-router"],
+      "patched_v6_available": false,
+      "fix_available": {
+        "package": "react-router-dom",
+        "version": "7.18.8",
+        "is_semver_major": true
+      }
+    }
+  ],
+  "remediation_options_evaluated": [
+    {
+      "option": "Patch/minor upgrade within React Router v6",
+      "feasible": false,
+      "reason": "6.30.6 is already the latest 6.x release; all four advisories require >=7.18.3."
+    },
+    {
+      "option": "Major upgrade to react-router-dom@7.18.8",
+      "applied": false,
+      "reason": "Breaking major migration (isSemVerMajor: true) excluded by Phase 6J-14 scope. Requires future dedicated phase updating package.json, vite.config.js manualChunks (dropping @remix-run internals), enabling/validating v7 behavior flags (v7_startTransition, v7_relativeSplatPath), verifying @firebase/crashlytics@0.2.1 peer compatibility (requires >=6.0.0), and optional allowlist check on LoginPage.jsx location.state.from."
+    },
+    {
+      "option": "Retain 6.30.6 pending dedicated v7 migration phase",
+      "applied": true,
+      "reason": "Safest compatible option under Phase 6J-14 constraints; zero breaking changes, low real-world SPA exposure documented per advisory."
+    }
+  ],
+  "dependencies_changed_list": [],
+  "remaining_vulnerabilities_count": 2,
+  "verification_results": {
+    "vitest": {
+      "status": "PASSED",
+      "test_files_passed": 4,
+      "tests_passed": 31,
+      "tests_failed": 0,
+      "baseline_tests_passed": 31,
+      "duration_seconds": 10.93
+    },
+    "playwright_phase6j12_e2e": {
+      "status": "PASSED",
+      "mongo_mode": "isolated_in_memory_harness",
+      "tests_passed": 12,
+      "tests_failed": 0,
+      "baseline_tests_passed": 12,
+      "duration_seconds": 34.6
+    },
+    "frontend_production_build": {
+      "status": "PASSED",
+      "entry_chunk": "index-B44A2WYy.js",
+      "entry_chunk_kb": 51.74,
+      "duration_seconds": 15.36
+    },
+    "backend_pytest": {
+      "status": "PASSED",
+      "tests_passed": 415,
+      "warnings": 4,
+      "baseline_tests_passed": 415,
+      "duration_seconds": 99.83
+    }
+  },
+  "active_v1_artifact_verification": {
+    "serving_aligned_pipeline_bytes": 1532733,
+    "serving_aligned_pipeline_sha256": "E0D04C5CD38A1B660CAB2147CA55058C35B2A16F206E2B9A957BC27F06DEBF55",
+    "unchanged": true
+  },
+  "recommendation": "Schedule a dedicated future milestone (React Router v7 migration) to upgrade react-router-dom from ^6.30.6 to >=7.18.8, update vite.config.js manualChunks, validate v7 routing flags and @firebase/crashlytics compatibility, and add an internal-path allowlist on LoginPage.jsx redirectAfterAuth()."
+}

@@ -1,0 +1,54 @@
+{
+  "milestone": "Phase 6J-9",
+  "title": "End-to-End Application Verification & Production Readiness Audit",
+  "generated_date": "2026-12-30",
+  "mode": "audit_only",
+  "final_readiness_decision": "DEMO_READY_WITH_MANUAL_VERIFICATION_PENDING",
+  "production_files_modified": false,
+  "database_records_modified": false,
+  "v2_activated": false,
+  "browser_walkthrough_performed": false,
+  "inventory": {
+    "backend_app_py_files": 38,
+    "flask_blueprints": 8,
+    "flask_http_endpoints": 34,
+    "backend_test_files": 29,
+    "frontend_src_files": 37,
+    "remaining_mockdata_imports": ["frontend/src/pages/AnalyzePage.jsx (SAMPLE_GENUINE_JOB, SAMPLE_SCAM_JOB autofill only)"]
+  },
+  "automated_verification": {
+    "backend_pytest": { "passed": 415, "failed": 0, "warnings": 4, "duration_seconds": 79.03 },
+    "frontend_build": { "succeeded": true, "duration_seconds": 14.59, "modules_transformed": 2041, "main_bundle_kb": 1014.83, "chunk_warning": true }
+  },
+  "postponed_manual_browser_tests": [
+    "Two-tab logout synchronization",
+    "30-minute idle timeout expiration",
+    "2-minute session timeout warning modal",
+    "Stay Signed In keepalive button flow",
+    "8-hour absolute session expiry"
+  ],
+  "findings": [
+    { "area": "ML generalization / modern real-world dataset", "severity": "High", "status": "Open", "detail": "Active V1 trains on 2012-2014 EMSCAD; no cleared independent modern real-world dataset acquired yet." },
+    { "area": "Multi-worker rate limiting", "severity": "Medium", "status": "Open", "detail": "Default RATE_LIMIT_STORAGE_URI=memory:// is per-process; configure Redis for multi-worker production." },
+    { "area": "Manual session timeout browser tests", "severity": "Medium", "status": "Pending", "detail": "5 session-timeout browser scenarios remain postponed for manual verification." },
+    { "area": "Legacy GIS module retention", "severity": "Low", "status": "Open", "detail": "google_auth_service.py and GOOGLE_CLIENT_ID remain alongside Firebase Auth." },
+    { "area": "Frontend main bundle chunk > 500 kB", "severity": "Low", "status": "Open", "detail": "dist/assets/index-PfNMM4qg.js is 1,014.83 kB (262.73 kB gzip); lazy route splitting recommended." },
+    { "area": "sklearn 1.10 deprecation warnings", "severity": "Low", "status": "Open", "detail": "4 benign FutureWarnings in test_phase6j2_ablation.py regarding C/liblinear." }
+  ],
+  "artifacts_verified_unchanged": {
+    "serving_aligned_pipeline.joblib": { "bytes": 1532733, "last_write_utc": "2026-12-29 08:36:07" },
+    "job_scam_pipeline.joblib": { "bytes": 2489338, "last_write_utc": "2026-12-29 08:36:07" },
+    "metadata.json": { "bytes": 3002, "last_write_utc": "2026-12-29 08:36:07" },
+    "job_postings_train.csv": { "bytes": 33718215, "last_write_utc": "2026-12-29 08:21:11" },
+    "v2_shadow_raw_lr_v1.0.0.joblib": { "bytes": 1534509, "last_write_utc": "2026-12-30 09:26:14" },
+    "v2_shadow_sigmoid_lr_v1.0.0.joblib": { "bytes": 6392432, "last_write_utc": "2026-12-30 09:26:15" },
+    "hybrid_benchmark_cases.json": { "bytes": 36338, "last_write_utc": "2026-12-30 07:49:55" },
+    "modern_scam_benchmark_v2_cases.json": { "bytes": 33559, "last_write_utc": "2026-12-30 09:04:38" }
+  },
+  "files_created": [
+    "backend/ml/reports/phase6j9_application_audit_report.md",
+    "backend/ml/reports/phase6j9_application_audit_report.json",
+    "backend/ml/reports/phase6j9_feature_completion_matrix.md",
+    "backend/ml/reports/phase6j9_remaining_work_roadmap.md"
+  ]
+}

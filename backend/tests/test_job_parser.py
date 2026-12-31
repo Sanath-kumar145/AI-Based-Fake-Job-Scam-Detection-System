@@ -445,3 +445,143 @@ def test_fallback_salary_does_not_affect_rules_salary_scoring() -> None:
     )
     assert salary_factor["score"] == 15
     assert payload["salary_range"] is None
+
+
+# ---------------------------------------------------------------------------
+# Phase 6C: Inline section heading parsing tests
+# ---------------------------------------------------------------------------
+
+
+def test_inline_responsibilities_heading_mid_paragraph() -> None:
+    text = (
+        "We develop software applications. "
+        "Responsibilities: Manage projects and coordinate teams."
+    )
+    entities = parse_job_posting(_payload(job_description=text))
+    assert entities["responsibilities"] == ["Manage projects and coordinate teams."]
+
+
+def test_multiple_inline_headings_in_one_paragraph() -> None:
+    from app.services.job_parser import _normalize_description, _split_sections
+
+    text = (
+        "We build cloud platforms. "
+        "Required Skills: Python, Java. "
+        "Qualifications: Bachelor's degree and 3+ years experience. "
+        "Responsibilities: Design REST APIs and lead code reviews. "
+        "Benefits: Comprehensive medical coverage."
+    )
+    sections = _split_sections(_normalize_description(text).split("\n"))
+    assert sections["preamble"] == ["We build cloud platforms."]
+    assert sections["skills"] == [
+        "Python, Java.",
+        "Bachelor's degree and 3+ years experience.",
+    ]
+    assert sections["responsibilities"] == ["Design REST APIs and lead code reviews."]
+    assert sections["other"] == ["Comprehensive medical coverage."]
+
+    entities = parse_job_posting(_payload(job_description=text))
+    assert set(entities["skills"]) == {"Python", "Java"}
+    assert entities["experience"] == "3+ years"
+    assert entities["responsibilities"] == ["Design REST APIs and lead code reviews."]
+
+
+def test_inline_about_company_and_job_description_headings() -> None:
+    from app.services.job_parser import _normalize_description, _split_sections
+
+    text = (
+        "About the Company: We build software products. "
+        "Job Description: Develop applications."
+    )
+    sections = _split_sections(_normalize_description(text).split("\n"))
+    assert sections["preamble"] == []
+    assert sections["responsibilities"] == []
+    assert sections["skills"] == []
+    assert sections["other"] == [
+        "We build software products.",
+        "Develop applications.",
+    ]
+
+
+def test_inline_headings_with_punctuation_and_line_breaks() -> None:
+    text = (
+        "We build reliable services!\n"
+        "Key Responsibilities: \n"
+        "- Maintain Flask endpoints\n"
+        "Requirements; Qualifications: 2+ years of SQL and Python | "
+        "Benefits: Paid time off."
+    )
+    entities = parse_job_posting(_payload(job_description=text))
+    assert entities["responsibilities"] == ["Maintain Flask endpoints"]
+    assert set(entities["skills"]) == {"SQL", "Python"}
+    assert entities["experience"] == "2+ years"
+
+
+def test_ordinary_prose_resembling_headers_does_not_split_sections() -> None:
+    from app.services.job_parser import _normalize_description, _split_sections
+
+    text = (
+        "We value strong communication skills: listening matters. "
+        "This role requires experience: familiarity with cloud systems helps. "
+        "Your daily tasks: keep releases predictable."
+    )
+    sections = _split_sections(_normalize_description(text).split("\n"))
+    assert len(sections["preamble"]) == 1
+    assert sections["skills"] == []
+    assert sections["responsibilities"] == []
+    assert sections["other"] == []
+
+
+def test_inline_heading_inside_bullet_does_not_switch_section() -> None:
+    from app.services.job_parser import _normalize_description, _split_sections
+
+    lines = _normalize_description(
+        "Responsibilities:\n"
+        "- Salary: review annual payroll adjustments\n"
+        "- Maintain vendor contracts\n"
+    ).split("\n")
+    sections = _split_sections(lines)
+    assert len(sections["responsibilities"]) == 2
+    assert sections["other"] == []
+
+
+def test_inline_trailing_heading_switches_to_following_bullets() -> None:
+    text = (
+        "We build developer tools. Responsibilities:\n"
+        "- Write automated Pytest suites\n"
+        "- Review pull requests carefully\n"
+    )
+    entities = parse_job_posting(_payload(job_description=text))
+    assert entities["responsibilities"] == [
+        "Write automated Pytest suites",
+        "Review pull requests carefully",
+    ]
+
+
+def test_explicit_required_skills_and_experience_take_priority() -> None:
+    entities = parse_job_posting(
+        _payload(
+            required_skills="TypeScript, python, GraphQL",
+            experience="3-5 years",
+            job_description="Requirements: 1+ year of Python and SQL.",
+        )
+    )
+    assert entities["experience"] == "3-5 years"
+    assert entities["skills"][:3] == ["TypeScript", "python", "GraphQL"]
+    assert "SQL" in entities["skills"]
+    # Case-insensitive deduplication preserves the user's explicit entry.
+    assert sum(1 for s in entities["skills"] if s.lower() == "python") == 1
+
+
+def test_url_mode_ignores_explicit_required_skills_and_experience() -> None:
+    entities = parse_job_posting(
+        _payload(
+            source_type="url",
+            job_url="https://example.com/jobs/1",
+            required_skills="Python, React",
+            experience="2+ years",
+            job_description="",
+        )
+    )
+    assert entities["skills"] == []
+    assert entities["experience"] is None

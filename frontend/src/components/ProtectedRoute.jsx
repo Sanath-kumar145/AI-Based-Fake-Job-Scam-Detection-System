@@ -7,37 +7,46 @@ import { checkAdminAccess } from '../services/userService';
 export default function ProtectedRoute({ children, requireAdmin = false }) {
   const { user, loading, isAuthenticated, isAdmin } = useAuth();
   const location = useLocation();
-  const [adminCheckState, setAdminCheckState] = useState(
-    requireAdmin ? 'idle' : 'allowed'
-  );
+  const userId = user?.id || null;
+  const [adminCheck, setAdminCheck] = useState({
+    status: requireAdmin ? 'checking' : 'allowed',
+    userId: null,
+  });
 
   // Authoritative server-side verification for admin-only routes.
+  // Keyed to userId so switching accounts can never flash stale admin UI.
   useEffect(() => {
     let active = true;
-    if (!requireAdmin || loading || !isAuthenticated) {
+    if (!requireAdmin || loading || !isAuthenticated || !userId) {
       return undefined;
     }
     if (!isAdmin) {
-      setAdminCheckState('denied');
+      setAdminCheck({ status: 'denied', userId });
       return undefined;
     }
 
-    setAdminCheckState('checking');
+    setAdminCheck({ status: 'checking', userId });
     (async () => {
       try {
         await checkAdminAccess();
-        if (active) setAdminCheckState('allowed');
+        if (active) setAdminCheck({ status: 'allowed', userId });
       } catch {
-        if (active) setAdminCheckState('denied');
+        if (active) setAdminCheck({ status: 'denied', userId });
       }
     })();
 
     return () => {
       active = false;
     };
-  }, [requireAdmin, loading, isAuthenticated, isAdmin]);
+  }, [requireAdmin, loading, isAuthenticated, isAdmin, userId]);
 
-  if (loading || (requireAdmin && isAuthenticated && isAdmin && adminCheckState === 'checking')) {
+  const isCheckingAdmin =
+    requireAdmin &&
+    isAuthenticated &&
+    isAdmin &&
+    (adminCheck.userId !== userId || adminCheck.status === 'checking');
+
+  if (loading || isCheckingAdmin) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-[#F8FAFC] gap-3">
         <Loader2 className="h-8 w-8 animate-spin text-[#4F46E5]" />
@@ -60,7 +69,10 @@ export default function ProtectedRoute({ children, requireAdmin = false }) {
     );
   }
 
-  if (requireAdmin && (!isAdmin || adminCheckState === 'denied')) {
+  if (
+    requireAdmin &&
+    (!isAdmin || adminCheck.userId !== userId || adminCheck.status === 'denied')
+  ) {
     return (
       <div className="min-h-[65vh] flex items-center justify-center p-6">
         <div className="card max-w-md w-full p-8 text-center">

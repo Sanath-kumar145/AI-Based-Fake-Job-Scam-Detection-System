@@ -1,0 +1,120 @@
+{
+  "milestone": "Phase 6J-8",
+  "title": "Independent Evaluation Readiness & Data Gap Closure",
+  "generated_at": "2026-12-30T11:06:28.377743+00:00",
+  "final_readiness_decision": "READY_FOR_RESEARCH_AND_OFFLINE_SHADOW_ONLY",
+  "ready_independent_dataset_available": false,
+  "downloads_performed": false,
+  "real_user_reports_used": false,
+  "fabricated_records_created": false,
+  "production_unchanged": true,
+  "v2_activated": false,
+  "candidate_csv_sha256_ref": "5FB3712034BC7870B448D5CCB80462FC20DD00150F8FF5A66E53C7889B5AAB35",
+  "v1_serving_exists": true,
+  "modern_scam_taxonomy": [
+    "fake_remote_work_opportunities",
+    "advance_and_registration_fee_scams",
+    "fake_recruitment_and_interviews",
+    "impersonated_companies_and_recruiters",
+    "messaging_platform_recruitment_scams",
+    "payment_and_financial_info_requests",
+    "fake_training_and_placement_guarantees",
+    "identity_document_collection_scams",
+    "crypto_and_investment_job_offers",
+    "genuine_suspicious_looking_legitimate_ads"
+  ],
+  "minimum_sample_guidelines": {
+    "min_total_binary_records": 100,
+    "min_per_category": 10,
+    "note": "Datasets below these guidelines must be flagged as underpowered diagnostic samples."
+  },
+  "human_privacy_review_checklist": [
+    "personal_names_redacted",
+    "street_addresses_and_postal_codes_redacted",
+    "email_addresses_redacted",
+    "phone_numbers_redacted",
+    "crypto_wallet_addresses_redacted",
+    "social_handles_and_chat_links_redacted",
+    "indirect_identifiers_reviewed",
+    "no_sensitive_evidence_documents_attached"
+  ],
+  "manifest_readiness": {
+    "manifest_path": "independent_dataset_acquisition_manifest_template.json",
+    "ready_for_acquisition": false,
+    "blocker_count": 15,
+    "blockers": [
+      "Manifest is a blank template (template_only=true).",
+      "Field 'source_identifier' is UNKNOWN.",
+      "Field 'original_source_url' is UNKNOWN.",
+      "Field 'publisher' is UNKNOWN.",
+      "Field 'access_method' is UNKNOWN.",
+      "Field 'collection_period' is UNKNOWN.",
+      "Field 'provenance' is UNKNOWN.",
+      "Field 'emscad_overlap_status' is UNKNOWN.",
+      "License coverage of underlying records is unverified.",
+      "Permission 'research_use_permitted' is not verified.",
+      "Permission 'local_storage_permitted' is not verified.",
+      "Permission 'evaluation_permitted' is not verified.",
+      "Human local PII review is not verified.",
+      "approval_status is 'PENDING_REVIEW' (expected 'APPROVED').",
+      "dataset_sha256_checksum is missing."
+    ]
+  },
+  "five_tier_gates": {
+    "research_readiness": {
+      "ready": true,
+      "met": [
+        "Reproducible EMSCAD dual-gate grouped CV & ablation suites (Phases 6D, 6H, 6J-2..5).",
+        "Phase 6I schema, QC, dual-reviewer independence & privacy checklist implemented.",
+        "Negative and inconclusive findings preserved transparently."
+      ],
+      "missing": []
+    },
+    "independent_benchmark_readiness": {
+      "ready": false,
+      "met": [
+        "Benchmark schema v1.0.0, QC engine, exact/short-text dedup & overlap checks ready.",
+        "10-category modern scam taxonomy & acquisition checklist documented."
+      ],
+      "missing": [
+        "Acquisition manifest not cleared (15 blockers).",
+        "No verified independent modern real-world dataset acquired (Phase 6I-7: READY_FOR_RESEARCH_ONLY).",
+        "Operational human privacy review & distinct-human RBAC identity service not deployed."
+      ]
+    },
+    "offline_shadow_evaluation_readiness": {
+      "ready": true,
+      "met": [
+        "Metadata-driven config loader & SHA-256 verification (Phase 6J-6).",
+        "Calibrated top-term extraction with 50.79x cached speedup (Phase 6J-7).",
+        "DB/API-isolated offline shadow runner & 3x exact reproducibility verified."
+      ],
+      "missing": [
+        "Awaiting independent modern real-world benchmark records for real-world shadow evaluation."
+      ]
+    },
+    "live_shadow_deployment_readiness": {
+      "ready": false,
+      "met": [
+        "Rollback & isolation architecture documented (phase6j6_rollback_and_isolation.md)."
+      ],
+      "missing": [
+        "Default-off async live shadow worker with monitoring/alerting not implemented.",
+        "No consent/privacy basis approved for routing live user submissions to experimental models."
+      ]
+    },
+    "production_promotion_readiness": {
+      "ready": false,
+      "met": [
+        "Active V1 baseline & full backend regression suite verified intact."
+      ],
+      "missing": [
+        "Phase 6J-5 direction remains 'RETAIN_V1_AND_CONTINUE_EXPERIMENTS'.",
+        "Phase 6I-7 remains 'READY_FOR_RESEARCH_ONLY'.",
+        "Zero cleared independent modern real-world benchmark results or fair V1-vs-V2 test.",
+        "Data-driven hybrid weight calibration & explicit human promotion sign-off required.",
+        "Phase 6J-7 shadow infra verified offline only (repro_6b=True)."
+      ]
+    }
+  }
+}

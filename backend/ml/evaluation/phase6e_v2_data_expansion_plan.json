@@ -1,0 +1,133 @@
+{
+  "milestone": "Phase 6E",
+  "title": "V2 Data Expansion & Calibration Readiness Plan",
+  "mode": "design_and_audit_only",
+  "generated_date": "2026-12-30",
+  "current_active_model": {
+    "model_version": "emscad-tfidf-v1.0",
+    "artifact": "backend/ml/artifacts/serving_aligned_pipeline.joblib",
+    "algorithm": "TfidfVectorizer(30k, 1-2 grams) + LogisticRegression(class_weight='balanced', C=2.0, solver='liblinear')",
+    "inputs": ["title", "salary_range", "description"],
+    "advisory_threshold": 0.5,
+    "floor_threshold": 0.69,
+    "calibrated": false
+  },
+  "existing_dataset_audit": {
+    "file": "backend/ml/dataset/job_postings_train.csv",
+    "raw_rows": 12000,
+    "deduplicated_rows": 11005,
+    "fraudulent_rows": 500,
+    "fraud_prevalence": 0.0454,
+    "full_hash_duplicates_removed": 995,
+    "full_hash_conflicts_removed": 0,
+    "missing_api_fields_in_csv": ["company_name", "website", "contact_email", "application_link", "job_url"],
+    "remaining_emscad_rows_approx": 5880,
+    "remaining_emscad_verdict": "conditionally_safe_for_variance_reduction_only_not_modern_scams",
+    "dual_gate_groups": 9393,
+    "max_group_size_cap": 50,
+    "chaining_blocked_merges": 1326,
+    "conflicting_label_groups_kept": 3,
+    "v1_split_exposure": {
+      "cross_split_groups": 377,
+      "val_rows_with_train_match": 293,
+      "val_fraud_with_train_match": 6,
+      "test_rows_with_train_match": 243,
+      "test_fraud_with_train_match": 6
+    }
+  },
+  "external_datasets": [
+    {
+      "name": "Full EMSCAD release (Kaggle / Univ. of Aegean)",
+      "displayed_license": "CC0: Public Domain (verify underlying ad rights)",
+      "real_or_synthetic": "real_historical_2012_2014",
+      "emscad_overlap": "100% superset of current 12,000 rows",
+      "recommended_role": "training_and_cv_variance_reduction_after_dedup"
+    },
+    {
+      "name": "difraud/difraud (job_scams subset, Hugging Face)",
+      "displayed_license": "MIT (inherits EMSCAD provenance)",
+      "real_or_synthetic": "real_historical_emscad_derived",
+      "emscad_overlap": "severe_redundant",
+      "recommended_role": "do_not_merge_reference_only"
+    },
+    {
+      "name": "agnialf/Internship-Job-Scam-Dataset",
+      "displayed_license": "Apache 2.0 (verify provenance)",
+      "real_or_synthetic": "unverified_requires_audit",
+      "emscad_overlap": "expected_low",
+      "recommended_role": "hold_for_provenance_and_pii_audit"
+    },
+    {
+      "name": "Kaggle Fake vs Real Job Postings (Synthetic NLP)",
+      "displayed_license": "MIT",
+      "real_or_synthetic": "synthetic",
+      "emscad_overlap": "none",
+      "recommended_role": "diagnostic_testing_only_never_real_world_test"
+    }
+  ],
+  "first_party_feedback_policy": {
+    "collection": "reports",
+    "eligible_positive_status": "Confirmed Scam",
+    "eligible_negative_status": "Dismissed (only after distinguishing verified_legitimate from inconclusive)",
+    "excluded_statuses": ["Pending", "Reviewed"],
+    "pii_fields_never_exported": ["user_id", "reported_by", "reporter_email", "analysis_id", "reviewed_by", "details", "admin_notes"],
+    "requires_user_consent_update": true,
+    "requires_pii_redaction_audit": true,
+    "requires_dual_gate_dedup": true
+  },
+  "modern_scam_taxonomy": [
+    "fake_recruitment_agencies",
+    "registration_and_application_fee_demands",
+    "training_and_placement_fee_scams",
+    "fake_remote_work_opportunities",
+    "messaging_app_recruitment_scams",
+    "cryptocurrency_and_payment_related_job_scams",
+    "identity_and_document_harvesting",
+    "fake_interview_and_offer_letters",
+    "genuine_jobs_with_unusual_legitimate_wording"
+  ],
+  "recommended_v2_architecture": {
+    "candidate": "B_lr_balanced_sigmoid",
+    "features": "serving_text (title, salary_range, description)",
+    "calibration": "CalibratedClassifierCV(method='sigmoid', cv=StratifiedGroupKFold(4))",
+    "cv_baseline_metrics_dual_gate": {
+      "A_raw_pr_auc_mean": 0.6599,
+      "A_raw_roc_auc_mean": 0.9197,
+      "A_raw_brier_mean": 0.0348,
+      "A_raw_logloss_mean": 0.1542,
+      "A_raw_ece10_mean": 0.0837,
+      "B_sig_pr_auc_mean": 0.6537,
+      "B_sig_roc_auc_mean": 0.9184,
+      "B_sig_brier_mean": 0.0243,
+      "B_sig_logloss_mean": 0.0988,
+      "B_sig_ece10_mean": 0.0088,
+      "B_sig_mean_pred_prob": 0.0453
+    },
+    "integration_requirements": [
+      "Keep ml_probability distinct from piecewise validation-mapped ml_score",
+      "Select advisory and floor thresholds strictly on validation folds",
+      "Update ml_service._extract_top_contributing_terms() for CalibratedClassifierCV",
+      "Benchmark inference latency for 4-estimator ensemble"
+    ]
+  },
+  "calibration_methodology_verification": {
+    "inner_cv_receives_groups": true,
+    "inner_folds_explicit_disjoint_assert": false,
+    "preprocessing_inside_training_folds": true,
+    "outer_val_test_isolated_from_calibration": true,
+    "calibration_metrics_out_of_fold": true,
+    "notes": [
+      "Add explicit inner-fold disjointness assertions in V2 training",
+      "Persist per-bin reliability tables alongside scalar ECE-10",
+      "Evaluate MAX_GROUP_SIZE chaining-cap sensitivity",
+      "Note unsupervised TF-IDF fit inside build_dual_gate_groups() (no target labels used)"
+    ]
+  },
+  "recommended_sequence": [
+    "Phase 6F: Modern data governance, consent policy, EMSCAD/external audit, redaction design",
+    "Phase 6G: V2 eval harness updates (inner asserts, reliability bins, expanded benchmark, piecewise mapping)",
+    "Phase 6H: Shadow V2 Candidate B training & acceptance gate evaluation (v1.0 untouched)",
+    "Phase 6I: Approved V2 ml_service integration with v1.0 rollback retained"
+  ],
+  "non_modification_confirmed": true
+}

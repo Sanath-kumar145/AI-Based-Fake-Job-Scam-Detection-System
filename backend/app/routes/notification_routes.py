@@ -3,7 +3,7 @@
 from flask import Blueprint, request
 from flask_jwt_extended import get_jwt_identity
 
-from app.middleware.auth_middleware import auth_required
+from app.middleware.auth_middleware import auth_required, auth_required_passive
 from app.services.auth_service import ServiceResult
 from app.services.notification_service import (
     delete_notification,
@@ -41,7 +41,7 @@ def get_notifications():
 
 
 @notification_bp.get("/unread-count")
-@auth_required
+@auth_required_passive
 def get_notifications_unread_count():
     """Return the authenticated user's unread notification count."""
     return _to_http_response(get_unread_count(str(get_jwt_identity())))

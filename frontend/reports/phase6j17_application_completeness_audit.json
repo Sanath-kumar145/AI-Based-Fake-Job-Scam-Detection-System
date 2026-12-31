@@ -1,0 +1,147 @@
+{
+  "milestone": "Phase 6J-17",
+  "title": "Complete Application Gap Analysis & Production Readiness Audit",
+  "generated_date": "2026-12-30",
+  "audit_only": true,
+  "review_status": "PENDING_REVIEW_NOT_ACCEPTED",
+  "application_code_modified": false,
+  "packages_or_artifacts_modified": false,
+  "git_committed_or_pushed": false,
+  "deployment_recommendation": {
+    "public_production": "NO-GO",
+    "controlled_demo_or_staging": "GO_WITH_DOCUMENTED_LIMITATIONS",
+    "rationale": "Core application features, hybrid V1 detection, auth/session enforcement, RBAC, reports, notifications, and admin workflows are implemented and pass all 466 automated checks with 0 npm vulnerabilities. However, public production deployment is NO-GO until WSGI serving (e.g., gunicorn/waitress), Redis rate-limiting storage, live MongoDB Atlas isolated test verification, live Firebase/SMTP verification, CI/CD, structured monitoring/backups, and independent modern scam-dataset validation are completed."
+  },
+  "frontend_completeness_matrix": [
+    { "page": "LandingPage (/)", "status": "COMPLETE AND VERIFIED", "backend_integration": "None required (auth-aware links)", "mock_or_placeholder": "None" },
+    { "page": "LoginPage (/login)", "status": "COMPLETE AND VERIFIED", "backend_integration": "POST /api/auth/login, POST /api/auth/google", "mock_or_placeholder": "Google popup stubbed in automated tests; live popup needs manual check" },
+    { "page": "RegisterPage (/register)", "status": "COMPLETE AND VERIFIED", "backend_integration": "POST /api/auth/register, POST /api/auth/google", "mock_or_placeholder": "Google popup needs manual check" },
+    { "page": "ForgotPasswordPage (/forgot-password)", "status": "IMPLEMENTED BUT NEEDS LIVE VERIFICATION", "backend_integration": "POST /api/auth/forgot-password", "mock_or_placeholder": "Live SMTP delivery not verified in isolated suite" },
+    { "page": "ResetPasswordPage (/reset-password)", "status": "IMPLEMENTED BUT NEEDS LIVE VERIFICATION", "backend_integration": "POST /api/auth/reset-password", "mock_or_placeholder": "Full email-link round-trip requires live SMTP" },
+    { "page": "DashboardPage (/dashboard)", "status": "COMPLETE AND VERIFIED", "backend_integration": "GET /api/analyses", "mock_or_placeholder": "None" },
+    { "page": "AnalyzePage (/analyze)", "status": "COMPLETE AND VERIFIED", "backend_integration": "POST /api/analyses", "mock_or_placeholder": "Intentional quick-fill sample buttons from data/mockData.js (SAMPLE_SCAM_JOB, SAMPLE_GENUINE_JOB)" },
+    { "page": "ResultPage (/results/:id)", "status": "COMPLETE AND VERIFIED", "backend_integration": "GET /api/analyses/:id, POST /api/reports", "mock_or_placeholder": "None" },
+    { "page": "HistoryPage (/history)", "status": "COMPLETE AND VERIFIED", "backend_integration": "GET /api/analyses, DELETE /api/analyses/:id", "mock_or_placeholder": "None" },
+    { "page": "ReportsPage (/reports)", "status": "COMPLETE AND VERIFIED", "backend_integration": "GET /api/reports, GET /api/reports/:id", "mock_or_placeholder": "None" },
+    { "page": "NotificationsPage (/notifications)", "status": "COMPLETE AND VERIFIED", "backend_integration": "GET /api/notifications, GET /unread-count, PATCH /:id/read, POST /read-all, DELETE /:id", "mock_or_placeholder": "None" },
+    { "page": "ProfilePage (/profile)", "status": "COMPLETE AND VERIFIED", "backend_integration": "GET/PUT /api/users/profile, GET/PUT /api/users/preferences, PUT /api/users/change-password", "mock_or_placeholder": "None" },
+    { "page": "AdminDashboardPage (/admin — Overview, Users, Reports, Model Eval)", "status": "COMPLETE AND VERIFIED", "backend_integration": "GET /api/admin/analytics/overview, GET /api/admin/users, PATCH /api/admin/users/:id/status, GET /api/admin/reports, PATCH /api/admin/reports/:id, GET /api/admin/model-evaluation, GET /api/users/admin-check", "mock_or_placeholder": "None" }
+  ],
+  "backend_endpoint_inventory": {
+    "blueprint_count": 8,
+    "endpoint_count": 34,
+    "endpoints": [
+      { "method": "GET", "path": "/api/health", "auth": "Public", "consumer": "Ops/Health", "status": "COMPLETE AND VERIFIED" },
+      { "method": "GET", "path": "/api/health/db", "auth": "Public", "consumer": "Ops/Health", "status": "IMPLEMENTED BUT NEEDS LIVE VERIFICATION" },
+      { "method": "POST", "path": "/api/auth/register", "auth": "Public (rate-limited)", "consumer": "RegisterPage", "status": "COMPLETE AND VERIFIED" },
+      { "method": "POST", "path": "/api/auth/login", "auth": "Public (rate-limited)", "consumer": "LoginPage", "status": "COMPLETE AND VERIFIED" },
+      { "method": "POST", "path": "/api/auth/google", "auth": "Public (rate-limited)", "consumer": "GoogleSignInButton", "status": "IMPLEMENTED BUT NEEDS LIVE VERIFICATION" },
+      { "method": "POST", "path": "/api/auth/logout", "auth": "auth_required", "consumer": "AppLayout/AuthContext", "status": "COMPLETE AND VERIFIED" },
+      { "method": "GET", "path": "/api/auth/me", "auth": "auth_required", "consumer": "AuthContext", "status": "COMPLETE AND VERIFIED" },
+      { "method": "POST", "path": "/api/auth/session/keepalive", "auth": "auth_required_passive (rate-limited)", "consumer": "AuthContext", "status": "COMPLETE AND VERIFIED" },
+      { "method": "POST", "path": "/api/auth/forgot-password", "auth": "Public (rate-limited)", "consumer": "ForgotPasswordPage", "status": "IMPLEMENTED BUT NEEDS LIVE VERIFICATION" },
+      { "method": "POST", "path": "/api/auth/reset-password", "auth": "Public (rate-limited)", "consumer": "ResetPasswordPage", "status": "IMPLEMENTED BUT NEEDS LIVE VERIFICATION" },
+      { "method": "GET", "path": "/api/users/profile", "auth": "auth_required", "consumer": "ProfilePage", "status": "COMPLETE AND VERIFIED" },
+      { "method": "PUT", "path": "/api/users/profile", "auth": "auth_required", "consumer": "ProfilePage", "status": "COMPLETE AND VERIFIED" },
+      { "method": "GET", "path": "/api/users/preferences", "auth": "auth_required", "consumer": "ProfilePage", "status": "COMPLETE AND VERIFIED" },
+      { "method": "PUT", "path": "/api/users/preferences", "auth": "auth_required", "consumer": "ProfilePage", "status": "COMPLETE AND VERIFIED" },
+      { "method": "PUT", "path": "/api/users/change-password", "auth": "auth_required (rate-limited)", "consumer": "ProfilePage", "status": "COMPLETE AND VERIFIED" },
+      { "method": "GET", "path": "/api/users/admin-check", "auth": "role_required(admin)", "consumer": "ProtectedRoute", "status": "COMPLETE AND VERIFIED" },
+      { "method": "POST", "path": "/api/analyses", "auth": "auth_required (rate-limited)", "consumer": "AnalyzePage", "status": "COMPLETE AND VERIFIED" },
+      { "method": "GET", "path": "/api/analyses", "auth": "auth_required", "consumer": "DashboardPage/HistoryPage", "status": "COMPLETE AND VERIFIED" },
+      { "method": "GET", "path": "/api/analyses/:id", "auth": "auth_required (owner)", "consumer": "ResultPage", "status": "COMPLETE AND VERIFIED" },
+      { "method": "DELETE", "path": "/api/analyses/:id", "auth": "auth_required (owner)", "consumer": "HistoryPage", "status": "COMPLETE AND VERIFIED" },
+      { "method": "POST", "path": "/api/reports", "auth": "auth_required (rate-limited)", "consumer": "ResultPage", "status": "COMPLETE AND VERIFIED" },
+      { "method": "GET", "path": "/api/reports", "auth": "auth_required", "consumer": "ReportsPage", "status": "COMPLETE AND VERIFIED" },
+      { "method": "GET", "path": "/api/reports/:id", "auth": "auth_required (owner)", "consumer": "ReportsPage", "status": "COMPLETE AND VERIFIED" },
+      { "method": "GET", "path": "/api/admin/reports", "auth": "role_required(admin)", "consumer": "AdminDashboardPage", "status": "COMPLETE AND VERIFIED" },
+      { "method": "PATCH", "path": "/api/admin/reports/:id", "auth": "role_required(admin)", "consumer": "AdminDashboardPage", "status": "COMPLETE AND VERIFIED" },
+      { "method": "GET", "path": "/api/admin/analytics/overview", "auth": "role_required(admin)", "consumer": "AdminDashboardPage", "status": "COMPLETE AND VERIFIED" },
+      { "method": "GET", "path": "/api/admin/users", "auth": "role_required(admin)", "consumer": "AdminDashboardPage", "status": "COMPLETE AND VERIFIED" },
+      { "method": "PATCH", "path": "/api/admin/users/:id/status", "auth": "role_required(admin, rate-limited)", "consumer": "AdminDashboardPage", "status": "COMPLETE AND VERIFIED" },
+      { "method": "GET", "path": "/api/admin/model-evaluation", "auth": "role_required(admin)", "consumer": "AdminDashboardPage", "status": "COMPLETE AND VERIFIED" },
+      { "method": "GET", "path": "/api/notifications", "auth": "auth_required", "consumer": "NotificationsPage", "status": "COMPLETE AND VERIFIED" },
+      { "method": "GET", "path": "/api/notifications/unread-count", "auth": "auth_required_passive", "consumer": "AppLayout/DataContext", "status": "COMPLETE AND VERIFIED" },
+      { "method": "PATCH", "path": "/api/notifications/:id/read", "auth": "auth_required (owner)", "consumer": "NotificationsPage", "status": "COMPLETE AND VERIFIED" },
+      { "method": "POST", "path": "/api/notifications/read-all", "auth": "auth_required", "consumer": "NotificationsPage", "status": "COMPLETE AND VERIFIED" },
+      { "method": "DELETE", "path": "/api/notifications/:id", "auth": "auth_required (owner)", "consumer": "NotificationsPage", "status": "COMPLETE AND VERIFIED" }
+    ]
+  },
+  "database_persistence_assessment": {
+    "collections": ["users", "sessions", "token_blocklist", "password_reset_tokens", "analyses", "reports", "notifications"],
+    "indexes_defined_in_code": "Yes (ensure_mongo_indexes in backend/app/extensions.py, incl. unique email/google_sub/firebase_uid/jti/sid/reset_token_hash, partial unique user_id+analysis_id, TTL indexes, pagination compound indexes)",
+    "verified_in_in_memory_harness": true,
+    "verified_in_live_mongodb_test_db": false,
+    "gaps": [
+      "No dedicated isolated MongoDB test database (E2E_TEST_MONGO_URI / E2E_TEST_DB_NAME) executed in Phases 6J-12..17.",
+      "No documented backup/restore or data-retention/account-deletion endpoint for GDPR/user erasure requests.",
+      "BUG-6J12-02: Phase4FakeCollection.update_many in backend/tests/test_reports.py omits doc[k] = v assignment."
+    ]
+  },
+  "ml_readiness_assessment": {
+    "active_model": "serving_aligned_pipeline.joblib (emscad-tfidf-v1.0, LogisticRegression, title+salary_range+description)",
+    "sha256": "E0D04C5CD38A1B660CAB2147CA55058C35B2A16F206E2B9A957BC27F06DEBF55",
+    "advisory_threshold": 0.5,
+    "validation_f1_threshold": 0.69,
+    "verified_emscad_test_metrics_at_0_69": {
+      "precision": 0.8,
+      "recall": 0.4507,
+      "f1": 0.5766,
+      "macro_f1": 0.7805,
+      "pr_auc": 0.6606,
+      "roc_auc": 0.9404,
+      "accuracy": 0.9701,
+      "confusion_matrix": { "tn": 1493, "fp": 8, "fn": 39, "tp": 32 }
+    },
+    "v2_shadow_status": "Experimental only (NOT activated)",
+    "limitations": [
+      "EMSCAD dataset originates from 2012-2014; modern Telegram/WhatsApp/crypto/task-scam language relies heavily on rules engine rather than ML.",
+      "Low fraud recall (0.4507) at validation F1 threshold 0.69; probability scores are uncalibrated (confidence intentionally kept null).",
+      "No independent real-world modern labeled benchmark dataset available yet (synthetic benchmarks are diagnostic only)."
+    ]
+  },
+  "security_and_auth_assessment": {
+    "frontend_npm_vulnerabilities": 0,
+    "react_router_version": "7.18.8",
+    "redirect_allowlist_hardened": true,
+    "auth_hydration_bug_fixed": true,
+    "production_secret_validation": "Fail-closed in ProductionConfig for SECRET_KEY and JWT_SECRET_KEY",
+    "rate_limiting": "Flask-Limiter configured (defaults to memory:// — requires Redis for multi-worker prod)",
+    "security_headers": "X-Content-Type-Options, X-Frame-Options, Referrer-Policy, HSTS on prod HTTPS",
+    "notes": [
+      "Legacy GOOGLE_CLIENT_ID config retained alongside Firebase Auth during transition.",
+      "Pre-existing npm EBADENGINE warnings for @firebase/* packages requesting Node >= 24.12.0 (installed: v22.20.0)."
+    ]
+  },
+  "deployment_readiness": {
+    "missing_production_artifacts": [
+      "No production WSGI server in backend/requirements.txt (e.g., gunicorn/waitress)",
+      "No Dockerfile / docker-compose.yml / Procfile / render.yaml / vercel.json",
+      "No .github/workflows CI/CD pipeline",
+      "No root README.md with full-stack setup & deployment runbook",
+      "Rate limiting defaults to in-memory storage (needs Redis URI in multi-worker production)",
+      "No external error tracking / APM / log aggregation configured",
+      "No automated MongoDB backup/recovery schedule documented"
+    ]
+  },
+  "regression_verification": {
+    "vitest": { "status": "PASSED", "files": 5, "tests": 36, "baseline": 36, "duration_seconds": 9.46 },
+    "playwright_live_e2e": { "status": "PASSED", "tests": 12, "baseline": 12, "duration_seconds": 27.0 },
+    "playwright_smoke": { "status": "PASSED", "passed": 3, "skipped": 3, "baseline": "3 passed, 3 skipped", "duration_seconds": 4.3 },
+    "backend_pytest": { "status": "PASSED", "tests": 415, "warnings": 4, "baseline": 415, "duration_seconds": 100.59 },
+    "frontend_build": { "status": "PASSED", "entry_chunk": "index-Dy02ZsKd.js", "entry_chunk_kb": 51.75, "duration_seconds": 12.24 },
+    "npm_audit": { "status": "PASSED", "vulnerabilities_total": 0, "baseline": 0 }
+  },
+  "prioritized_roadmap": [
+    { "id": "RM-01", "priority": "Critical", "item": "Add production WSGI server, container/deploy manifests, and Redis rate-limit config", "status": "NOT IMPLEMENTED", "recommended_milestone": "Phase 6J-18" },
+    { "id": "RM-02", "priority": "Critical", "item": "Execute live E2E + index/TTL verification against dedicated isolated MongoDB test database", "status": "BLOCKED BY EXTERNAL DEPENDENCY", "recommended_milestone": "Phase 6J-19" },
+    { "id": "RM-03", "priority": "High", "item": "Manual live verification of Firebase Google OAuth popup and SMTP forgot/reset-password delivery", "status": "IMPLEMENTED BUT NEEDS LIVE VERIFICATION", "recommended_milestone": "Phase 6J-19" },
+    { "id": "RM-04", "priority": "High", "item": "Add GitHub Actions CI workflow running Vitest, Playwright smoke, vite build, npm audit, and pytest", "status": "NOT IMPLEMENTED", "recommended_milestone": "Phase 6J-20" },
+    { "id": "RM-05", "priority": "High", "item": "Add structured error monitoring, centralized logging, and MongoDB backup/recovery runbook", "status": "NOT IMPLEMENTED", "recommended_milestone": "Phase 6J-20" },
+    { "id": "RM-06", "priority": "High", "item": "Obtain independent real-world modern job-scam benchmark data before any V2 promotion", "status": "BLOCKED BY EXTERNAL DEPENDENCY", "recommended_milestone": "Phase 7" },
+    { "id": "RM-07", "priority": "Medium", "item": "Fix BUG-6J12-02 (Phase4FakeCollection.update_many missing assignment) and verify Node 22 vs 24 Firebase engine warnings", "status": "PARTIALLY IMPLEMENTED", "recommended_milestone": "Phase 6J-20" },
+    { "id": "RM-08", "priority": "Medium", "item": "Add root README.md full-stack deployment guide and optional self-service account deletion/data export", "status": "NOT IMPLEMENTED", "recommended_milestone": "Phase 6J-21" },
+    { "id": "RM-09", "priority": "Medium", "item": "Remove legacy GOOGLE_CLIENT_ID config once GIS transition is formally retired", "status": "PARTIALLY IMPLEMENTED", "recommended_milestone": "Phase 6J-21" },
+    { "id": "RM-10", "priority": "Low", "item": "Clean up minor jsdom act()/Recharts width(0) test warnings in pages.test.jsx", "status": "PARTIALLY IMPLEMENTED", "recommended_milestone": "Phase 6J-21" }
+  ]
+}

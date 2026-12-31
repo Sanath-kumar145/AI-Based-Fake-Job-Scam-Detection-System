@@ -118,10 +118,26 @@ class BaseConfig:
         os.getenv("MONGO_SOCKET_TIMEOUT_MS"), 10000
     )
 
-    # JWT configuration (use a dedicated JWT_SECRET_KEY in production)
+    # Session timeout policy (backend-enforced defaults: 30m idle, 8h absolute, 2m warning)
+    SESSION_IDLE_TIMEOUT_MINUTES: int = _parse_positive_int(
+        os.getenv("SESSION_IDLE_TIMEOUT_MINUTES"), 30
+    )
+    SESSION_ABSOLUTE_TIMEOUT_MINUTES: int = _parse_positive_int(
+        os.getenv("SESSION_ABSOLUTE_TIMEOUT_MINUTES"), 480
+    )
+    SESSION_WARNING_SECONDS: int = _parse_non_negative_int(
+        os.getenv("SESSION_WARNING_SECONDS"), 120
+    )
+    SESSION_ACTIVITY_THROTTLE_SECONDS: int = _parse_positive_int(
+        os.getenv("SESSION_ACTIVITY_THROTTLE_SECONDS"), 60
+    )
+
+    # JWT configuration (use a dedicated JWT_SECRET_KEY in production).
+    # Defaults to 480 minutes (8 hours) to align with SESSION_ABSOLUTE_TIMEOUT_MINUTES;
+    # server-enforced inactivity timeout (30 min) is checked via the sessions collection.
     JWT_SECRET_KEY: str | None = os.getenv("JWT_SECRET_KEY") or os.getenv("SECRET_KEY")
     JWT_ACCESS_TOKEN_EXPIRES: timedelta = timedelta(
-        minutes=_parse_positive_int(os.getenv("JWT_ACCESS_TOKEN_EXPIRES_MINUTES"), 60)
+        minutes=_parse_positive_int(os.getenv("JWT_ACCESS_TOKEN_EXPIRES_MINUTES"), 480)
     )
     JWT_TOKEN_LOCATION: list[str] = ["headers"]
     JWT_HEADER_NAME: str = "Authorization"
@@ -144,8 +160,13 @@ class BaseConfig:
     )
 
 
-    # Google OAuth configuration (Web Client ID from Google Cloud Console)
+    # Google OAuth configuration (legacy GIS Web Client ID retained during migration)
     GOOGLE_CLIENT_ID: str | None = os.getenv("GOOGLE_CLIENT_ID")
+
+    # Firebase Admin SDK configuration (Google Sign-In/Sign-Up verification ONLY)
+    FIREBASE_PROJECT_ID: str | None = os.getenv("FIREBASE_PROJECT_ID")
+    FIREBASE_CREDENTIALS_PATH: str | None = os.getenv("FIREBASE_CREDENTIALS_PATH")
+    FIREBASE_CREDENTIALS_JSON: str | None = os.getenv("FIREBASE_CREDENTIALS_JSON")
 
     # Hybrid ML inference configuration (serving-aligned artifact only)
     ML_ENABLED: bool = _parse_bool(os.getenv("ML_ENABLED"), True)
@@ -167,6 +188,9 @@ class BaseConfig:
         os.getenv("RATE_LIMIT_STORAGE_URI", "memory://").strip() or "memory://"
     )
     RATE_LIMIT_STORAGE_URI: str = RATELIMIT_STORAGE_URI
+    RATE_LIMIT_REQUIRE_REDIS: bool = _parse_bool(
+        os.getenv("RATE_LIMIT_REQUIRE_REDIS"), False
+    )
     TRUSTED_PROXY_COUNT: int = _parse_non_negative_int(
         os.getenv("TRUSTED_PROXY_COUNT"), 0
     )
@@ -213,14 +237,18 @@ class TestingConfig(BaseConfig):
     MONGO_URI: str | None = None
     # Ephemeral secret generated per process when not supplied via environment.
     JWT_SECRET_KEY: str = os.getenv("JWT_SECRET_KEY") or secrets.token_hex(32)
-    # Tests explicitly configure mock Google Client IDs when needed.
+    # Tests explicitly configure mock Google/Firebase settings when needed.
     GOOGLE_CLIENT_ID: str | None = None
+    FIREBASE_PROJECT_ID: str | None = None
+    FIREBASE_CREDENTIALS_PATH: str | None = None
+    FIREBASE_CREDENTIALS_JSON: str | None = None
     # Unit tests run without loading disk ML artifacts unless explicitly enabled.
     ML_ENABLED: bool = False
     # Disable global rate limiting by default so isolated tests never collide.
     RATELIMIT_ENABLED: bool = False
     RATELIMIT_STORAGE_URI: str = "memory://"
     RATE_LIMIT_STORAGE_URI: str = "memory://"
+    RATE_LIMIT_REQUIRE_REDIS: bool = False
     TRUSTED_PROXY_COUNT: int = 0
     # Disable exception propagation in tests that explicitly check 500 handlers
     # on a per-test basis when needed.

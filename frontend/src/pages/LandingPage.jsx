@@ -290,7 +290,7 @@ export default function LandingPage() {
 
                 <div className="mt-4 space-y-3">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium text-[#475569]">Fraud Probability</span>
+                    <span className="font-medium text-[#475569]">Risk Score</span>
                     <span className="font-bold text-[#EF4444]">92 / 100</span>
                   </div>
                   <div className="h-2.5 w-full rounded-full bg-[#F1F5F9] overflow-hidden">
@@ -500,7 +500,7 @@ export default function LandingPage() {
               to="/login"
               className="inline-flex items-center gap-2 rounded-lg bg-white px-5 py-3 text-sm font-bold text-[#4F46E5] hover:bg-indigo-50 transition-colors"
             >
-              Try Live Demo
+              Start Analyzing
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
@@ -512,7 +512,7 @@ export default function LandingPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           <BrandLogo />
           <p className="text-xs text-[#64748B]">
-            © 2026 JobShield AI — AI-Based Fake Job Scam Detection System (Frontend Demo).
+            © 2026 JobShield AI — AI-Based Fake Job Scam Detection System (Hybrid ML + Rule-Based Verification).
           </p>
         </div>
       </footer>

@@ -1,0 +1,182 @@
+{
+  "phase": "6J-22",
+  "title": "Final Three Feature Verification",
+  "date": "2026-12-30",
+  "repository": "D:\\shnoor\\Fake-Job-Scam-Detection",
+  "active_model": {
+    "model_version": "emscad-tfidf-v1.0",
+    "model_name": "logistic_regression",
+    "artifact": "backend/ml/artifacts/serving_aligned_pipeline.joblib",
+    "sha256": "E0D04C5CD38A1B660CAB2147CA55058C35B2A16F206E2B9A957BC27F06DEBF55",
+    "unchanged": true,
+    "v2_shadow_status": "inactive_and_untouched"
+  },
+  "features": {
+    "company_verification": {
+      "status": "PARTIALLY IMPLEMENTED",
+      "verified_capabilities": [
+        "Company-name completeness check reported as +0 unverified evidence warning (rules_engine.py:920-945)",
+        "Safe organizational domain normalization handling subdomains and multi-part suffixes (_extract_org_domain, rules_engine.py:315)",
+        "Trusted ATS exact and legitimate subdomain matching (TRUSTED_ATS_DOMAINS, rules_engine.py:116)",
+        "Application-link and job-URL domain mismatch detection against company website (rules_engine.py:852-883)",
+        "URL shortener exact/subdomain matching (URL_SHORTENERS, rules_engine.py:85,353)",
+        "Supporting suspicious TLD checks and punycode/IDN xn-- verification warnings (rules_engine.py:103,310,884-895)",
+        "Raw IP, embedded userinfo credentials, and non-standard port metadata checks without fetching external pages",
+        "Recruiter free email vs corporate email-to-website domain matching (FREE_EMAIL_DOMAINS, rules_engine.py:74)",
+        "Checklist distinguishes pass/warn/fail without fabricating official verification (rules_engine.py:998-1030)"
+      ],
+      "limitations": [
+        "No official external corporate registry lookup",
+        "No WHOIS domain-age/ownership verification",
+        "No live DNS or TLS certificate chain verification"
+      ],
+      "changes_made": []
+    },
+    "model_performance_evaluation": {
+      "status": "COMPLETE AND VERIFIED",
+      "endpoint": "GET /api/admin/model-evaluation",
+      "source_artifact": "backend/ml/artifacts/metadata.json",
+      "dataset": "job_postings_train.csv",
+      "splits": {
+        "train": 7860,
+        "validation": 1573,
+        "test": 1572
+      },
+      "serving_aligned_model_metrics": {
+        "model_name": "logistic_regression",
+        "input_columns": ["title", "salary_range", "description"],
+        "threshold": 0.69,
+        "accuracy": 0.9701,
+        "precision": 0.8,
+        "recall": 0.4507,
+        "f1": 0.5766,
+        "macro_f1": 0.7805,
+        "pr_auc": 0.6606,
+        "roc_auc": 0.9404,
+        "confusion_matrix": {
+          "tn": 1493,
+          "fp": 8,
+          "fn": 39,
+          "tp": 32
+        }
+      },
+      "changes_made": [
+        "Added historical EMSCAD (2012-2014) dataset limitation and synthetic/V2 shadow separation disclosure in frontend/src/pages/AdminDashboardPage.jsx:1457-1463"
+      ]
+    },
+    "responsive_design": {
+      "status": "COMPLETE AND VERIFIED",
+      "test_file": "frontend/tests/e2e/responsive.spec.js",
+      "viewports": [
+        { "name": "desktop", "width": 1440, "height": 900 },
+        { "name": "tablet", "width": 768, "height": 1024 },
+        { "name": "mobile", "width": 390, "height": 844 }
+      ],
+      "routes_verified": [
+        "/",
+        "/login",
+        "/register",
+        "/forgot-password",
+        "/reset-password",
+        "/dashboard",
+        "/analyze",
+        "/history",
+        "/reports",
+        "/notifications",
+        "/profile",
+        "/admin (overview)",
+        "/admin (model evaluation)"
+      ],
+      "results": {
+        "passed": 6,
+        "failed": 0,
+        "duration_seconds": 24.6,
+        "horizontal_overflow_detected": false,
+        "mobile_nav_drawer_verified": true,
+        "admin_limitation_disclosure_visible": true
+      },
+      "limitations": [
+        "/results/:id was not separately visited in responsive.spec.js (covered functionally in live E2E analysis.spec.js)"
+      ],
+      "changes_made": [
+        "Created frontend/tests/e2e/responsive.spec.js"
+      ]
+    }
+  },
+  "files_changed": [
+    {
+      "action": "modified",
+      "path": "frontend/src/pages/AdminDashboardPage.jsx",
+      "lines": "1457-1463"
+    },
+    {
+      "action": "created",
+      "path": "frontend/tests/e2e/responsive.spec.js"
+    },
+    {
+      "action": "created",
+      "path": "frontend/reports/phase6j22_final_three_features_report.md"
+    },
+    {
+      "action": "created",
+      "path": "frontend/reports/phase6j22_final_three_features_report.json"
+    }
+  ],
+  "test_results": {
+    "targeted_backend_pytest": {
+      "files": ["test_rules_engine.py", "test_admin.py", "test_analyses.py"],
+      "passed": 97,
+      "failed": 0,
+      "duration_seconds": 23.22
+    },
+    "full_backend_pytest": {
+      "baseline_6j21": 422,
+      "passed": 422,
+      "failed": 0,
+      "warnings": 4,
+      "duration_seconds": 72.26
+    },
+    "frontend_vitest": {
+      "baseline_6j21": 37,
+      "test_files": 5,
+      "passed": 37,
+      "failed": 0,
+      "duration_seconds": 11.15
+    },
+    "playwright_live_e2e": {
+      "baseline_6j21": 13,
+      "passed": 13,
+      "failed": 0,
+      "duration_seconds": 21.3
+    },
+    "playwright_responsive": {
+      "passed": 6,
+      "failed": 0,
+      "duration_seconds": 24.6
+    },
+    "playwright_smoke": {
+      "baseline_6j21_passed": 3,
+      "passed": 3,
+      "skipped": 3,
+      "failed": 0,
+      "duration_seconds": 2.7
+    },
+    "frontend_build": {
+      "status": "PASSED",
+      "duration_seconds": 8.0,
+      "admin_dashboard_chunk_kb": 43.8,
+      "index_chunk_kb": 51.82
+    },
+    "npm_audit": {
+      "vulnerabilities": 0,
+      "dependencies_scanned": 427
+    }
+  },
+  "integrity": {
+    "env_files_read_or_exposed": false,
+    "active_v1_artifact_modified": false,
+    "v2_shadow_activated": false,
+    "public_deployment_performed": false,
+    "git_commit_or_push_performed": false
+  }
+}

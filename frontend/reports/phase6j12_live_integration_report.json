@@ -1,0 +1,188 @@
+{
+  "milestone": "Phase 6J-12",
+  "title": "Live Backend Integration & Complete User Journey Testing",
+  "generated_date": "2026-12-30",
+  "overall_status": "FAILED_WITH_CONFIRMED_PRODUCTION_BUG_AND_BLOCKED_LIVE_MONGO",
+  "production_source_modified": false,
+  "backend_app_files_modified": false,
+  "frontend_src_files_modified": false,
+  "ml_artifacts_modified": false,
+  "env_files_read_or_modified": false,
+  "git_committed_or_pushed": false,
+  "test_environment": {
+    "mongo_mode": "isolated_in_memory_harness",
+    "db_name": "jobshield_e2e_in_memory_harness",
+    "live_mongodb_available": false,
+    "live_mongodb_env_vars_set": false,
+    "fallback_to_prod_or_dev_db": false,
+    "backend_url": "http://127.0.0.1:5055",
+    "frontend_url": "http://127.0.0.1:5173",
+    "ml_enabled": true,
+    "ml_model_loaded": true,
+    "model_version": "emscad-tfidf-v1.0",
+    "advisory_threshold": 0.5,
+    "validation_f1_threshold": 0.69,
+    "session_policy_preserved": {
+      "idle_timeout_minutes": 30,
+      "absolute_timeout_minutes": 480,
+      "warning_seconds": 120
+    },
+    "credentials_logged_or_saved": false,
+    "cleanup_scope": "strictly run-tracked synthetic .test accounts only"
+  },
+  "files_created": [
+    "frontend/playwright.phase6j12.config.js",
+    "frontend/tests/e2e/support/run_e2e_backend.py",
+    "frontend/tests/e2e/support/run_phase6j12.ps1",
+    "frontend/tests/e2e/support/e2eHelpers.js",
+    "frontend/tests/e2e/authentication.spec.js",
+    "frontend/tests/e2e/analysis.spec.js",
+    "frontend/tests/e2e/reports-notifications.spec.js",
+    "frontend/tests/e2e/profile-admin.spec.js",
+    "frontend/tests/e2e/session-timeout.spec.js",
+    "frontend/reports/phase6j12_live_integration_report.md",
+    "frontend/reports/phase6j12_live_integration_report.json"
+  ],
+  "playwright_e2e_results": {
+    "mode": "real React + real HTTP/CORS + real Flask + real V1 hybrid ML + isolated in-memory DB adapter",
+    "tests_total": 12,
+    "tests_passed": 10,
+    "tests_failed": 2,
+    "tests_skipped": 0,
+    "duration_minutes": 1.1,
+    "suites": {
+      "authentication": {
+        "status": "PASSED",
+        "passed": 3,
+        "failed": 0,
+        "notes": "Real register (201), invalid login (401 safe message), valid login (200), refresh persistence (/api/auth/me), profile load, logout (200 -> '/'), re-login, invalid registration (400), and simulated network drop error banner."
+      },
+      "analysis": {
+        "status": "PASSED",
+        "passed": 2,
+        "failed": 0,
+        "notes": "Genuine & suspicious synthetic jobs scored by active V1 hybrid ML + rules engine (analysis_engine='hybrid', confidence=null, numeric ml_probability), ResultPage & History consistency, empty input rejection, and 401 unauthorized API check."
+      },
+      "reports_notifications": {
+        "status": "PASSED",
+        "passed": 1,
+        "failed": 0,
+        "notes": "Real report submission (201), duplicate report (409), cross-user isolation (403/404), /reports list & Details modal, auto-generated notification creation, unread count, user 2 isolation (0 notifications), POST /api/notifications/read-all (200) -> unread_count=0."
+      },
+      "profile_admin": {
+        "status": "PASSED",
+        "passed": 2,
+        "failed": 0,
+        "notes": "Profile update & alert preferences persisted across refresh, role-escalation field ignored on /api/users/profile, invalid profile input (400), ordinary user denied /admin UI & APIs (403), synthetic admin reviewed analytics/users/report queue and updated synthetic report status (200) generating user notification."
+      },
+      "session_timeout": {
+        "status": "FAILED",
+        "passed": 2,
+        "failed": 2,
+        "timing_method": "simulated (page.clock.fastForward for 2m warning + server session timestamp backdating for 30m/8h expiry; NOT real wall-clock elapsed time)",
+        "passed_cases": [
+          "Two-tab logout synchronization (Tab 1 -> '/', Tab 2 -> '/login')",
+          "2-minute warning modal ('Your Session Is About to Expire') & Stay Signed In keepalive (200) refreshes idle while preserving identical absolute_expires_at"
+        ],
+        "failed_cases": [
+          "30-minute idle timeout reload: backend returned 401, but frontend stayed stuck on 'Verifying session...' on /dashboard",
+          "8-hour absolute expiry reload: backend keepalive returned 401, but frontend stayed stuck on 'Verifying session...' on /dashboard"
+        ]
+      }
+    }
+  },
+  "blocked_live_items": [
+    {
+      "item": "Dedicated live MongoDB test database persistence, real indexes, TTL indexes, and query execution plans",
+      "status": "BLOCKED",
+      "reason": "E2E_TEST_MONGO_URI, E2E_TEST_DB_NAME, and local mongod are unavailable; refused fallback to production/development DB."
+    },
+    {
+      "item": "Real elapsed 30-minute idle and 8-hour absolute wall-clock timeout runs",
+      "status": "BLOCKED",
+      "reason": "Simulated browser clock and server timestamp backdating were used instead of waiting 30 minutes / 8 hours."
+    },
+    {
+      "item": "Firebase Google Sign-In/Sign-Up popup browser flow",
+      "status": "BLOCKED",
+      "reason": "External Google OAuth popup requires real browser credentials outside automated isolated test scope."
+    }
+  ],
+  "confirmed_defects": [
+    {
+      "id": "BUG-6J12-01",
+      "severity": "high",
+      "component": "frontend/src/context/AuthContext.jsx",
+      "lines": "169-175, 253-257",
+      "status": "OPEN_NOT_FIXED_PER_SCOPE",
+      "summary": "Reloading the browser with an expired/revoked JWT leaves ProtectedRoute stuck indefinitely on 'Verifying session...' instead of redirecting to /login.",
+      "root_cause": "apiClient triggers unauthorizedHandler -> clearSession(), which increments hydrateSeqRef.current before ApiError(401) is thrown to hydrateSession(). hydrateSession's finally block checks `seq === hydrateSeqRef.current`, which is now false, so setLoading(false) is never called.",
+      "recommended_fix": "Call setLoading(false) inside clearSession() or handle active-hydration cancellation without suppressing loading reset on 401."
+    },
+    {
+      "id": "BUG-6J12-02",
+      "severity": "low",
+      "component": "backend/tests/test_reports.py",
+      "lines": "148-157",
+      "status": "OPEN_IN_TEST_HELPER_WORKED_AROUND_IN_E2E_HARNESS",
+      "summary": "Phase4FakeCollection.update_many increments modified_count without assigning doc[k] = v inside its $set loop.",
+      "note": "Left untouched in backend/tests/test_reports.py; overridden correctly in ThreadSafeE2ECollection.update_many."
+    }
+  ],
+  "frontend_unit_tests": {
+    "status": "PASSED",
+    "test_files_passed": 3,
+    "tests_passed": 23,
+    "tests_failed": 0,
+    "duration_seconds": 47.78
+  },
+  "production_build": {
+    "status": "PASSED",
+    "entry_chunk": "index-B71goRJm.js",
+    "entry_chunk_kb": 51.61,
+    "duration_seconds": 66.0
+  },
+  "backend_regression_suite": {
+    "status": "PASSED",
+    "tests_passed": 415,
+    "warnings": 4,
+    "duration_seconds": 277.03
+  },
+  "dependency_security_review": {
+    "status": "CONFIRMED_BREAKING_FIX_ONLY",
+    "total": 2,
+    "moderate": 1,
+    "high": 1,
+    "critical": 0,
+    "upgraded_or_fixed": false,
+    "findings": [
+      {
+        "package": "react-router",
+        "dependency_type": "transitive",
+        "severity": "high",
+        "range": "6.0.0 - 7.18.2",
+        "advisories": [
+          "GHSA-wrjc-x8rr-h8h6 (moderate, CWE-601: open redirect via backslash)",
+          "GHSA-337j-9hxr-rhxg (moderate, CWE-470, CVSS 6.1: SSR deserializeErrors)",
+          "GHSA-7m2v-44vx-v55w (moderate, CWE-601: open redirect via tab in redirect())",
+          "GHSA-x8j4-g9rr-8j87 (high, CWE-400/1333: polynomial ReDoS in matchPath/matchRoutes)"
+        ],
+        "fix_available": "react-router-dom@7.18.8 (isSemVerMajor: true)"
+      },
+      {
+        "package": "react-router-dom",
+        "dependency_type": "direct",
+        "severity": "moderate",
+        "installed_spec": "^6.30.6",
+        "range": "6.0.0-alpha.0 - 7.17.0",
+        "via": ["react-router"],
+        "fix_available": "react-router-dom@7.18.8 (isSemVerMajor: true)"
+      }
+    ]
+  },
+  "active_v1_artifact_verification": {
+    "serving_aligned_pipeline_bytes": 1532733,
+    "serving_aligned_pipeline_sha256": "E0D04C5CD38A1B660CAB2147CA55058C35B2A16F206E2B9A957BC27F06DEBF55",
+    "unchanged": true
+  }
+}

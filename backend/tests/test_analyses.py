@@ -1222,3 +1222,49 @@ def test_api_entities_parsing_compatibility_and_non_interference(
         "skills": [],
         "responsibilities": [],
     }
+
+
+def test_create_analysis_accepts_persists_and_validates_skills_and_experience(
+    client: FlaskClient,
+) -> None:
+    _uid, headers = _register_and_login(client, "skills_exp@example.com")
+
+    ok = client.post(
+        "/api/analyses",
+        headers=headers,
+        json={
+            "source_type": "text",
+            "job_title": "Data Analyst",
+            "required_skills": "SQL, Python, Tableau",
+            "experience": "2-4 years",
+            "job_description": "Analyze product metrics and build dashboards with SQL.",
+        },
+    )
+    assert ok.status_code == 201
+    created = ok.get_json()["data"]["analysis"]
+    assert created["required_skills"] == "SQL, Python, Tableau"
+    assert created["experience"] == "2-4 years"
+    assert created["entities"]["experience"] == "2-4 years"
+    assert created["entities"]["skills"][:3] == ["SQL", "Python", "Tableau"]
+
+    too_long_skills = client.post(
+        "/api/analyses",
+        headers=headers,
+        json={
+            "source_type": "text",
+            "job_title": "Data Analyst",
+            "required_skills": "x" * 501,
+        },
+    )
+    assert too_long_skills.status_code == 400
+
+    too_long_exp = client.post(
+        "/api/analyses",
+        headers=headers,
+        json={
+            "source_type": "text",
+            "job_title": "Data Analyst",
+            "experience": "x" * 201,
+        },
+    )
+    assert too_long_exp.status_code == 400

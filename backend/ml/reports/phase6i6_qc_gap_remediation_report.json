@@ -1,0 +1,105 @@
+{
+  "milestone": "Phase 6I-6",
+  "title": "Benchmark QC Gap Remediation",
+  "generated_date": "2026-12-30",
+  "mode": "isolated_remediation_only",
+  "production_integration_added": false,
+  "real_feedback_collected": false,
+  "downloads_performed": false,
+  "model_training_performed": false,
+  "ready_independent_dataset_available": false,
+  "findings": [
+    {
+      "id": "F-04",
+      "severity": "MEDIUM",
+      "status": "PATCHED",
+      "components": [
+        "backend/ml/evaluation/independent_benchmark_schema.py",
+        "backend/ml/evaluation/first_party_feedback_schema.py"
+      ],
+      "summary": "Enforced structural dual-reviewer independence via shared ReviewerEntry and validate_reviewer_entries() requiring 2 distinct completed 64-char hex SHA-256 reviewer_id_hash entries for verified labels, rejecting duplicate/incomplete/conflicting entries and raw reviewer PII, reinforcing Gate 6 of check_benchmark_admission(), and propagating mapped review_entries through to_independent_benchmark_payload().",
+      "remaining_operational_note": "Cryptographic proof that two hashes correspond to two distinct humans and immutable audit logging belong to future backend RBAC infrastructure."
+    },
+    {
+      "id": "F-06",
+      "severity": "LOW",
+      "status": "PATCHED",
+      "components": [
+        "backend/ml/evaluation/independent_benchmark_qc.py"
+      ],
+      "summary": "Implemented configurable ShortTextDupConfig and _detect_short_text_near_duplicate() with 3 conservative gates (spelling_edit, word_reorder, small_wording_swap) guarded by polarity/negation tokens and extracted numeric tokens. Fixed stopword-blind false matches on 'no'/'never'/'always' inside internal_near_duplicates by applying the same guards to short pairs while keeping longer-text duplicate checks unweakened.",
+      "remaining_limitations": [
+        "Precision-oriented polarity/numeric guards may miss duplicates if an amount or guarded polarity word is edited.",
+        "Pairwise short-text gating runs O(N^2) on the incoming batch; large external reference checks use sparse TF-IDF."
+      ]
+    },
+    {
+      "id": "F-07",
+      "severity": "LOW",
+      "status": "PARTIALLY_PATCHED",
+      "components": [
+        "backend/ml/evaluation/independent_benchmark_schema.py",
+        "backend/ml/evaluation/independent_benchmark_qc.py",
+        "backend/ml/evaluation/first_party_feedback_schema.py",
+        "backend/ml/evaluation/first_party_feedback_policy.md"
+      ],
+      "summary": "Rejected automated_pii_scan_passed as a substitute for human review, exposed pii_scan_advisory_only=True, pii_scan_limitations, and human_privacy_review_checklist (covering names, addresses, emails, phones, wallets, social handles, indirect identifiers, and no sensitive docs), and blocked sensitive evidence documents via shared FORBIDDEN_SENSITIVE_FIELDS in both schemas.",
+      "remaining_limitations": [
+        "Regex scanning inherently cannot guarantee complete PII removal.",
+        "Operational human privacy-review workflow is not yet deployed in production."
+      ]
+    }
+  ],
+  "short_text_dup_config_defaults": {
+    "enabled": true,
+    "min_tokens": 5,
+    "max_tokens": 40,
+    "edit_char_cosine": 0.80,
+    "edit_sequence_ratio": 0.94,
+    "edit_token_cosine": 0.70,
+    "reorder_char_cosine": 0.92,
+    "reorder_token_cosine": 0.95,
+    "reorder_jaccard": 0.90,
+    "wording_char_cosine": 0.85,
+    "wording_sequence_ratio": 0.90,
+    "wording_token_cosine": 0.88,
+    "wording_jaccard": 0.80,
+    "require_matching_polarity_tokens": true,
+    "require_matching_numbers": true
+  },
+  "benchmark_admission_gates_count": 10,
+  "test_results": {
+    "focused_phase6i_and_ml_eval_passed": 62,
+    "focused_phase6i_and_ml_eval_failed": 0,
+    "focused_duration_seconds": 12.87,
+    "full_backend_passed": 388,
+    "full_backend_failed": 0,
+    "full_backend_duration_seconds": 63.14
+  },
+  "artifacts_verified_unchanged": {
+    "serving_aligned_pipeline.joblib": { "bytes": 1532733, "last_write_utc": "2026-12-29 08:36:07" },
+    "job_scam_pipeline.joblib": { "bytes": 2489338, "last_write_utc": "2026-12-29 08:36:07" },
+    "metadata.json": { "bytes": 3002, "last_write_utc": "2026-12-29 08:36:07" },
+    "job_postings_train.csv": { "bytes": 33718215, "last_write_utc": "2026-12-29 08:21:11" },
+    "v2_shadow_raw_lr_v1.0.0.joblib": { "bytes": 1534509, "last_write_utc": "2026-12-30 09:26:14" },
+    "v2_shadow_sigmoid_lr_v1.0.0.joblib": { "bytes": 6392432, "last_write_utc": "2026-12-30 09:26:15" },
+    "hybrid_benchmark_cases.json": { "bytes": 36338, "last_write_utc": "2026-12-30 07:49:55" },
+    "modern_scam_benchmark_v2_cases.json": { "bytes": 33559, "last_write_utc": "2026-12-30 09:04:38" }
+  },
+  "files_modified": [
+    "backend/ml/evaluation/independent_benchmark_schema.py",
+    "backend/ml/evaluation/independent_benchmark_qc.py",
+    "backend/ml/evaluation/first_party_feedback_schema.py",
+    "backend/ml/evaluation/first_party_feedback_policy.md",
+    "backend/tests/test_independent_benchmark_qc.py",
+    "backend/tests/test_first_party_feedback_schema.py",
+    "backend/tests/test_phase6i_interoperability.py"
+  ],
+  "files_created": [
+    "backend/ml/reports/phase6i6_qc_gap_remediation_report.md",
+    "backend/ml/reports/phase6i6_qc_gap_remediation_report.json"
+  ],
+  "production_unchanged": true,
+  "v1_v2_artifacts_unchanged": true,
+  "existing_benchmarks_unchanged": true
+}

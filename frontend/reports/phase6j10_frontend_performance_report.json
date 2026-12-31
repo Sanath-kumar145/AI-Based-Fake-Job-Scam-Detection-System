@@ -1,0 +1,60 @@
+{
+  "milestone": "Phase 6J-10",
+  "title": "Frontend Performance Optimization & Code Quality",
+  "generated_date": "2026-12-30",
+  "backend_files_modified": false,
+  "ml_artifacts_modified": false,
+  "dependencies_changed": false,
+  "browser_tests_performed": false,
+  "baseline": {
+    "js_chunks": 1,
+    "initial_entry_js_kb": 1014.83,
+    "initial_entry_js_gzip_kb": 262.73,
+    "largest_chunk_kb": 1014.83,
+    "total_js_kb": 1014.83,
+    "total_js_gzip_kb": 262.73,
+    "build_duration_seconds": 14.59,
+    "chunk_size_warning": true
+  },
+  "optimized": {
+    "js_chunks": 40,
+    "initial_entry_js_kb": 51.61,
+    "initial_entry_js_gzip_kb": 15.43,
+    "initial_boot_js_kb": 218.34,
+    "initial_boot_js_gzip_kb": 69.85,
+    "largest_chunk_name": "charts-vendor",
+    "largest_chunk_kb": 435.32,
+    "largest_chunk_gzip_kb": 116.62,
+    "firebase_vendor_kb": 169.31,
+    "firebase_vendor_gzip_kb": 35.34,
+    "admin_page_chunk_kb": 43.62,
+    "landing_page_chunk_kb": 18.31,
+    "total_js_kb": 1001.88,
+    "total_js_gzip_kb": 280.12,
+    "build_duration_seconds": 11.82,
+    "chunk_size_warning": false
+  },
+  "lazy_loaded_routes": [
+    "/",
+    "/login",
+    "/register",
+    "/forgot-password",
+    "/reset-password",
+    "/dashboard",
+    "/analyze",
+    "/results/:id",
+    "/history",
+    "/reports",
+    "/notifications",
+    "/profile",
+    "/admin"
+  ],
+  "files_modified": [
+    "frontend/src/App.jsx",
+    "frontend/vite.config.js"
+  ],
+  "reports_created": [
+    "frontend/reports/phase6j10_frontend_performance_report.md",
+    "frontend/reports/phase6j10_frontend_performance_report.json"
+  ]
+}

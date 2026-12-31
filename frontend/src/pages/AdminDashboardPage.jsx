@@ -1455,7 +1455,7 @@ export default function AdminDashboardPage() {
                     </table>
                   </div>
                   <div className="bg-[#F8FAFC] border-t border-[#E2E8F0] px-6 py-3.5 text-xs text-[#64748B]">
-                    Metrics loaded from saved EMSCAD evaluation artifact (binary classification only; no fabricated third class). Input columns:{' '}
+                    Metrics loaded from saved EMSCAD evaluation artifact (binary classification only; no fabricated third class). Historical dataset limitation: EMSCAD originates from 2012–2014; synthetic diagnostic benchmarks and experimental V2 shadow models are kept separate and are not included here. Input columns:{' '}
                     {Array.isArray(servingModel.input_columns)
                       ? servingModel.input_columns.join(', ')
                       : 'N/A'}

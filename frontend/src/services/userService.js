@@ -12,11 +12,13 @@ export async function getProfile() {
   };
 }
 
-export async function updateProfile({ full_name, phone }) {
+export async function updateProfile({ full_name, phone, location, bio }) {
   // Only submit fields explicitly supported and allow-listed by the backend.
   const body = {};
   if (full_name !== undefined) body.full_name = full_name;
   if (phone !== undefined) body.phone = phone;
+  if (location !== undefined) body.location = location;
+  if (bio !== undefined) body.bio = bio;
 
   const response = await apiRequest('/users/profile', {
     method: 'PUT',
@@ -26,6 +28,39 @@ export async function updateProfile({ full_name, phone }) {
   return {
     ...response,
     user: normalizeUser(response?.data?.user),
+  };
+}
+
+export async function getPreferences() {
+  const response = await apiRequest('/users/preferences', {
+    method: 'GET',
+    auth: true,
+  });
+  return {
+    ...response,
+    alert_preferences: response?.data?.alert_preferences || null,
+  };
+}
+
+export async function updatePreferences({
+  email_alerts,
+  high_risk_push,
+  weekly_digest,
+}) {
+  const body = {};
+  if (email_alerts !== undefined) body.email_alerts = Boolean(email_alerts);
+  if (high_risk_push !== undefined) body.high_risk_push = Boolean(high_risk_push);
+  if (weekly_digest !== undefined) body.weekly_digest = Boolean(weekly_digest);
+
+  const response = await apiRequest('/users/preferences', {
+    method: 'PUT',
+    body,
+    auth: true,
+  });
+  return {
+    ...response,
+    user: normalizeUser(response?.data?.user),
+    alert_preferences: response?.data?.alert_preferences || null,
   };
 }
 

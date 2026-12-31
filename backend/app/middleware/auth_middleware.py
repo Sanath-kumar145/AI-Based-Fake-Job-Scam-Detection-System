@@ -11,6 +11,7 @@ from app.extensions import get_db
 from app.models.token_model import TOKEN_BLOCKLIST_COLLECTION
 from app.models.user_model import serialize_user
 from app.services.auth_service import find_user_by_id
+from app.services.session_service import validate_and_touch_session
 from app.utils.responses import error_response
 
 
@@ -81,8 +82,10 @@ def register_jwt_callbacks(jwt_manager: JWTManager) -> None:
         )
 
 
-def _load_authenticated_user() -> tuple[dict[str, Any] | None, Any]:
-    """Verify JWT, load authoritative user document, and verify active status."""
+def _load_authenticated_user(
+    *, touch_activity: bool = True
+) -> tuple[dict[str, Any] | None, Any]:
+    """Verify JWT, load authoritative user document, check active/tv/session."""
     verify_jwt_in_request()
     user_id = get_jwt_identity()
     user_doc = find_user_by_id(str(user_id))
@@ -123,17 +126,48 @@ def _load_authenticated_user() -> tuple[dict[str, Any] | None, Any]:
             status_code=401,
         )
 
+    session_doc, session_err = validate_and_touch_session(
+        jwt_claims.get("sid"),
+        str(user_id),
+        touch_activity=touch_activity,
+    )
+    if session_err is not None or session_doc is None:
+        msg, err_label, status_code = session_err or (
+            "Authentication session is invalid. Please sign in again.",
+            "Unauthorized",
+            401,
+        )
+        return None, error_response(
+            message=msg,
+            error=err_label,
+            status_code=status_code,
+        )
+
     g.current_user_doc = user_doc
     g.current_user = serialize_user(user_doc)
+    g.current_session = session_doc
     return user_doc, None
 
 
 def auth_required(fn: Callable[..., Any]) -> Callable[..., Any]:
-    """Require a valid, non-revoked JWT belonging to an active user."""
+    """Require a valid, non-revoked JWT and active session belonging to an active user."""
 
     @wraps(fn)
     def wrapper(*args: Any, **kwargs: Any) -> Any:
-        _user_doc, err_resp = _load_authenticated_user()
+        _user_doc, err_resp = _load_authenticated_user(touch_activity=True)
+        if err_resp is not None:
+            return err_resp
+        return fn(*args, **kwargs)
+
+    return wrapper
+
+
+def auth_required_passive(fn: Callable[..., Any]) -> Callable[..., Any]:
+    """Like auth_required, but skips extending last_activity_at (for background polls)."""
+
+    @wraps(fn)
+    def wrapper(*args: Any, **kwargs: Any) -> Any:
+        _user_doc, err_resp = _load_authenticated_user(touch_activity=False)
         if err_resp is not None:
             return err_resp
         return fn(*args, **kwargs)

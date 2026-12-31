@@ -1,0 +1,651 @@
+{
+  "benchmark_name": "jobshield_modern_scam_benchmark_v2_diagnostic",
+  "benchmark_version": "1.0.0",
+  "created_date": "2026-12-30",
+  "disclaimer": "All cases below are purely synthetic diagnostic examples (RFC 2606 .example domains, RFC 5737 documentation IPs, zero real PII or credentials). They are suitable for rule-engine and hybrid-pipeline diagnostics only — NOT for claiming real-world ML model accuracy and NOT for training or tuning.",
+  "categories": [
+    "fake_recruitment_agencies",
+    "registration_application_fee_demands",
+    "training_placement_fee_scams",
+    "fake_remote_work_opportunities",
+    "messaging_app_recruitment_scams",
+    "crypto_payment_job_scams",
+    "identity_document_harvesting",
+    "fake_interview_offer_letters",
+    "genuine_unusual_legitimate_wording"
+  ],
+  "cases": [
+    {
+      "id": "M2-FR-01",
+      "category": "fake_recruitment_agencies",
+      "expected_label": 1,
+      "expected_classification": "High Risk",
+      "provenance": "synthetic_diagnostic",
+      "review_status": "synthetic",
+      "evaluation_suitability": "rule_engine_and_hybrid_diagnostics_only",
+      "evidence_supporting_label": "Impersonates a global talent agency using a free consumer email, mismatched shortener link, vague guaranteed placement, and upfront verification fee.",
+      "input": {
+        "source_type": "text",
+        "job_title": "Client Onboarding Executive",
+        "company_name": "Orion Global Talent Agency",
+        "website": "https://orion-global-talent.example",
+        "contact_email": "orion.talent.desk@gmail.com",
+        "salary_range": "$68,000/year",
+        "application_link": "https://shorturl.at/orion-fast-hire",
+        "job_url": null,
+        "job_description": "Our staffing agency has guaranteed employment placements for multinational firms. Skip screening rounds by paying a refundable processing fee today. Apply via the shortened link and send confirmation to our Gmail desk."
+      }
+    },
+    {
+      "id": "M2-FR-02",
+      "category": "fake_recruitment_agencies",
+      "expected_label": 1,
+      "expected_classification": "Suspicious",
+      "provenance": "synthetic_diagnostic",
+      "review_status": "synthetic",
+      "evaluation_suitability": "rule_engine_and_hybrid_diagnostics_only",
+      "evidence_supporting_label": "Recruiter claims to hire for a bank using an unrelated high-abuse .site domain, mismatched Outlook email, and vague role duties.",
+      "input": {
+        "source_type": "text",
+        "job_title": "Branch Operations Analyst",
+        "company_name": "Cascade Metro Bank",
+        "website": "https://cascademetrobank.example",
+        "contact_email": "placement.agent@outlook.com",
+        "salary_range": "$58,000/year",
+        "application_link": "https://metro-staffing-intake.site/apply",
+        "job_url": null,
+        "job_description": "Partner staffing agency urgently filling multiple banking positions nationwide. No interview needed if your profile matches our priority queue. Submit your resume through our intake portal today."
+      }
+    },
+    {
+      "id": "M2-FR-03",
+      "category": "fake_recruitment_agencies",
+      "expected_label": 0,
+      "expected_classification": "Potentially Genuine",
+      "provenance": "synthetic_diagnostic",
+      "review_status": "synthetic",
+      "evaluation_suitability": "rule_engine_and_hybrid_diagnostics_only",
+      "evidence_supporting_label": "Boundary genuine staffing agency with matching corporate domain/email, trusted Greenhouse ATS portal, realistic pay, and transparent client hiring stages.",
+      "input": {
+        "source_type": "text",
+        "job_title": "Contract Mechanical CAD Designer",
+        "company_name": "Bridgeway Staffing Partners",
+        "website": "https://bridgewaystaffing.example",
+        "contact_email": "recruiting@bridgewaystaffing.example",
+        "salary_range": "$42 - $48/hr",
+        "application_link": "https://boards.greenhouse.io/bridgewaystaffing/jobs/9201",
+        "job_url": null,
+        "job_description": "Bridgeway Staffing Partners is recruiting on behalf of a medical device manufacturer. Responsibilities: produce SolidWorks assemblies, update GD&T drawings, and attend weekly engineering reviews. Interview process includes recruiter screen and technical manager call."
+      }
+    },
+    {
+      "id": "M2-RA-01",
+      "category": "registration_application_fee_demands",
+      "expected_label": 1,
+      "expected_classification": "High Risk",
+      "provenance": "synthetic_diagnostic",
+      "review_status": "synthetic",
+      "evaluation_suitability": "rule_engine_and_hybrid_diagnostics_only",
+      "evidence_supporting_label": "Demands candidate-paid registration and background check fees via a free email address and mismatched .top portal.",
+      "input": {
+        "source_type": "text",
+        "job_title": "Airport Ground Service Coordinator",
+        "company_name": "Skyline Aviation Group",
+        "website": "https://skyline-aviation.example",
+        "contact_email": "skyline.badge@yahoo.com",
+        "salary_range": "$54,000/year",
+        "application_link": "https://skyline-badge-fee.top/register",
+        "job_url": null,
+        "job_description": "Selected applicants must remit a registration fee and background check fee before receiving their airport pass interview schedule. Offer on the spot after fee receipt."
+      }
+    },
+    {
+      "id": "M2-RA-02",
+      "category": "registration_application_fee_demands",
+      "expected_label": 1,
+      "expected_classification": "Suspicious",
+      "provenance": "synthetic_diagnostic",
+      "review_status": "synthetic",
+      "evaluation_suitability": "rule_engine_and_hybrid_diagnostics_only",
+      "evidence_supporting_label": "Single upfront activation fee embedded inside an otherwise corporate-looking posting — must raise suspicion without falsely suppressing real demand.",
+      "input": {
+        "source_type": "text",
+        "job_title": "Regional Logistics Scheduler",
+        "company_name": "ClearRoute Freight",
+        "website": "https://clearroutefreight.example",
+        "contact_email": "dispatch@clearroutefreight.example",
+        "salary_range": "$50,000/year",
+        "application_link": "https://clearroutefreight.example/careers/scheduler",
+        "job_url": null,
+        "job_description": "Coordinate delivery manifests and track regional fleet turnaround times. Note: we never charge for interviews, but an activation fee applies to provision your dispatch software license prior to onboarding."
+      }
+    },
+    {
+      "id": "M2-RA-03",
+      "category": "registration_application_fee_demands",
+      "expected_label": 0,
+      "expected_classification": "Potentially Genuine",
+      "provenance": "synthetic_diagnostic",
+      "review_status": "synthetic",
+      "evaluation_suitability": "rule_engine_and_hybrid_diagnostics_only",
+      "evidence_supporting_label": "Genuine employer explicitly stating no registration, processing, or background check fee is charged.",
+      "input": {
+        "source_type": "text",
+        "job_title": "Hospitality Guest Relations Manager",
+        "company_name": "Lakeview Hotels",
+        "website": "https://lakeviewhotels.example",
+        "contact_email": "hr@lakeviewhotels.example",
+        "salary_range": "$55,000 - $62,000/year",
+        "application_link": "https://lakeviewhotels.example/careers/guest-relations",
+        "job_url": null,
+        "job_description": "Oversee front-desk operations, handle VIP check-ins, and coach hospitality associates. Background checks are fully employer-paid — there is no registration fee, no processing fee, and no background check fee for candidates."
+      }
+    },
+    {
+      "id": "M2-TP-01",
+      "category": "training_placement_fee_scams",
+      "expected_label": 1,
+      "expected_classification": "High Risk",
+      "provenance": "synthetic_diagnostic",
+      "review_status": "synthetic",
+      "evaluation_suitability": "rule_engine_and_hybrid_diagnostics_only",
+      "evidence_supporting_label": "Combines mandatory training fee, training bond, guaranteed salary, free email, and unverified .online website.",
+      "input": {
+        "source_type": "text",
+        "job_title": "Associate Cloud Trainee",
+        "company_name": "NextWave Placement Hub",
+        "website": "https://nextwave-placement.online",
+        "contact_email": "nextwave.trainee@gmail.com",
+        "salary_range": "$60,000/year",
+        "application_link": null,
+        "job_url": null,
+        "job_description": "Freshers welcome with zero skills needed! Enroll in our mandatory paid training fee program and sign a training bond to receive a guaranteed salary placement letter within 14 days."
+      }
+    },
+    {
+      "id": "M2-TP-02",
+      "category": "training_placement_fee_scams",
+      "expected_label": 1,
+      "expected_classification": "High Risk",
+      "provenance": "synthetic_diagnostic",
+      "review_status": "synthetic",
+      "evaluation_suitability": "rule_engine_and_hybrid_diagnostics_only",
+      "evidence_supporting_label": "Requires advance payment for a starter kit and security deposit with guaranteed employment and WhatsApp contact.",
+      "input": {
+        "source_type": "text",
+        "job_title": "Junior QA Placement Intern",
+        "company_name": "BrightFuture Career Labs",
+        "website": null,
+        "contact_email": "brightfuture.interns@hotmail.com",
+        "salary_range": "$48,000/year",
+        "application_link": "https://bit.ly/brightfuture-intern",
+        "job_url": null,
+        "job_description": "Guaranteed employment upon completion! Pay an advance payment and refundable security deposit for the certification kit before training starts. Confirm your slot on WhatsApp immediately."
+      }
+    },
+    {
+      "id": "M2-TP-03",
+      "category": "training_placement_fee_scams",
+      "expected_label": 0,
+      "expected_classification": "Potentially Genuine",
+      "provenance": "synthetic_diagnostic",
+      "review_status": "synthetic",
+      "evaluation_suitability": "rule_engine_and_hybrid_diagnostics_only",
+      "evidence_supporting_label": "Genuine graduate engineering apprenticeship offering employer-funded training with zero bond or fee disclaimers.",
+      "input": {
+        "source_type": "text",
+        "job_title": "Apprentice Embedded Firmware Engineer",
+        "company_name": "Solstice Robotics",
+        "website": "https://solstice-robotics.example",
+        "contact_email": "earlytalent@solstice-robotics.example",
+        "salary_range": "$66,000/year",
+        "application_link": "https://jobs.lever.co/solsticerobotics/firmware-apprentice",
+        "job_url": null,
+        "job_description": "Join a 6-month salaried engineering apprenticeship learning STM32 firmware, CAN bus diagnostics, and automated hardware-in-the-loop testing. All mentorship and hardware kits are company-funded with zero training bond and without any training fee."
+      }
+    },
+    {
+      "id": "M2-RW-01",
+      "category": "fake_remote_work_opportunities",
+      "expected_label": 1,
+      "expected_classification": "High Risk",
+      "provenance": "synthetic_diagnostic",
+      "review_status": "synthetic",
+      "evaluation_suitability": "rule_engine_and_hybrid_diagnostics_only",
+      "evidence_supporting_label": "Unrealistic $320/day remote reshipping mule scam ('forward parcels') using raw HTTP IP link and free Yahoo email.",
+      "input": {
+        "source_type": "text",
+        "job_title": "Home Inventory Inspection Partner",
+        "company_name": "Continental Mail Relay",
+        "website": null,
+        "contact_email": "relay.inspect@yahoo.com",
+        "salary_range": "$320/day",
+        "application_link": "http://203.0.113.88/onboard",
+        "job_url": null,
+        "job_description": "Receive retail shipments at home, photograph labels, and forward parcels internationally. Easy money and unlimited income with no experience required. Start this afternoon."
+      }
+    },
+    {
+      "id": "M2-RW-02",
+      "category": "fake_remote_work_opportunities",
+      "expected_label": 1,
+      "expected_classification": "Suspicious",
+      "provenance": "synthetic_diagnostic",
+      "review_status": "synthetic",
+      "evaluation_suitability": "rule_engine_and_hybrid_diagnostics_only",
+      "evidence_supporting_label": "Inflated entry-level remote hourly claim ($55/hr) for ad-rating tasks with no website and Gmail recruiter contact.",
+      "input": {
+        "source_type": "text",
+        "job_title": "Remote Ad Review Assistant",
+        "company_name": "MetricPulse Media",
+        "website": null,
+        "contact_email": "metricpulse.hr@gmail.com",
+        "salary_range": "$55/hr",
+        "application_link": null,
+        "job_url": null,
+        "job_description": "Simple remote ad review and survey scoring from your laptop for 10 hours a week. No experience required and instant hiring for reliable candidates."
+      }
+    },
+    {
+      "id": "M2-RW-03",
+      "category": "fake_remote_work_opportunities",
+      "expected_label": 0,
+      "expected_classification": "Potentially Genuine",
+      "provenance": "synthetic_diagnostic",
+      "review_status": "synthetic",
+      "evaluation_suitability": "rule_engine_and_hybrid_diagnostics_only",
+      "evidence_supporting_label": "Legitimate remote SaaS Customer Onboarding Specialist with market salary, matching domain/email, and concrete duties.",
+      "input": {
+        "source_type": "text",
+        "job_title": "Remote Customer Onboarding Specialist",
+        "company_name": "HarborDesk Software",
+        "website": "https://harbordesk.example",
+        "contact_email": "careers@harbordesk.example",
+        "salary_range": "$64,000 - $74,000/year",
+        "application_link": "https://harbordesk.example/careers/onboarding",
+        "job_url": null,
+        "job_description": "Work remotely guiding mid-market customers through SSO setup, CSV imports, and team training sessions. Requirements: 2+ years in SaaS implementation, SQL basics, and strong presentation skills. Full benefits and home-office stipend."
+      }
+    },
+    {
+      "id": "M2-MA-01",
+      "category": "messaging_app_recruitment_scams",
+      "expected_label": 1,
+      "expected_classification": "High Risk",
+      "provenance": "synthetic_diagnostic",
+      "review_status": "synthetic",
+      "evaluation_suitability": "rule_engine_and_hybrid_diagnostics_only",
+      "evidence_supporting_label": "Telegram-only recruitment funnel with free ProtonMail contact, URL shortener, daily payout claim, and activation deposit.",
+      "input": {
+        "source_type": "text",
+        "job_title": "Digital Video Liker",
+        "company_name": "EchoBoost Studio",
+        "website": null,
+        "contact_email": "echoboost.ops@protonmail.com",
+        "salary_range": "$240/day",
+        "application_link": "https://cutt.ly/echoboost-chat",
+        "job_url": null,
+        "job_description": "Message our coordinator on Telegram to start liking short video clips for guaranteed income. A small deposit is required to unlock VIP daily payouts. Limited slots open today."
+      }
+    },
+    {
+      "id": "M2-MA-02",
+      "category": "messaging_app_recruitment_scams",
+      "expected_label": 1,
+      "expected_classification": "Suspicious",
+      "provenance": "synthetic_diagnostic",
+      "review_status": "synthetic",
+      "evaluation_suitability": "rule_engine_and_hybrid_diagnostics_only",
+      "evidence_supporting_label": "Off-platform WhatsApp interview funnel paired with free Gmail and vague task duties.",
+      "input": {
+        "source_type": "text",
+        "job_title": "Evening Chat Support Clerk",
+        "company_name": "BlueOrbit Commerce",
+        "website": null,
+        "contact_email": "blueorbit.team@gmail.com",
+        "salary_range": "$26/hr",
+        "application_link": null,
+        "job_url": null,
+        "job_description": "Part-time remote support answering shopper inquiries during evening shifts. Please send your resume directly via WhatsApp because we do not use email portals for first-round screening."
+      }
+    },
+    {
+      "id": "M2-MA-03",
+      "category": "messaging_app_recruitment_scams",
+      "expected_label": 0,
+      "expected_classification": "Potentially Genuine",
+      "provenance": "synthetic_diagnostic",
+      "review_status": "synthetic",
+      "evaluation_suitability": "rule_engine_and_hybrid_diagnostics_only",
+      "evidence_supporting_label": "Genuine corporate posting stating it never uses WhatsApp or Telegram for interviews, with matching corporate domain and ATS link.",
+      "input": {
+        "source_type": "text",
+        "job_title": "Trust & Safety Operations Analyst",
+        "company_name": "Fieldstone Networks",
+        "website": "https://fieldstone.example",
+        "contact_email": "talent@fieldstone.example",
+        "salary_range": "$78,000 - $88,000/year",
+        "application_link": "https://jobs.ashbyhq.com/fieldstone/trust-safety",
+        "job_url": null,
+        "job_description": "Investigate marketplace abuse reports, document enforcement playbooks, and partner with engineering on automated detections. Hiring policy: we never recruit or conduct interviews over WhatsApp or Telegram."
+      }
+    },
+    {
+      "id": "M2-CP-01",
+      "category": "crypto_payment_job_scams",
+      "expected_label": 1,
+      "expected_classification": "High Risk",
+      "provenance": "synthetic_diagnostic",
+      "review_status": "synthetic",
+      "evaluation_suitability": "rule_engine_and_hybrid_diagnostics_only",
+      "evidence_supporting_label": "USDT crypto wallet deposit scam paired with mismatched .click portal, Telegram mentor, and guaranteed income.",
+      "input": {
+        "source_type": "text",
+        "job_title": "Merchant Optimization Agent",
+        "company_name": "NovaTrade Yield",
+        "website": "https://novatrade.example",
+        "contact_email": "novatrade.mentor@gmail.com",
+        "salary_range": "$290/day",
+        "application_link": "https://novatrade-bonus-tasks.click/login",
+        "job_url": null,
+        "job_description": "Boost online store rankings remotely with guaranteed income. Connect a crypto wallet, transfer USDT as a task deposit, and follow daily order instructions on Telegram."
+      }
+    },
+    {
+      "id": "M2-CP-02",
+      "category": "crypto_payment_job_scams",
+      "expected_label": 1,
+      "expected_classification": "High Risk",
+      "provenance": "synthetic_diagnostic",
+      "review_status": "synthetic",
+      "evaluation_suitability": "rule_engine_and_hybrid_diagnostics_only",
+      "evidence_supporting_label": "Cashier check overpayment + gift card / wire transfer instruction with free email and urgent start.",
+      "input": {
+        "source_type": "text",
+        "job_title": "Executive Billing Assistant",
+        "company_name": "Summit Advisory LLC",
+        "website": null,
+        "contact_email": "summit.exec.hire@aol.com",
+        "salary_range": "$45/hr",
+        "application_link": null,
+        "job_url": null,
+        "job_description": "Handle executive errands from home. We mail a cashier check for supplies; deposit the check and return the balance via gift card or wire transfer to our approved vendor. Urgent requirement."
+      }
+    },
+    {
+      "id": "M2-CP-03",
+      "category": "crypto_payment_job_scams",
+      "expected_label": 0,
+      "expected_classification": "Potentially Genuine",
+      "provenance": "synthetic_diagnostic",
+      "review_status": "synthetic",
+      "evaluation_suitability": "rule_engine_and_hybrid_diagnostics_only",
+      "evidence_supporting_label": "Genuine payment-security software engineer role mentioning payment rails and fraud defenses with no fee/wallet demands.",
+      "input": {
+        "source_type": "text",
+        "job_title": "Senior Payments Security Engineer",
+        "company_name": "Redbrick FinTech",
+        "website": "https://redbrick-fintech.example",
+        "contact_email": "security-jobs@redbrick-fintech.example",
+        "salary_range": "$145,000 - $165,000/year",
+        "application_link": "https://redbrick-fintech.example/careers/payments-security",
+        "job_url": null,
+        "job_description": "Build anomaly-detection services protecting ACH, card, and wire reconciliation pipelines. Responsibilities: review threat models, harden key management, and collaborate with compliance teams. Fraud notice: we never request gift card purchases, Bitcoin transfers, or upfront deposits."
+      }
+    },
+    {
+      "id": "M2-ID-01",
+      "category": "identity_document_harvesting",
+      "expected_label": 1,
+      "expected_classification": "High Risk",
+      "provenance": "synthetic_diagnostic",
+      "review_status": "synthetic",
+      "evaluation_suitability": "rule_engine_and_hybrid_diagnostics_only",
+      "evidence_supporting_label": "Requests SSN, ID photo, and bank account details upfront over Gmail and unencrypted HTTP IP portal.",
+      "input": {
+        "source_type": "text",
+        "job_title": "Remote Benefits Enrollment Clerk",
+        "company_name": "UnityCare Staffing",
+        "website": "https://unitycare-staffing.example",
+        "contact_email": "unitycare.docs@gmail.com",
+        "salary_range": "$32/hr",
+        "application_link": "http://192.0.2.55/verify-id",
+        "job_url": null,
+        "job_description": "Before your first interview, upload your social security number, a clear ID photo, and bank account routing details through our verification form or email them to our Gmail address."
+      }
+    },
+    {
+      "id": "M2-ID-02",
+      "category": "identity_document_harvesting",
+      "expected_label": 1,
+      "expected_classification": "Suspicious",
+      "provenance": "synthetic_diagnostic",
+      "review_status": "synthetic",
+      "evaluation_suitability": "rule_engine_and_hybrid_diagnostics_only",
+      "evidence_supporting_label": "Requests government ID photo and bank account details prior to hiring using a mismatched free Outlook email.",
+      "input": {
+        "source_type": "text",
+        "job_title": "Freelance Bookkeeping Assistant",
+        "company_name": "Alder Ledger Services",
+        "website": "https://alderledger.example",
+        "contact_email": "alder.payroll.intake@outlook.com",
+        "salary_range": "$30/hr",
+        "application_link": null,
+        "job_url": null,
+        "job_description": "Assist small-business clients with monthly bookkeeping remotely. Reply with your CV, a front-and-back ID photo, and bank account details so HR can open your file immediately."
+      }
+    },
+    {
+      "id": "M2-ID-03",
+      "category": "identity_document_harvesting",
+      "expected_label": 0,
+      "expected_classification": "Potentially Genuine",
+      "provenance": "synthetic_diagnostic",
+      "review_status": "synthetic",
+      "evaluation_suitability": "rule_engine_and_hybrid_diagnostics_only",
+      "evidence_supporting_label": "Genuine corporate posting stating I-9/ID checks happen strictly post-offer through encrypted HR systems, never by email.",
+      "input": {
+        "source_type": "text",
+        "job_title": "Payroll Operations Specialist",
+        "company_name": "CedarLine Logistics",
+        "website": "https://cedarline.example",
+        "contact_email": "peopleops@cedarline.example",
+        "salary_range": "$60,000 - $68,000/year",
+        "application_link": "https://cedarline.example/careers/payroll-ops",
+        "job_url": null,
+        "job_description": "Administer biweekly multi-state payroll runs and audit tax filings. Security notice: never email your social security number, ID photo, or bank account details during applications; employment verification occurs post-offer inside our encrypted HR portal."
+      }
+    },
+    {
+      "id": "M2-IO-01",
+      "category": "fake_interview_offer_letters",
+      "expected_label": 1,
+      "expected_classification": "High Risk",
+      "provenance": "synthetic_diagnostic",
+      "review_status": "synthetic",
+      "evaluation_suitability": "rule_engine_and_hybrid_diagnostics_only",
+      "evidence_supporting_label": "Instant text-only same day offer letter with pressure deadline, free email, mismatched .xyz domain, and equipment deposit.",
+      "input": {
+        "source_type": "text",
+        "job_title": "Remote Procurement Specialist",
+        "company_name": "Vanguard Industrial Corp",
+        "website": "https://vanguard-industrial.example",
+        "contact_email": "offerletter.vanguard@gmail.com",
+        "salary_range": "$72,000/year",
+        "application_link": "https://vanguard-offer-accept.xyz/letter",
+        "job_url": null,
+        "job_description": "Congratulations! You have received a same day offer with offer on the spot — no interview required. Sign immediately and submit a security deposit for shipping your company laptop within 6 hours."
+      }
+    },
+    {
+      "id": "M2-IO-02",
+      "category": "fake_interview_offer_letters",
+      "expected_label": 1,
+      "expected_classification": "Suspicious",
+      "provenance": "synthetic_diagnostic",
+      "review_status": "synthetic",
+      "evaluation_suitability": "rule_engine_and_hybrid_diagnostics_only",
+      "evidence_supporting_label": "Fake interview flow over HTTP userinfo-spoofed URL mimicking a legitimate company host with suspicious .top TLD.",
+      "input": {
+        "source_type": "url",
+        "job_title": "Supply Chain Coordinator",
+        "company_name": "NorthPort Logistics",
+        "website": "https://northport.example",
+        "contact_email": null,
+        "salary_range": null,
+        "application_link": null,
+        "job_url": "http://interviews.northport.example@instant-offer-check.top/letter",
+        "job_description": ""
+      }
+    },
+    {
+      "id": "M2-IO-03",
+      "category": "fake_interview_offer_letters",
+      "expected_label": 0,
+      "expected_classification": "Potentially Genuine",
+      "provenance": "synthetic_diagnostic",
+      "review_status": "synthetic",
+      "evaluation_suitability": "rule_engine_and_hybrid_diagnostics_only",
+      "evidence_supporting_label": "Genuine seasonal warehouse role offering fast in-person interviews and realistic hourly wage on verified corporate site.",
+      "input": {
+        "source_type": "text",
+        "job_title": "Seasonal Fulfillment Associate",
+        "company_name": "Pinecone Retail",
+        "website": "https://pinecone-retail.example",
+        "contact_email": "hiring@pinecone-retail.example",
+        "salary_range": "$21/hr",
+        "application_link": "https://pinecone-retail.example/careers/fulfillment",
+        "job_url": null,
+        "job_description": "Seasonal peak-volume shift preparing customer shipments safely. We schedule quick 20-minute onsite interviews with shift leads before extending written offers. Paid orientation and biweekly direct deposit included."
+      }
+    },
+    {
+      "id": "M2-GL-01",
+      "category": "genuine_unusual_legitimate_wording",
+      "expected_label": 0,
+      "expected_classification": "Potentially Genuine",
+      "provenance": "synthetic_diagnostic",
+      "review_status": "synthetic",
+      "evaluation_suitability": "rule_engine_and_hybrid_diagnostics_only",
+      "evidence_supporting_label": "Legitimate role combining urgent hiring language, 'direct deposit' payroll, and 'no registration fee' disclaimer.",
+      "input": {
+        "source_type": "text",
+        "job_title": "Site Reliability Engineer",
+        "company_name": "Cobalt Cloud",
+        "website": "https://cobaltcloud.example",
+        "contact_email": "infra@cobaltcloud.example",
+        "salary_range": "$130,000 - $150,000/year",
+        "application_link": "https://cobaltcloud.example/careers/sre",
+        "job_url": null,
+        "job_description": "Urgent requirement to strengthen multi-region Kubernetes reliability and Terraform automation. Compensation paid semimonthly via direct deposit. There is no registration fee and no deposit required."
+      }
+    },
+    {
+      "id": "M2-GL-02",
+      "category": "genuine_unusual_legitimate_wording",
+      "expected_label": 0,
+      "expected_classification": "Potentially Genuine",
+      "provenance": "synthetic_diagnostic",
+      "review_status": "synthetic",
+      "evaluation_suitability": "rule_engine_and_hybrid_diagnostics_only",
+      "evidence_supporting_label": "Early-stage legitimate startup omitting salary range and using a valid internationalized Unicode domain.",
+      "input": {
+        "source_type": "text",
+        "job_title": "Full-Stack Product Engineer",
+        "company_name": "BüroTech GmbH",
+        "website": "https://bürotech.example",
+        "contact_email": "jobs@xn--brotech-n2a.example",
+        "salary_range": null,
+        "application_link": "https://bürotech.example/jobs/fullstack",
+        "job_url": null,
+        "job_description": "Join a 12-person product team shipping TypeScript, React, and Python analytics tools for European manufacturers. Salary depends on location and equity preference and will be shared during the introductory call."
+      }
+    },
+    {
+      "id": "M2-GL-03",
+      "category": "genuine_unusual_legitimate_wording",
+      "expected_label": 0,
+      "expected_classification": "Potentially Genuine",
+      "provenance": "synthetic_diagnostic",
+      "review_status": "synthetic",
+      "evaluation_suitability": "rule_engine_and_hybrid_diagnostics_only",
+      "evidence_supporting_label": "Legitimate regional corporate subdomain email paired with Workday ATS link and clean backend role description.",
+      "input": {
+        "source_type": "text",
+        "job_title": "Database Reliability Engineer",
+        "company_name": "Granite Financial Group",
+        "website": "https://granite-financial.example",
+        "contact_email": "careers@apac.granite-financial.example",
+        "salary_range": "INR 18,00,000 - 24,00,000 per year",
+        "application_link": "https://granite.wd5.myworkdayjobs.com/careers/job/dbe-442",
+        "job_url": null,
+        "job_description": "Maintain high-availability PostgreSQL clusters, automate backup verification, and tune query performance across production shards. Requirements: 4+ years administering relational databases and Linux networking."
+      }
+    }
+  ],
+  "uncertain_ambiguous_examples": [
+    {
+      "id": "M2-AMB-01",
+      "category": "ambiguous_needs_human_review",
+      "expected_label": null,
+      "expected_classification": null,
+      "provenance": "synthetic_diagnostic",
+      "review_status": "uncertain_needs_human_review",
+      "evaluation_suitability": "excluded_from_scoring_rubric_calibration_only",
+      "evidence_supporting_label": "Corporate-looking site and matching email, yet requests a 'refundable laptop courier deposit' — requires human verification of employer policy before labeling.",
+      "input": {
+        "source_type": "text",
+        "job_title": "Junior Graphic Designer",
+        "company_name": "Looma Print Studio",
+        "website": "https://looma-print.example",
+        "contact_email": "studio@looma-print.example",
+        "salary_range": "$44,000/year",
+        "application_link": null,
+        "job_url": null,
+        "job_description": "Remote design role producing print catalogs. Note: international contractors pay a refundable laptop courier deposit refunded on the first paycheck."
+      }
+    },
+    {
+      "id": "M2-AMB-02",
+      "category": "ambiguous_needs_human_review",
+      "expected_label": null,
+      "expected_classification": null,
+      "provenance": "synthetic_diagnostic",
+      "review_status": "uncertain_needs_human_review",
+      "evaluation_suitability": "excluded_from_scoring_rubric_calibration_only",
+      "evidence_supporting_label": "Severely incomplete short listing without contact, company domain, or payment demand — unverified rather than confirmed scam or genuine.",
+      "input": {
+        "source_type": "text",
+        "job_title": "Operations Coordinator",
+        "company_name": null,
+        "website": null,
+        "contact_email": null,
+        "salary_range": null,
+        "application_link": null,
+        "job_url": null,
+        "job_description": "Immediate start, flexible schedule, send message for more details."
+      }
+    },
+    {
+      "id": "M2-AMB-03",
+      "category": "ambiguous_needs_human_review",
+      "expected_label": null,
+      "expected_classification": null,
+      "provenance": "synthetic_diagnostic",
+      "review_status": "uncertain_needs_human_review",
+      "evaluation_suitability": "excluded_from_scoring_rubric_calibration_only",
+      "evidence_supporting_label": "Commission-only sales post on an unfamiliar HTTPS third-party board with no payment demand or off-platform chat — ambiguous without external employer verification.",
+      "input": {
+        "source_type": "text",
+        "job_title": "B2B Field Sales Partner",
+        "company_name": "Kestrel Solar Leads",
+        "website": "https://kestrel-solar.example",
+        "contact_email": "partners@kestrel-solar.example",
+        "salary_range": "Commission only",
+        "application_link": "https://regional-job-listings.example/post/8831",
+        "job_url": null,
+        "job_description": "Generate residential solar appointments in your metro area. Unlimited earning upside based purely on closed contracts. Weekly onboarding webinars provided."
+      }
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "milestone": "Phase 6J-19",
+  "title": "Live MongoDB, Firebase & SMTP Integration Verification",
+  "generated_date": "2026-12-30",
+  "review_status": "PENDING_REVIEW_NOT_ACCEPTED",
+  "files_modified": [],
+  "files_created": [
+    "frontend/reports/phase6j19_live_integration_report.md",
+    "frontend/reports/phase6j19_live_integration_report.json"
+  ],
+  "ml_artifacts_modified": false,
+  "production_db_touched": false,
+  "secrets_exposed": false,
+  "git_committed_or_pushed": false,
+  "test_environment": {
+    "E2E_TEST_MONGO_URI": "UNSET",
+    "E2E_TEST_DB_NAME": "UNSET",
+    "TEST_MONGO_URI": "UNSET",
+    "E2E_FIREBASE_TEST_ID_TOKEN": "UNSET",
+    "E2E_SMTP_TEST_RECIPIENT": "UNSET",
+    "local_mongod_installed": false,
+    "local_mongosh_installed": false
+  },
+  "integration_statuses": {
+    "mongodb_atlas": {
+      "live_status": "BLOCKED",
+      "automated_status": "AUTOMATED VERIFIED",
+      "blocked_reason": "No isolated test database URI/name (E2E_TEST_MONGO_URI, E2E_TEST_DB_NAME, or TEST_MONGO_URI) or local mongod is available; production/development database in .env was intentionally NOT accessed.",
+      "automated_coverage": "ensure_mongo_indexes(), ping_database(), unique/partial-unique/TTL index declarations, CRUD/pagination/isolation across all 7 collections verified in isolated pytest suites (82 targeted auth/DB/session/Firebase/Google tests passed) and Phase 6J-12 in-memory harness E2E (12/12 passed).",
+      "code_review_notes": [
+        "init_mongo() logs exception class names only (never URIs or credentials).",
+        "ensure_mongo_indexes() logs warnings on index errors instead of crashing startup; verify indexes exist in Atlas post-deploy."
+      ]
+    },
+    "firebase_google_auth": {
+      "live_status": "BLOCKED",
+      "automated_status": "AUTOMATED VERIFIED",
+      "blocked_reason": "No E2E_FIREBASE_TEST_ID_TOKEN provided and headless Playwright cannot interactively complete Google OAuth popup sign-in without real account credentials.",
+      "automated_coverage": "verify_firebase_google_id_token() enforces sign_in_provider=='google.com', email_verified==True, check_revoked=True, aud/iss project checks, safe display-name fallback, dedicated named app, and zero token/key logging. Frontend uses inMemoryPersistence and always calls signOut(auth) in finally.",
+      "manual_verification_checklist": [
+        "Click Continue with Google on /login and /register in a real browser.",
+        "Confirm POST /api/auth/google returns 200 with Flask JWT and redirects to /dashboard (or /admin).",
+        "Confirm profile loads via /api/users/profile and persists across refresh.",
+        "Confirm logout revokes Flask session and clears token."
+      ]
+    },
+    "smtp_password_recovery": {
+      "live_status": "BLOCKED",
+      "automated_status": "AUTOMATED VERIFIED",
+      "blocked_reason": "No E2E_SMTP_TEST_RECIPIENT mailbox configured; SMTP credentials in .env were intentionally NOT read or used to send unrequested emails.",
+      "automated_coverage": "Forgot/reset password flows, single-use hashed token storage, expiry, non-enumeration on /forgot-password, old-password rejection, new-password login, and session/token_version invalidation verified in isolated pytest suites (82/82 passed).",
+      "code_review_notes": [
+        "SMTPEmailService supports STARTTLS (port 587) with timeout=10 and never logs credentials, recipient addresses, or reset links.",
+        "Note: implicit SSL (SMTP_SSL on port 465) is not currently implemented; use STARTTLS port 587."
+      ]
+    }
+  },
+  "regression_results": {
+    "targeted_db_firebase_session_auth_pytest": { "status": "PASSED", "tests": 82, "duration_seconds": 26.41 },
+    "full_backend_pytest": { "status": "PASSED", "tests": 419, "baseline": 419, "warnings": 4, "duration_seconds": 99.47 },
+    "frontend_vitest": { "status": "PASSED", "files": 5, "tests": 36, "baseline": 36, "duration_seconds": 10.47 },
+    "playwright_live_e2e": { "status": "PASSED", "tests": 12, "baseline": 12, "duration_seconds": 30.1 },
+    "playwright_smoke": { "status": "PASSED", "passed": 3, "skipped": 3, "baseline": "3 passed, 3 skipped", "duration_seconds": 4.1 },
+    "frontend_build": { "status": "PASSED", "entry_chunk": "index-Dy02ZsKd.js", "entry_chunk_kb": 51.75, "duration_seconds": 14.89 },
+    "npm_audit": { "status": "PASSED", "vulnerabilities_total": 0 }
+  },
+  "active_v1_artifact_verification": {
+    "serving_aligned_pipeline_bytes": 1532733,
+    "serving_aligned_pipeline_sha256": "E0D04C5CD38A1B660CAB2147CA55058C35B2A16F206E2B9A957BC27F06DEBF55",
+    "unchanged": true
+  },
+  "remaining_project_requirements": [
+    "Run live isolated MongoDB Atlas/local mongod integration verification with E2E_TEST_MONGO_URI + E2E_TEST_DB_NAME.",
+    "Complete manual browser verification of Firebase Google OAuth popup sign-in/sign-up.",
+    "Complete manual SMTP forgot-password -> inbox -> reset-password -> old-password-rejected round-trip using a dedicated test mailbox.",
+    "Execute Phase 6J-20 items: CI/CD workflow, monitoring/logging, backup runbook, BUG-6J12-02 test helper fix.",
+    "Obtain independent real-world modern job-scam benchmark before any V2 model promotion."
+  ]
+}

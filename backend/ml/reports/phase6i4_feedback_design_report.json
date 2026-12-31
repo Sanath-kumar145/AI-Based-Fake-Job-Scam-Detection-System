@@ -1,0 +1,26 @@
+{
+  "milestone": "Phase 6I-4",
+  "title": "Privacy-Safe First-Party Feedback Collection Design",
+  "generated_date": "2026-12-30",
+  "mode": "design_and_isolated_prototype_only",
+  "schema_version": "1.0.0",
+  "real_feedback_collected": false,
+  "production_integration_added": false,
+  "feedback_training_activated": false,
+  "allowed_verification_labels": ["verified_fraudulent", "verified_genuine", "inconclusive"],
+  "workflow_stages_count": 10,
+  "separate_consent_from_app_terms_required": true,
+  "separate_evaluation_and_training_consent": true,
+  "human_privacy_review_required": true,
+  "benchmark_admission_gates_count": 10,
+  "files_created": [
+    "backend/ml/evaluation/first_party_feedback_schema.py",
+    "backend/ml/evaluation/first_party_feedback_policy.md",
+    "backend/tests/test_first_party_feedback_schema.py",
+    "backend/ml/reports/phase6i4_feedback_design_report.md",
+    "backend/ml/reports/phase6i4_feedback_design_report.json"
+  ],
+  "production_unchanged": true,
+  "v1_v2_artifacts_unchanged": true,
+  "existing_benchmarks_unchanged": true
+}

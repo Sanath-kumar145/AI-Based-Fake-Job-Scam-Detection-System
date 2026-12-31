@@ -99,6 +99,7 @@ _OTHER_SECTION_HEADERS = frozenset(
         "about the job",
         "about our team",
         "company overview",
+        "job description",
         "job overview",
         "job summary",
         "summary",
@@ -128,6 +129,23 @@ _OTHER_SECTION_HEADERS = frozenset(
         "note",
         "disclaimer",
     }
+)
+
+_ALL_HEADER_MAP: dict[str, str] = {
+    **{h: "responsibilities" for h in _RESPONSIBILITY_HEADERS},
+    **{h: "skills" for h in _SKILL_OR_REQ_HEADERS},
+    **{h: "other" for h in _OTHER_SECTION_HEADERS},
+}
+# Longest headers first so multi-word headings match before shorter suffixes.
+_INLINE_HEADER_ALTERNATION = "|".join(
+    re.escape(header).replace(r"\ ", r"\s+")
+    for header in sorted(_ALL_HEADER_MAP, key=len, reverse=True)
+)
+# Match supported section headings with a colon ONLY at start-of-line or after
+# sentence/delimiter punctuation, preventing ordinary prose words from splitting.
+_INLINE_HEADER_RE = re.compile(
+    rf"(?:^|(?<=[.!?;|])\s+)({_INLINE_HEADER_ALTERNATION})\s*:",
+    re.IGNORECASE,
 )
 
 # --- Labeled fallback patterns for title & company ---
@@ -435,7 +453,7 @@ def _classify_header(line: str) -> str | None:
 
 
 def _split_sections(lines: list[str]) -> dict[str, list[str]]:
-    """Group description lines under recognized section headings."""
+    """Group description lines under recognized standalone or inline section headings."""
     sections: dict[str, list[str]] = {
         "responsibilities": [],
         "skills": [],
@@ -450,7 +468,31 @@ def _split_sections(lines: list[str]) -> dict[str, list[str]]:
         if header_type is not None:
             current = header_type
             continue
-        sections[current].append(line)
+        # Keep bulleted content lines intact so inline phrases inside bullets do not switch sections.
+        if _BULLET_PREFIX_RE.match(line) and not line.strip().startswith(("*", "#")):
+            sections[current].append(line)
+            continue
+        matches = list(_INLINE_HEADER_RE.finditer(line))
+        if not matches:
+            sections[current].append(line)
+            continue
+        cursor = 0
+        for match in matches:
+            before = line[cursor : match.start()].strip()
+            if before:
+                before_header = _classify_header(before)
+                if before_header is not None:
+                    current = before_header
+                else:
+                    sections[current].append(before)
+            header_key = _normalize_header_key(match.group(1))
+            matched_type = _ALL_HEADER_MAP.get(header_key)
+            if matched_type is not None:
+                current = matched_type
+            cursor = match.end()
+        trailing = line[cursor:].strip()
+        if trailing:
+            sections[current].append(trailing)
     return sections
 
 
@@ -805,15 +847,37 @@ def _extract_employment_type(
     return None
 
 
+def _parse_explicit_skills(raw_skills: str | None) -> list[str]:
+    """Split user-supplied required_skills text into deduplicated display chips."""
+    if not raw_skills:
+        return []
+    items: list[str] = []
+    seen_lower: set[str] = set()
+    for token in re.split(r"[,;\n]+", raw_skills):
+        cleaned = _HORIZONTAL_WS_RE.sub(" ", token).strip(" \t-•*·")
+        if not cleaned or len(cleaned) > 60:
+            continue
+        key = cleaned.lower()
+        if key not in seen_lower:
+            seen_lower.add(key)
+            items.append(cleaned)
+        if len(items) >= MAX_SKILLS:
+            break
+    return items
+
+
 def parse_job_posting(validated: dict[str, Any]) -> dict[str, Any]:
     """Parse structured display entities from a validated job analysis payload.
 
-    Explicit form values (`job_title`, `company_name`, `salary_range`) always
-    take priority and are never overwritten on the caller's `validated` dict.
+    Explicit form values (`job_title`, `company_name`, `salary_range`,
+    `required_skills`, `experience`) always take priority and are never
+    overwritten on the caller's `validated` dict.
     """
     explicit_title = (validated.get("job_title") or "").strip() or None
     explicit_company = (validated.get("company_name") or "").strip() or None
     explicit_salary = (validated.get("salary_range") or "").strip() or None
+    explicit_skills_raw = (validated.get("required_skills") or "").strip() or None
+    explicit_experience = (validated.get("experience") or "").strip() or None
     is_url_mode = validated.get("source_type") == SOURCE_TYPE_URL
     normalized_description = _normalize_description(validated.get("job_description"))
 
@@ -835,8 +899,24 @@ def parse_job_posting(validated: dict[str, Any]) -> dict[str, Any]:
     title = _extract_title(explicit_title, lines)
     company = _extract_company(explicit_company, lines)
     salary = _extract_salary(explicit_salary, normalized_description, lines)
-    skills = _extract_skills(explicit_title, normalized_description, sections)
-    experience = _extract_experience(explicit_title, normalized_description, sections)
+    extracted_skills = _extract_skills(explicit_title, normalized_description, sections)
+    explicit_skills = _parse_explicit_skills(explicit_skills_raw)
+    if explicit_skills:
+        merged_skills: list[str] = []
+        seen_lower: set[str] = set()
+        for skill in (*explicit_skills, *extracted_skills):
+            key = skill.lower()
+            if key not in seen_lower:
+                seen_lower.add(key)
+                merged_skills.append(skill)
+            if len(merged_skills) >= MAX_SKILLS:
+                break
+        skills = merged_skills
+    else:
+        skills = extracted_skills
+    experience = explicit_experience or _extract_experience(
+        explicit_title, normalized_description, sections
+    )
     employment_type = _extract_employment_type(explicit_title, normalized_description)
     responsibilities = _extract_responsibilities(normalized_description, sections)
 

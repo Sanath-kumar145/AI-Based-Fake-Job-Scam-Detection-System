@@ -17,6 +17,7 @@ from pymongo.errors import ConfigurationError, PyMongoError
 from app.models.analysis_model import ANALYSES_COLLECTION
 from app.models.notification_model import NOTIFICATIONS_COLLECTION
 from app.models.report_model import REPORTS_COLLECTION
+from app.models.session_model import SESSIONS_COLLECTION
 from app.models.token_model import (
     PASSWORD_RESET_TOKENS_COLLECTION,
     TOKEN_BLOCKLIST_COLLECTION,
@@ -94,6 +95,12 @@ def ensure_mongo_indexes(db: Database, app: Flask | None = None) -> None:
             unique=True,
             sparse=True,
         )
+        db[USERS_COLLECTION].create_index(
+            [("firebase_uid", ASCENDING)],
+            name="uniq_users_firebase_uid",
+            unique=True,
+            sparse=True,
+        )
         db[TOKEN_BLOCKLIST_COLLECTION].create_index(
             [("jti", ASCENDING)],
             name="uniq_blocklist_jti",
@@ -102,6 +109,20 @@ def ensure_mongo_indexes(db: Database, app: Flask | None = None) -> None:
         db[TOKEN_BLOCKLIST_COLLECTION].create_index(
             [("expires_at", ASCENDING)],
             name="ttl_blocklist_expires_at",
+            expireAfterSeconds=0,
+        )
+        db[SESSIONS_COLLECTION].create_index(
+            [("sid", ASCENDING)],
+            name="uniq_sessions_sid",
+            unique=True,
+        )
+        db[SESSIONS_COLLECTION].create_index(
+            [("user_id", ASCENDING), ("revoked", ASCENDING)],
+            name="idx_sessions_user_revoked",
+        )
+        db[SESSIONS_COLLECTION].create_index(
+            [("absolute_expires_at", ASCENDING)],
+            name="ttl_sessions_absolute_expires_at",
             expireAfterSeconds=0,
         )
         db[PASSWORD_RESET_TOKENS_COLLECTION].create_index(

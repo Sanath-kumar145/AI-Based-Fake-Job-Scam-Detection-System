@@ -1,0 +1,107 @@
+{
+  "milestone": "Phase 6J-11",
+  "title": "Frontend Automated Testing & End-to-End Browser Verification",
+  "generated_date": "2026-12-30",
+  "backend_files_modified": false,
+  "frontend_source_files_modified": false,
+  "ml_artifacts_modified": false,
+  "auth_or_session_logic_modified": false,
+  "dependencies_added_dev_only": [
+    "@playwright/test@^1.66.1",
+    "@testing-library/jest-dom@^8.0.0",
+    "@testing-library/react@^16.3.3",
+    "@testing-library/user-event@^14.6.15",
+    "jsdom@^29.1.1",
+    "vitest@^5.1.2"
+  ],
+  "playwright_browsers_installed": [
+    "chromium-1260",
+    "chromium_headless_shell-1260"
+  ],
+  "files_modified": [
+    "frontend/package.json",
+    "frontend/package-lock.json"
+  ],
+  "files_created": [
+    "frontend/vitest.config.js",
+    "frontend/playwright.config.js",
+    "frontend/tests/setup.js",
+    "frontend/tests/services.test.js",
+    "frontend/tests/auth.test.jsx",
+    "frontend/tests/pages.test.jsx",
+    "frontend/tests/e2e/smoke.spec.js",
+    "frontend/reports/phase6j11_frontend_testing_report.md",
+    "frontend/reports/phase6j11_frontend_testing_report.json"
+  ],
+  "package_scripts_added": {
+    "test": "vitest run",
+    "test:e2e": "playwright test"
+  },
+  "vitest_results": {
+    "status": "PASSED",
+    "test_files_total": 3,
+    "test_files_passed": 3,
+    "test_files_failed": 0,
+    "tests_total": 23,
+    "tests_passed": 23,
+    "tests_failed": 0,
+    "duration_seconds": 15.34,
+    "coverage_percentage": null,
+    "coverage_note": "No coverage provider was configured or measured in this milestone.",
+    "suites": [
+      { "file": "tests/services.test.js", "passed": 5, "failed": 0 },
+      { "file": "tests/auth.test.jsx", "passed": 6, "failed": 0 },
+      { "file": "tests/pages.test.jsx", "passed": 12, "failed": 0 }
+    ],
+    "non_blocking_warnings": [
+      "React Router v6 future flag warnings (v7_startTransition, v7_relativeSplatPath)",
+      "React act(...) warnings in ReportsPage and NotificationsPage mocked refresh tests",
+      "Recharts width(0)/height(0) warnings under jsdom in DashboardPage, ResultPage, and AdminDashboardPage"
+    ]
+  },
+  "playwright_results": {
+    "status": "PARTIAL_PUBLIC_VERIFIED_AUTH_BLOCKED",
+    "browser": "chromium (Desktop Chrome)",
+    "tests_total": 6,
+    "tests_passed": 3,
+    "tests_failed": 0,
+    "tests_skipped_blocked": 3,
+    "duration_seconds": 5.2,
+    "execution_note": "In the Windows sandbox, Playwright's internal webServer teardown hung after test execution completed; starting Vite preview externally with reuseExistingServer: true ran all 6 tests and exited cleanly with code 0.",
+    "passed_tests": [
+      "landing page loads without eager firebase-vendor or charts-vendor chunks",
+      "public auth routes render cleanly via lazy loading",
+      "unauthenticated users are redirected from protected and admin routes to /login"
+    ],
+    "blocked_tests": [
+      "login, dashboard, analyze synthetic job, logout (requires live MongoDB-backed local Flask backend + E2E_USER_EMAIL/E2E_USER_PASSWORD)",
+      "two-tab logout synchronization (requires live backend + dedicated test account)",
+      "30-minute idle timeout, 2-minute warning, Stay Signed In, 8-hour absolute expiry (requires live backend + dedicated test account)"
+    ]
+  },
+  "production_build_check": {
+    "status": "PASSED",
+    "duration_seconds": 29.29,
+    "entry_chunk": "index-B71goRJm.js",
+    "entry_chunk_kb": 51.61,
+    "test_code_bundled": false
+  },
+  "backend_regression_suite": {
+    "status": "PASSED",
+    "tests_passed": 415,
+    "warnings": 4,
+    "duration_seconds": 116.22
+  },
+  "known_gaps": [
+    "3 Playwright authenticated/session-timeout E2E scenarios are BLOCKED without a live isolated test backend and dedicated credentials.",
+    "Firebase Google Sign-In popup flow is not automated in Playwright (stubbed in unit tests).",
+    "npm install reported 2 vulnerabilities (1 moderate, 1 high) in the frontend dependency tree; left unchanged per milestone scope.",
+    "No code coverage percentage was configured or collected."
+  ],
+  "active_v1_artifact_verification": {
+    "serving_aligned_pipeline_bytes": 1532733,
+    "serving_aligned_pipeline_sha256": "E0D04C5CD38A1B660CAB2147CA55058C35B2A16F206E2B9A957BC27F06DEBF55",
+    "unchanged": true
+  },
+  "overall_status": "PASSED_WITH_DOCUMENTED_BLOCKED_LIVE_E2E"
+}

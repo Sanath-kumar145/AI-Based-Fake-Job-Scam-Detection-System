@@ -1,0 +1,115 @@
+{
+  "milestone": "Phase 6J-13",
+  "title": "Authentication Hydration Bug Fix & Regression Verification",
+  "generated_date": "2026-12-30",
+  "review_status": "PENDING_REVIEW_NOT_ACCEPTED",
+  "bug_id": "BUG-6J12-01",
+  "fix_status": "IMPLEMENTED_AND_VERIFIED_PENDING_REVIEW",
+  "root_cause": "On page reload with an expired or revoked JWT, apiClient invoked unauthorizedHandler -> clearSession() before throwing ApiError(401). clearSession() incremented hydrateSeqRef.current without calling setLoading(false), causing hydrateSession()'s finally block (`showLoading && seq === hydrateSeqRef.current`) to skip setLoading(false) and leaving ProtectedRoute stuck indefinitely on 'Verifying session...'. Additionally, login() and googleLogin() did not invalidate in-flight hydration requests, and getCurrentUser() used the global 401 handler before hydrateSession() checked sequence equality.",
+  "files_inspected": [
+    "frontend/src/context/AuthContext.jsx",
+    "frontend/src/services/authService.js",
+    "frontend/src/components/ProtectedRoute.jsx",
+    "frontend/tests/auth.test.jsx"
+  ],
+  "files_modified": [
+    "frontend/src/context/AuthContext.jsx",
+    "frontend/src/services/authService.js"
+  ],
+  "files_created": [
+    "frontend/tests/authHydration.test.jsx",
+    "frontend/reports/phase6j13_auth_hydration_bugfix_report.md",
+    "frontend/reports/phase6j13_auth_hydration_bugfix_report.json"
+  ],
+  "exact_changes": [
+    {
+      "file": "frontend/src/context/AuthContext.jsx",
+      "changes": [
+        "Added setLoading(false) inside clearSession() so clearing an invalid/expired/revoked or cross-tab logged-out session always resolves loading.",
+        "Inside hydrateSession() catch block (when seq === hydrateSeqRef.current and status is 401 or 403), cleared session and broadcast cross-tab { type: 'expired', reason: 'unauthorized', notice } event.",
+        "Inside login() and googleLogin(), incremented hydrateSeqRef.current += 1 and called setLoading(false) before committing the new session so older in-flight hydration responses cannot overwrite a newer login."
+      ]
+    },
+    {
+      "file": "frontend/src/services/authService.js",
+      "changes": [
+        "Added skipUnauthorizedHandler: true to getCurrentUser() so a stale /api/auth/me 401 cannot clear a newer authenticated session via apiClient's global handler before hydrateSession() validates sequence equality."
+      ]
+    }
+  ],
+  "stale_hydration_protection_verified": true,
+  "regression_tests_added": {
+    "file": "frontend/tests/authHydration.test.jsx",
+    "count": 8,
+    "cases": [
+      "redirects to /login and clears token when refresh hits an expired session (401)",
+      "redirects to /login and broadcasts expiry when refresh hits a revoked session (401)",
+      "resolves loading and redirects to /login on invalid session (403)",
+      "does not let a stale hydration 200 response overwrite a newer login session",
+      "does not let a stale hydration 401 response clear a newer authenticated session",
+      "hydrates a valid session normally on refresh and supports logout redirect",
+      "resolves loading when cross-tab logout arrives while initial hydration is still in flight",
+      "clears session on cross-tab token removal storage event"
+    ]
+  },
+  "verification_results": {
+    "vitest": {
+      "status": "PASSED",
+      "test_files_passed": 4,
+      "tests_passed": 31,
+      "tests_failed": 0,
+      "baseline_tests_passed": 23,
+      "delta": 8,
+      "duration_seconds": 17.97
+    },
+    "playwright_phase6j12_e2e": {
+      "status": "PASSED",
+      "mongo_mode": "isolated_in_memory_harness",
+      "tests_passed": 12,
+      "tests_failed": 0,
+      "baseline_passed": 10,
+      "baseline_failed": 2,
+      "duration_seconds": 29.8,
+      "previously_failing_now_passing": [
+        "4. 30-minute idle timeout is strictly enforced by backend (401) and clears frontend session (1.3s)",
+        "5. 8-hour absolute expiry is strictly enforced by backend (401) even with recent activity (1.4s)"
+      ]
+    },
+    "frontend_production_build": {
+      "status": "PASSED",
+      "entry_chunk": "index-B44A2WYy.js",
+      "entry_chunk_kb": 51.74,
+      "baseline_entry_chunk_kb": 51.61,
+      "duration_seconds": 23.62
+    },
+    "backend_pytest": {
+      "status": "PASSED",
+      "tests_passed": 415,
+      "warnings": 4,
+      "baseline_tests_passed": 415,
+      "duration_seconds": 95.31
+    }
+  },
+  "constraints_preserved": {
+    "backend_auth_logic_changed": false,
+    "jwt_or_session_expiry_changed": false,
+    "mongodb_schema_or_config_changed": false,
+    "firebase_config_changed": false,
+    "ml_models_artifacts_or_thresholds_changed": false,
+    "dependencies_upgraded_or_audited": false,
+    "bug_6j12_02_touched": false,
+    "git_committed_or_pushed": false
+  },
+  "active_v1_artifact_verification": {
+    "serving_aligned_pipeline_bytes": 1532733,
+    "serving_aligned_pipeline_sha256": "E0D04C5CD38A1B660CAB2147CA55058C35B2A16F206E2B9A957BC27F06DEBF55",
+    "unchanged": true
+  },
+  "remaining_limitations_and_blocked_tests": [
+    "Live MongoDB test database persistence, real indexes, and TTL cleanup remain BLOCKED (E2E_TEST_MONGO_URI/E2E_TEST_DB_NAME/mongod unavailable; isolated in-memory harness used).",
+    "Real elapsed 30-minute idle and 8-hour absolute wall-clock timeout runs remain BLOCKED (simulated clock and server timestamp backdating used).",
+    "Firebase Google popup OAuth flow remains BLOCKED in automated headless browser runs.",
+    "React Router dependency advisories (1 moderate, 1 high; breaking v7 fix) remain unchanged per scope.",
+    "BUG-6J12-02 (Phase4FakeCollection.update_many in backend/tests/test_reports.py) was intentionally left untouched."
+  ]
+}

@@ -1,0 +1,1873 @@
+{
+  "milestone": "Phase 6J-3",
+  "title": "Negation Candidate Calibration & Threshold Evaluation",
+  "generated_at": "2026-12-30T10:38:48.437932+00:00",
+  "candidate_id": "exp04_negation_w12_m2_c2_bal_40k",
+  "random_state": 42,
+  "calibration_method": "sigmoid",
+  "inner_calibration_folds": 4,
+  "dataset": {
+    "version": "emscad-v2-cand-1.0.0",
+    "candidate_csv_sha256": "5FB3712034BC7870B448D5CCB80462FC20DD00150F8FF5A66E53C7889B5AAB35",
+    "split_metadata_sha256": "9E83FBC4926941F7D2A3D4604097177F2008685267A005CBF44C713F1A9A6AAC",
+    "splitter": "StratifiedGroupKFold",
+    "train_rows": 7861,
+    "validation_rows": 1572,
+    "test_rows": 1572
+  },
+  "reproducibility_check": {
+    "exact_match": true,
+    "j2_val_pr_auc": 0.7385,
+    "j3_val_pr_auc": 0.7385,
+    "j2_val_f1": 0.6496,
+    "j3_val_f1": 0.6496,
+    "j2_val_brier": 0.0321,
+    "j3_val_brier": 0.0321
+  },
+  "fit_time_seconds": {
+    "neg40k_raw": 8.013,
+    "neg40k_sigmoid": 21.841
+  },
+  "validation_thresholds": {
+    "neg40k_raw": {
+      "balanced_f1": {
+        "threshold": 0.48,
+        "precision": 0.6912,
+        "recall": 0.662,
+        "f1": 0.6763,
+        "fp": 21,
+        "fn": 24
+      },
+      "higher_recall_prec_ge_060": {
+        "threshold": 0.43,
+        "precision": 0.6049,
+        "recall": 0.6901,
+        "f1": 0.6447,
+        "fp": 32,
+        "fn": 22
+      },
+      "higher_precision_ge_085": {
+        "threshold": 0.73,
+        "precision": 0.9444,
+        "recall": 0.4789,
+        "f1": 0.6355,
+        "fp": 2,
+        "fn": 37
+      }
+    },
+    "neg40k_sigmoid": {
+      "balanced_f1": {
+        "threshold": 0.2,
+        "precision": 0.6447,
+        "recall": 0.6901,
+        "f1": 0.6667,
+        "fp": 27,
+        "fn": 22
+      },
+      "higher_recall_prec_ge_060": {
+        "threshold": 0.19,
+        "precision": 0.625,
+        "recall": 0.7042,
+        "f1": 0.6623,
+        "fp": 30,
+        "fn": 21
+      },
+      "higher_precision_ge_085": {
+        "threshold": 0.57,
+        "precision": 0.9444,
+        "recall": 0.4789,
+        "f1": 0.6355,
+        "fp": 2,
+        "fn": 37
+      }
+    }
+  },
+  "phase6j2_cv_baselines": {
+    "exp01_baseline_existing_w12_m2_c2_bal": {
+      "n_folds": 5,
+      "threshold_fixed": 0.5,
+      "total_cv_seconds": 29.82,
+      "precision_mean": 0.6556,
+      "precision_std": 0.0555,
+      "recall_mean": 0.5445,
+      "recall_std": 0.0456,
+      "f1_mean": 0.5921,
+      "f1_std": 0.0299,
+      "pr_auc_mean": 0.6445,
+      "pr_auc_std": 0.0251,
+      "roc_auc_mean": 0.9211,
+      "roc_auc_std": 0.0198,
+      "brier_mean": 0.0354,
+      "brier_std": 0.0012,
+      "log_loss_mean": 0.1582,
+      "log_loss_std": 0.0016,
+      "ece_10bin_mean": 0.0861,
+      "ece_10bin_std": 0.0032,
+      "fpr_mean": 0.014,
+      "fpr_std": 0.0042,
+      "fnr_mean": 0.4555,
+      "fnr_std": 0.0456,
+      "fp_sum": 126,
+      "fn_sum": 195
+    },
+    "exp02_baseline_existing_sigmoid": {
+      "n_folds": 5,
+      "threshold_fixed": 0.5,
+      "total_cv_seconds": 196.59,
+      "precision_mean": 0.8573,
+      "precision_std": 0.0479,
+      "recall_mean": 0.416,
+      "recall_std": 0.0446,
+      "f1_mean": 0.5576,
+      "f1_std": 0.0347,
+      "pr_auc_mean": 0.6378,
+      "pr_auc_std": 0.026,
+      "roc_auc_mean": 0.9194,
+      "roc_auc_std": 0.0203,
+      "brier_mean": 0.025,
+      "brier_std": 0.0012,
+      "log_loss_mean": 0.1008,
+      "log_loss_std": 0.0057,
+      "ece_10bin_mean": 0.0078,
+      "ece_10bin_std": 0.0014,
+      "fpr_mean": 0.0034,
+      "fpr_std": 0.0015,
+      "fnr_mean": 0.584,
+      "fnr_std": 0.0446,
+      "fp_sum": 31,
+      "fn_sum": 250
+    }
+  },
+  "cv_train_val": {
+    "total_cv_seconds": 137.61,
+    "neg40k_raw": {
+      "n_folds": 5,
+      "threshold_fixed": 0.5,
+      "precision_mean": 0.6907,
+      "precision_std": 0.0668,
+      "recall_mean": 0.5445,
+      "recall_std": 0.0494,
+      "f1_mean": 0.6053,
+      "f1_std": 0.0329,
+      "pr_auc_mean": 0.6499,
+      "pr_auc_std": 0.0284,
+      "roc_auc_mean": 0.9224,
+      "roc_auc_std": 0.0203,
+      "brier_mean": 0.0348,
+      "brier_std": 0.0011,
+      "log_loss_mean": 0.1573,
+      "log_loss_std": 0.0018,
+      "ece_10bin_mean": 0.0859,
+      "ece_10bin_std": 0.0037,
+      "mean_pred_prob_mean": 0.1298,
+      "mean_pred_prob_std": 0.0033,
+      "fp_sum": 109,
+      "fn_sum": 195
+    },
+    "neg40k_sigmoid": {
+      "n_folds": 5,
+      "threshold_fixed": 0.5,
+      "precision_mean": 0.8652,
+      "precision_std": 0.0375,
+      "recall_mean": 0.4183,
+      "recall_std": 0.0462,
+      "f1_mean": 0.5614,
+      "f1_std": 0.036,
+      "pr_auc_mean": 0.6394,
+      "pr_auc_std": 0.0255,
+      "roc_auc_mean": 0.92,
+      "roc_auc_std": 0.0204,
+      "brier_mean": 0.0249,
+      "brier_std": 0.0012,
+      "log_loss_mean": 0.1002,
+      "log_loss_std": 0.0058,
+      "ece_10bin_mean": 0.0081,
+      "ece_10bin_std": 0.0014,
+      "mean_pred_prob_mean": 0.0453,
+      "mean_pred_prob_std": 0.0026,
+      "fp_sum": 29,
+      "fn_sum": 249
+    }
+  },
+  "validation_evaluations": {
+    "baseline_v2_raw_ref_066": {
+      "threshold": 0.66,
+      "precision": 0.8409,
+      "recall": 0.5211,
+      "f1": 0.6435,
+      "pr_auc": 0.7283,
+      "roc_auc": 0.9592,
+      "brier": 0.033,
+      "log_loss": 0.1504,
+      "ece_10bin": 0.0918,
+      "mean_pred_prob": 0.1342,
+      "fraud_prevalence": 0.0452,
+      "tn": 1494,
+      "fp": 7,
+      "fn": 34,
+      "tp": 37,
+      "fpr": 0.0047,
+      "fnr": 0.4789,
+      "reliability_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 935,
+          "mean_pred": 0.0524,
+          "empirical_rate": 0.0011
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 370,
+          "mean_pred": 0.141,
+          "empirical_rate": 0.0135
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 108,
+          "mean_pred": 0.2348,
+          "empirical_rate": 0.0463
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 65,
+          "mean_pred": 0.3405,
+          "empirical_rate": 0.1538
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 29,
+          "mean_pred": 0.4408,
+          "empirical_rate": 0.2069
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 16,
+          "mean_pred": 0.5587,
+          "empirical_rate": 0.4375
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 8,
+          "mean_pred": 0.6449,
+          "empirical_rate": 0.25
+        },
+        {
+          "bin_lo": 0.7,
+          "bin_hi": 0.8,
+          "count": 9,
+          "mean_pred": 0.7405,
+          "empirical_rate": 0.4444
+        },
+        {
+          "bin_lo": 0.8,
+          "bin_hi": 0.9,
+          "count": 15,
+          "mean_pred": 0.8468,
+          "empirical_rate": 0.9333
+        },
+        {
+          "bin_lo": 0.9,
+          "bin_hi": 1.0,
+          "count": 17,
+          "mean_pred": 0.9497,
+          "empirical_rate": 1.0
+        }
+      ]
+    },
+    "baseline_v2_sigmoid_ref_038": {
+      "threshold": 0.38,
+      "precision": 0.8043,
+      "recall": 0.5211,
+      "f1": 0.6325,
+      "pr_auc": 0.7177,
+      "roc_auc": 0.9579,
+      "brier": 0.022,
+      "log_loss": 0.0853,
+      "ece_10bin": 0.012,
+      "mean_pred_prob": 0.0477,
+      "fraud_prevalence": 0.0452,
+      "tn": 1492,
+      "fp": 9,
+      "fn": 34,
+      "tp": 37,
+      "fpr": 0.006,
+      "fnr": 0.4789,
+      "reliability_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 1430,
+          "mean_pred": 0.0167,
+          "empirical_rate": 0.0119
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 67,
+          "mean_pred": 0.1404,
+          "empirical_rate": 0.0896
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 17,
+          "mean_pred": 0.2299,
+          "empirical_rate": 0.4706
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 13,
+          "mean_pred": 0.3391,
+          "empirical_rate": 0.3077
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 6,
+          "mean_pred": 0.4285,
+          "empirical_rate": 0.3333
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 4,
+          "mean_pred": 0.5526,
+          "empirical_rate": 0.5
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 6,
+          "mean_pred": 0.6379,
+          "empirical_rate": 0.6667
+        },
+        {
+          "bin_lo": 0.7,
+          "bin_hi": 0.8,
+          "count": 10,
+          "mean_pred": 0.7537,
+          "empirical_rate": 0.9
+        },
+        {
+          "bin_lo": 0.8,
+          "bin_hi": 0.9,
+          "count": 6,
+          "mean_pred": 0.8377,
+          "empirical_rate": 1.0
+        },
+        {
+          "bin_lo": 0.9,
+          "bin_hi": 1.0,
+          "count": 13,
+          "mean_pred": 0.9452,
+          "empirical_rate": 1.0
+        }
+      ]
+    },
+    "neg40k_raw_ref_066": {
+      "threshold": 0.66,
+      "precision": 0.8409,
+      "recall": 0.5211,
+      "f1": 0.6435,
+      "pr_auc": 0.7385,
+      "roc_auc": 0.9608,
+      "brier": 0.0321,
+      "log_loss": 0.1488,
+      "ece_10bin": 0.0921,
+      "mean_pred_prob": 0.1334,
+      "fraud_prevalence": 0.0452,
+      "tn": 1494,
+      "fp": 7,
+      "fn": 34,
+      "tp": 37,
+      "fpr": 0.0047,
+      "fnr": 0.4789,
+      "reliability_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 929,
+          "mean_pred": 0.0534,
+          "empirical_rate": 0.0011
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 387,
+          "mean_pred": 0.1403,
+          "empirical_rate": 0.0129
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 107,
+          "mean_pred": 0.2387,
+          "empirical_rate": 0.0748
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 60,
+          "mean_pred": 0.3453,
+          "empirical_rate": 0.1333
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 24,
+          "mean_pred": 0.4458,
+          "empirical_rate": 0.1667
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 19,
+          "mean_pred": 0.5493,
+          "empirical_rate": 0.3684
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 7,
+          "mean_pred": 0.6535,
+          "empirical_rate": 0.5714
+        },
+        {
+          "bin_lo": 0.7,
+          "bin_hi": 0.8,
+          "count": 8,
+          "mean_pred": 0.7394,
+          "empirical_rate": 0.375
+        },
+        {
+          "bin_lo": 0.8,
+          "bin_hi": 0.9,
+          "count": 15,
+          "mean_pred": 0.8456,
+          "empirical_rate": 1.0
+        },
+        {
+          "bin_lo": 0.9,
+          "bin_hi": 1.0,
+          "count": 16,
+          "mean_pred": 0.9545,
+          "empirical_rate": 1.0
+        }
+      ]
+    },
+    "neg40k_raw_balanced": {
+      "threshold": 0.48,
+      "precision": 0.6912,
+      "recall": 0.662,
+      "f1": 0.6763,
+      "pr_auc": 0.7385,
+      "roc_auc": 0.9608,
+      "brier": 0.0321,
+      "log_loss": 0.1488,
+      "ece_10bin": 0.0921,
+      "mean_pred_prob": 0.1334,
+      "fraud_prevalence": 0.0452,
+      "tn": 1480,
+      "fp": 21,
+      "fn": 24,
+      "tp": 47,
+      "fpr": 0.014,
+      "fnr": 0.338,
+      "reliability_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 929,
+          "mean_pred": 0.0534,
+          "empirical_rate": 0.0011
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 387,
+          "mean_pred": 0.1403,
+          "empirical_rate": 0.0129
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 107,
+          "mean_pred": 0.2387,
+          "empirical_rate": 0.0748
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 60,
+          "mean_pred": 0.3453,
+          "empirical_rate": 0.1333
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 24,
+          "mean_pred": 0.4458,
+          "empirical_rate": 0.1667
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 19,
+          "mean_pred": 0.5493,
+          "empirical_rate": 0.3684
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 7,
+          "mean_pred": 0.6535,
+          "empirical_rate": 0.5714
+        },
+        {
+          "bin_lo": 0.7,
+          "bin_hi": 0.8,
+          "count": 8,
+          "mean_pred": 0.7394,
+          "empirical_rate": 0.375
+        },
+        {
+          "bin_lo": 0.8,
+          "bin_hi": 0.9,
+          "count": 15,
+          "mean_pred": 0.8456,
+          "empirical_rate": 1.0
+        },
+        {
+          "bin_lo": 0.9,
+          "bin_hi": 1.0,
+          "count": 16,
+          "mean_pred": 0.9545,
+          "empirical_rate": 1.0
+        }
+      ]
+    },
+    "neg40k_raw_hi_recall": {
+      "threshold": 0.43,
+      "precision": 0.6049,
+      "recall": 0.6901,
+      "f1": 0.6447,
+      "pr_auc": 0.7385,
+      "roc_auc": 0.9608,
+      "brier": 0.0321,
+      "log_loss": 0.1488,
+      "ece_10bin": 0.0921,
+      "mean_pred_prob": 0.1334,
+      "fraud_prevalence": 0.0452,
+      "tn": 1469,
+      "fp": 32,
+      "fn": 22,
+      "tp": 49,
+      "fpr": 0.0213,
+      "fnr": 0.3099,
+      "reliability_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 929,
+          "mean_pred": 0.0534,
+          "empirical_rate": 0.0011
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 387,
+          "mean_pred": 0.1403,
+          "empirical_rate": 0.0129
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 107,
+          "mean_pred": 0.2387,
+          "empirical_rate": 0.0748
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 60,
+          "mean_pred": 0.3453,
+          "empirical_rate": 0.1333
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 24,
+          "mean_pred": 0.4458,
+          "empirical_rate": 0.1667
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 19,
+          "mean_pred": 0.5493,
+          "empirical_rate": 0.3684
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 7,
+          "mean_pred": 0.6535,
+          "empirical_rate": 0.5714
+        },
+        {
+          "bin_lo": 0.7,
+          "bin_hi": 0.8,
+          "count": 8,
+          "mean_pred": 0.7394,
+          "empirical_rate": 0.375
+        },
+        {
+          "bin_lo": 0.8,
+          "bin_hi": 0.9,
+          "count": 15,
+          "mean_pred": 0.8456,
+          "empirical_rate": 1.0
+        },
+        {
+          "bin_lo": 0.9,
+          "bin_hi": 1.0,
+          "count": 16,
+          "mean_pred": 0.9545,
+          "empirical_rate": 1.0
+        }
+      ]
+    },
+    "neg40k_raw_hi_prec": {
+      "threshold": 0.73,
+      "precision": 0.9444,
+      "recall": 0.4789,
+      "f1": 0.6355,
+      "pr_auc": 0.7385,
+      "roc_auc": 0.9608,
+      "brier": 0.0321,
+      "log_loss": 0.1488,
+      "ece_10bin": 0.0921,
+      "mean_pred_prob": 0.1334,
+      "fraud_prevalence": 0.0452,
+      "tn": 1499,
+      "fp": 2,
+      "fn": 37,
+      "tp": 34,
+      "fpr": 0.0013,
+      "fnr": 0.5211,
+      "reliability_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 929,
+          "mean_pred": 0.0534,
+          "empirical_rate": 0.0011
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 387,
+          "mean_pred": 0.1403,
+          "empirical_rate": 0.0129
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 107,
+          "mean_pred": 0.2387,
+          "empirical_rate": 0.0748
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 60,
+          "mean_pred": 0.3453,
+          "empirical_rate": 0.1333
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 24,
+          "mean_pred": 0.4458,
+          "empirical_rate": 0.1667
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 19,
+          "mean_pred": 0.5493,
+          "empirical_rate": 0.3684
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 7,
+          "mean_pred": 0.6535,
+          "empirical_rate": 0.5714
+        },
+        {
+          "bin_lo": 0.7,
+          "bin_hi": 0.8,
+          "count": 8,
+          "mean_pred": 0.7394,
+          "empirical_rate": 0.375
+        },
+        {
+          "bin_lo": 0.8,
+          "bin_hi": 0.9,
+          "count": 15,
+          "mean_pred": 0.8456,
+          "empirical_rate": 1.0
+        },
+        {
+          "bin_lo": 0.9,
+          "bin_hi": 1.0,
+          "count": 16,
+          "mean_pred": 0.9545,
+          "empirical_rate": 1.0
+        }
+      ]
+    },
+    "neg40k_sigmoid_ref_038": {
+      "threshold": 0.38,
+      "precision": 0.8085,
+      "recall": 0.5352,
+      "f1": 0.6441,
+      "pr_auc": 0.7274,
+      "roc_auc": 0.9591,
+      "brier": 0.0216,
+      "log_loss": 0.084,
+      "ece_10bin": 0.0146,
+      "mean_pred_prob": 0.0479,
+      "fraud_prevalence": 0.0452,
+      "tn": 1492,
+      "fp": 9,
+      "fn": 33,
+      "tp": 38,
+      "fpr": 0.006,
+      "fnr": 0.4648,
+      "reliability_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 1429,
+          "mean_pred": 0.0164,
+          "empirical_rate": 0.0098
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 67,
+          "mean_pred": 0.1392,
+          "empirical_rate": 0.1194
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 19,
+          "mean_pred": 0.2398,
+          "empirical_rate": 0.4737
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 13,
+          "mean_pred": 0.3541,
+          "empirical_rate": 0.2308
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 5,
+          "mean_pred": 0.4381,
+          "empirical_rate": 0.6
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 4,
+          "mean_pred": 0.5575,
+          "empirical_rate": 0.25
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 5,
+          "mean_pred": 0.6437,
+          "empirical_rate": 0.8
+        },
+        {
+          "bin_lo": 0.7,
+          "bin_hi": 0.8,
+          "count": 9,
+          "mean_pred": 0.7381,
+          "empirical_rate": 0.8889
+        },
+        {
+          "bin_lo": 0.8,
+          "bin_hi": 0.9,
+          "count": 8,
+          "mean_pred": 0.8343,
+          "empirical_rate": 1.0
+        },
+        {
+          "bin_lo": 0.9,
+          "bin_hi": 1.0,
+          "count": 13,
+          "mean_pred": 0.9504,
+          "empirical_rate": 1.0
+        }
+      ]
+    },
+    "neg40k_sigmoid_balanced": {
+      "threshold": 0.2,
+      "precision": 0.6447,
+      "recall": 0.6901,
+      "f1": 0.6667,
+      "pr_auc": 0.7274,
+      "roc_auc": 0.9591,
+      "brier": 0.0216,
+      "log_loss": 0.084,
+      "ece_10bin": 0.0146,
+      "mean_pred_prob": 0.0479,
+      "fraud_prevalence": 0.0452,
+      "tn": 1474,
+      "fp": 27,
+      "fn": 22,
+      "tp": 49,
+      "fpr": 0.018,
+      "fnr": 0.3099,
+      "reliability_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 1429,
+          "mean_pred": 0.0164,
+          "empirical_rate": 0.0098
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 67,
+          "mean_pred": 0.1392,
+          "empirical_rate": 0.1194
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 19,
+          "mean_pred": 0.2398,
+          "empirical_rate": 0.4737
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 13,
+          "mean_pred": 0.3541,
+          "empirical_rate": 0.2308
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 5,
+          "mean_pred": 0.4381,
+          "empirical_rate": 0.6
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 4,
+          "mean_pred": 0.5575,
+          "empirical_rate": 0.25
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 5,
+          "mean_pred": 0.6437,
+          "empirical_rate": 0.8
+        },
+        {
+          "bin_lo": 0.7,
+          "bin_hi": 0.8,
+          "count": 9,
+          "mean_pred": 0.7381,
+          "empirical_rate": 0.8889
+        },
+        {
+          "bin_lo": 0.8,
+          "bin_hi": 0.9,
+          "count": 8,
+          "mean_pred": 0.8343,
+          "empirical_rate": 1.0
+        },
+        {
+          "bin_lo": 0.9,
+          "bin_hi": 1.0,
+          "count": 13,
+          "mean_pred": 0.9504,
+          "empirical_rate": 1.0
+        }
+      ]
+    },
+    "neg40k_sigmoid_hi_recall": {
+      "threshold": 0.19,
+      "precision": 0.625,
+      "recall": 0.7042,
+      "f1": 0.6623,
+      "pr_auc": 0.7274,
+      "roc_auc": 0.9591,
+      "brier": 0.0216,
+      "log_loss": 0.084,
+      "ece_10bin": 0.0146,
+      "mean_pred_prob": 0.0479,
+      "fraud_prevalence": 0.0452,
+      "tn": 1471,
+      "fp": 30,
+      "fn": 21,
+      "tp": 50,
+      "fpr": 0.02,
+      "fnr": 0.2958,
+      "reliability_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 1429,
+          "mean_pred": 0.0164,
+          "empirical_rate": 0.0098
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 67,
+          "mean_pred": 0.1392,
+          "empirical_rate": 0.1194
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 19,
+          "mean_pred": 0.2398,
+          "empirical_rate": 0.4737
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 13,
+          "mean_pred": 0.3541,
+          "empirical_rate": 0.2308
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 5,
+          "mean_pred": 0.4381,
+          "empirical_rate": 0.6
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 4,
+          "mean_pred": 0.5575,
+          "empirical_rate": 0.25
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 5,
+          "mean_pred": 0.6437,
+          "empirical_rate": 0.8
+        },
+        {
+          "bin_lo": 0.7,
+          "bin_hi": 0.8,
+          "count": 9,
+          "mean_pred": 0.7381,
+          "empirical_rate": 0.8889
+        },
+        {
+          "bin_lo": 0.8,
+          "bin_hi": 0.9,
+          "count": 8,
+          "mean_pred": 0.8343,
+          "empirical_rate": 1.0
+        },
+        {
+          "bin_lo": 0.9,
+          "bin_hi": 1.0,
+          "count": 13,
+          "mean_pred": 0.9504,
+          "empirical_rate": 1.0
+        }
+      ]
+    },
+    "neg40k_sigmoid_hi_prec": {
+      "threshold": 0.57,
+      "precision": 0.9444,
+      "recall": 0.4789,
+      "f1": 0.6355,
+      "pr_auc": 0.7274,
+      "roc_auc": 0.9591,
+      "brier": 0.0216,
+      "log_loss": 0.084,
+      "ece_10bin": 0.0146,
+      "mean_pred_prob": 0.0479,
+      "fraud_prevalence": 0.0452,
+      "tn": 1499,
+      "fp": 2,
+      "fn": 37,
+      "tp": 34,
+      "fpr": 0.0013,
+      "fnr": 0.5211,
+      "reliability_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 1429,
+          "mean_pred": 0.0164,
+          "empirical_rate": 0.0098
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 67,
+          "mean_pred": 0.1392,
+          "empirical_rate": 0.1194
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 19,
+          "mean_pred": 0.2398,
+          "empirical_rate": 0.4737
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 13,
+          "mean_pred": 0.3541,
+          "empirical_rate": 0.2308
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 5,
+          "mean_pred": 0.4381,
+          "empirical_rate": 0.6
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 4,
+          "mean_pred": 0.5575,
+          "empirical_rate": 0.25
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 5,
+          "mean_pred": 0.6437,
+          "empirical_rate": 0.8
+        },
+        {
+          "bin_lo": 0.7,
+          "bin_hi": 0.8,
+          "count": 9,
+          "mean_pred": 0.7381,
+          "empirical_rate": 0.8889
+        },
+        {
+          "bin_lo": 0.8,
+          "bin_hi": 0.9,
+          "count": 8,
+          "mean_pred": 0.8343,
+          "empirical_rate": 1.0
+        },
+        {
+          "bin_lo": 0.9,
+          "bin_hi": 1.0,
+          "count": 13,
+          "mean_pred": 0.9504,
+          "empirical_rate": 1.0
+        }
+      ]
+    }
+  },
+  "validation_error_analysis": {
+    "neg40k_raw_balanced": {
+      "threshold_used": 0.48,
+      "fp_profile": {
+        "count": 21,
+        "admin_data_entry": 8,
+        "remote_work": 2,
+        "has_salary": 4,
+        "long_desc_gt_1500": 4,
+        "negation_mixed_clause": 0,
+        "label_conflict": 0
+      },
+      "fn_profile": {
+        "count": 24,
+        "admin_data_entry": 2,
+        "remote_work": 0,
+        "has_salary": 3,
+        "long_desc_gt_1500": 5,
+        "negation_mixed_clause": 0,
+        "label_conflict": 0
+      },
+      "top_fp_anonymized": [
+        {
+          "record_id": "emscad_v2_06091",
+          "dual_gate_group_id": "dg_06091",
+          "true_label": 0,
+          "pred_prob": 0.7441,
+          "serving_text_chars": 759,
+          "is_admin": false,
+          "is_remote": false,
+          "has_salary": true,
+          "has_negation_clause": false
+        },
+        {
+          "record_id": "emscad_v2_10817",
+          "dual_gate_group_id": "dg_10817",
+          "true_label": 0,
+          "pred_prob": 0.7386,
+          "serving_text_chars": 703,
+          "is_admin": true,
+          "is_remote": false,
+          "has_salary": true,
+          "has_negation_clause": false
+        },
+        {
+          "record_id": "emscad_v2_10934",
+          "dual_gate_group_id": "dg_10934",
+          "true_label": 0,
+          "pred_prob": 0.7258,
+          "serving_text_chars": 436,
+          "is_admin": false,
+          "is_remote": true,
+          "has_salary": true,
+          "has_negation_clause": false
+        },
+        {
+          "record_id": "emscad_v2_05577",
+          "dual_gate_group_id": "dg_05577",
+          "true_label": 0,
+          "pred_prob": 0.7143,
+          "serving_text_chars": 286,
+          "is_admin": false,
+          "is_remote": false,
+          "has_salary": true,
+          "has_negation_clause": false
+        },
+        {
+          "record_id": "emscad_v2_06640",
+          "dual_gate_group_id": "dg_05577",
+          "true_label": 0,
+          "pred_prob": 0.7143,
+          "serving_text_chars": 286,
+          "is_admin": false,
+          "is_remote": false,
+          "has_salary": true,
+          "has_negation_clause": false
+        }
+      ],
+      "top_fn_anonymized": [
+        {
+          "record_id": "emscad_v2_03285",
+          "dual_gate_group_id": "dg_03285",
+          "true_label": 1,
+          "pred_prob": 0.0945,
+          "serving_text_chars": 2374,
+          "is_admin": false,
+          "is_remote": false,
+          "has_salary": true,
+          "has_negation_clause": false
+        },
+        {
+          "record_id": "emscad_v2_05844",
+          "dual_gate_group_id": "dg_05844",
+          "true_label": 1,
+          "pred_prob": 0.1055,
+          "serving_text_chars": 720,
+          "is_admin": false,
+          "is_remote": false,
+          "has_salary": true,
+          "has_negation_clause": false
+        },
+        {
+          "record_id": "emscad_v2_09831",
+          "dual_gate_group_id": "dg_09831",
+          "true_label": 1,
+          "pred_prob": 0.1235,
+          "serving_text_chars": 852,
+          "is_admin": false,
+          "is_remote": false,
+          "has_salary": true,
+          "has_negation_clause": false
+        },
+        {
+          "record_id": "emscad_v2_02588",
+          "dual_gate_group_id": "dg_02588",
+          "true_label": 1,
+          "pred_prob": 0.153,
+          "serving_text_chars": 431,
+          "is_admin": false,
+          "is_remote": false,
+          "has_salary": true,
+          "has_negation_clause": false
+        },
+        {
+          "record_id": "emscad_v2_10911",
+          "dual_gate_group_id": "dg_10911",
+          "true_label": 1,
+          "pred_prob": 0.1543,
+          "serving_text_chars": 14,
+          "is_admin": false,
+          "is_remote": false,
+          "has_salary": true,
+          "has_negation_clause": false
+        }
+      ]
+    },
+    "neg40k_sigmoid_balanced": {
+      "threshold_used": 0.2,
+      "fp_profile": {
+        "count": 27,
+        "admin_data_entry": 12,
+        "remote_work": 2,
+        "has_salary": 5,
+        "long_desc_gt_1500": 5,
+        "negation_mixed_clause": 0,
+        "label_conflict": 0
+      },
+      "fn_profile": {
+        "count": 22,
+        "admin_data_entry": 0,
+        "remote_work": 0,
+        "has_salary": 3,
+        "long_desc_gt_1500": 4,
+        "negation_mixed_clause": 0,
+        "label_conflict": 0
+      },
+      "top_fp_anonymized": [
+        {
+          "record_id": "emscad_v2_06091",
+          "dual_gate_group_id": "dg_06091",
+          "true_label": 0,
+          "pred_prob": 0.7075,
+          "serving_text_chars": 759,
+          "is_admin": false,
+          "is_remote": false,
+          "has_salary": true,
+          "has_negation_clause": false
+        },
+        {
+          "record_id": "emscad_v2_10817",
+          "dual_gate_group_id": "dg_10817",
+          "true_label": 0,
+          "pred_prob": 0.6574,
+          "serving_text_chars": 703,
+          "is_admin": true,
+          "is_remote": false,
+          "has_salary": true,
+          "has_negation_clause": false
+        },
+        {
+          "record_id": "emscad_v2_10934",
+          "dual_gate_group_id": "dg_10934",
+          "true_label": 0,
+          "pred_prob": 0.5692,
+          "serving_text_chars": 436,
+          "is_admin": false,
+          "is_remote": true,
+          "has_salary": true,
+          "has_negation_clause": false
+        },
+        {
+          "record_id": "emscad_v2_05577",
+          "dual_gate_group_id": "dg_05577",
+          "true_label": 0,
+          "pred_prob": 0.5365,
+          "serving_text_chars": 286,
+          "is_admin": false,
+          "is_remote": false,
+          "has_salary": true,
+          "has_negation_clause": false
+        },
+        {
+          "record_id": "emscad_v2_06640",
+          "dual_gate_group_id": "dg_05577",
+          "true_label": 0,
+          "pred_prob": 0.5365,
+          "serving_text_chars": 286,
+          "is_admin": false,
+          "is_remote": false,
+          "has_salary": true,
+          "has_negation_clause": false
+        }
+      ],
+      "top_fn_anonymized": [
+        {
+          "record_id": "emscad_v2_03285",
+          "dual_gate_group_id": "dg_03285",
+          "true_label": 1,
+          "pred_prob": 0.0133,
+          "serving_text_chars": 2374,
+          "is_admin": false,
+          "is_remote": false,
+          "has_salary": true,
+          "has_negation_clause": false
+        },
+        {
+          "record_id": "emscad_v2_05844",
+          "dual_gate_group_id": "dg_05844",
+          "true_label": 1,
+          "pred_prob": 0.0175,
+          "serving_text_chars": 720,
+          "is_admin": false,
+          "is_remote": false,
+          "has_salary": true,
+          "has_negation_clause": false
+        },
+        {
+          "record_id": "emscad_v2_09831",
+          "dual_gate_group_id": "dg_09831",
+          "true_label": 1,
+          "pred_prob": 0.0242,
+          "serving_text_chars": 852,
+          "is_admin": false,
+          "is_remote": false,
+          "has_salary": true,
+          "has_negation_clause": false
+        },
+        {
+          "record_id": "emscad_v2_02588",
+          "dual_gate_group_id": "dg_02588",
+          "true_label": 1,
+          "pred_prob": 0.027,
+          "serving_text_chars": 431,
+          "is_admin": false,
+          "is_remote": false,
+          "has_salary": true,
+          "has_negation_clause": false
+        },
+        {
+          "record_id": "emscad_v2_10891",
+          "dual_gate_group_id": "dg_10891",
+          "true_label": 1,
+          "pred_prob": 0.0352,
+          "serving_text_chars": 349,
+          "is_admin": false,
+          "is_remote": false,
+          "has_salary": true,
+          "has_negation_clause": false
+        }
+      ]
+    }
+  },
+  "inference_latency_ms": {
+    "baseline_v2_raw": {
+      "samples": 40,
+      "p50_ms": 1.622,
+      "p95_ms": 2.34,
+      "mean_ms": 1.711
+    },
+    "baseline_v2_sigmoid": {
+      "samples": 40,
+      "p50_ms": 6.197,
+      "p95_ms": 9.395,
+      "mean_ms": 6.504
+    },
+    "neg40k_raw": {
+      "samples": 40,
+      "p50_ms": 1.085,
+      "p95_ms": 1.697,
+      "mean_ms": 1.135
+    },
+    "neg40k_sigmoid": {
+      "samples": 40,
+      "p50_ms": 7.941,
+      "p95_ms": 13.367,
+      "mean_ms": 8.413
+    }
+  },
+  "candidate_decision": {
+    "decision": "RETAIN_EXISTING_V2_CANDIDATES",
+    "candidate_activated_in_production": false,
+    "improves_probability_reliability_over_raw": true,
+    "neg40k_sigmoid_beats_v2_sigmoid_baseline_cv": false,
+    "cv_pr_auc_delta_vs_v2_sigmoid_baseline": 0.0016,
+    "cv_ece_delta_vs_v2_sigmoid_baseline": 0.0003,
+    "cv_raw_vs_sigmoid_ece_drop": 0.0778,
+    "rationale": "Platt sigmoid calibration reduces ECE-10 from 0.0859 to 0.0081 (CV) and Brier from 0.0321 to 0.0216 (val). Compared to baseline V2 sigmoid CV PR-AUC (0.6378), neg40k_sigmoid achieved 0.6394 (delta=+0.0016). Difference vs existing V2 sigmoid baseline is below the +0.005 CV PR-AUC gate; retain existing V2 candidates without activation."
+  },
+  "post_selection_test_evaluations": {
+    "baseline_v2_raw_ref_066": {
+      "threshold": 0.66,
+      "precision": 0.7727,
+      "recall": 0.4722,
+      "f1": 0.5862,
+      "pr_auc": 0.6557,
+      "roc_auc": 0.9425,
+      "brier": 0.0348,
+      "log_loss": 0.153,
+      "ece_10bin": 0.083,
+      "mean_pred_prob": 0.1288,
+      "fraud_prevalence": 0.0458,
+      "tn": 1490,
+      "fp": 10,
+      "fn": 38,
+      "tp": 34,
+      "fpr": 0.0067,
+      "fnr": 0.5278,
+      "reliability_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 987,
+          "mean_pred": 0.0493,
+          "empirical_rate": 0.0051
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 338,
+          "mean_pred": 0.1419,
+          "empirical_rate": 0.0148
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 103,
+          "mean_pred": 0.2436,
+          "empirical_rate": 0.0388
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 46,
+          "mean_pred": 0.3394,
+          "empirical_rate": 0.1739
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 26,
+          "mean_pred": 0.457,
+          "empirical_rate": 0.2692
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 20,
+          "mean_pred": 0.5447,
+          "empirical_rate": 0.3
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 12,
+          "mean_pred": 0.6405,
+          "empirical_rate": 0.5
+        },
+        {
+          "bin_lo": 0.7,
+          "bin_hi": 0.8,
+          "count": 10,
+          "mean_pred": 0.7504,
+          "empirical_rate": 0.5
+        },
+        {
+          "bin_lo": 0.8,
+          "bin_hi": 0.9,
+          "count": 12,
+          "mean_pred": 0.8406,
+          "empirical_rate": 0.75
+        },
+        {
+          "bin_lo": 0.9,
+          "bin_hi": 1.0,
+          "count": 18,
+          "mean_pred": 0.945,
+          "empirical_rate": 0.9444
+        }
+      ]
+    },
+    "baseline_v2_sigmoid_ref_038": {
+      "threshold": 0.38,
+      "precision": 0.7,
+      "recall": 0.4861,
+      "f1": 0.5738,
+      "pr_auc": 0.6388,
+      "roc_auc": 0.9438,
+      "brier": 0.0252,
+      "log_loss": 0.0957,
+      "ece_10bin": 0.0078,
+      "mean_pred_prob": 0.0471,
+      "fraud_prevalence": 0.0458,
+      "tn": 1485,
+      "fp": 15,
+      "fn": 37,
+      "tp": 35,
+      "fpr": 0.01,
+      "fnr": 0.5139,
+      "reliability_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 1440,
+          "mean_pred": 0.0156,
+          "empirical_rate": 0.0118
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 45,
+          "mean_pred": 0.1388,
+          "empirical_rate": 0.1556
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 26,
+          "mean_pred": 0.2363,
+          "empirical_rate": 0.3077
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 12,
+          "mean_pred": 0.3246,
+          "empirical_rate": 0.4167
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 9,
+          "mean_pred": 0.4307,
+          "empirical_rate": 0.4444
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 7,
+          "mean_pred": 0.5574,
+          "empirical_rate": 0.7143
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 6,
+          "mean_pred": 0.6742,
+          "empirical_rate": 0.5
+        },
+        {
+          "bin_lo": 0.7,
+          "bin_hi": 0.8,
+          "count": 8,
+          "mean_pred": 0.7233,
+          "empirical_rate": 0.75
+        },
+        {
+          "bin_lo": 0.8,
+          "bin_hi": 0.9,
+          "count": 4,
+          "mean_pred": 0.8551,
+          "empirical_rate": 0.75
+        },
+        {
+          "bin_lo": 0.9,
+          "bin_hi": 1.0,
+          "count": 15,
+          "mean_pred": 0.9512,
+          "empirical_rate": 0.9333
+        }
+      ]
+    },
+    "neg40k_raw_balanced": {
+      "threshold": 0.48,
+      "precision": 0.6,
+      "recall": 0.5833,
+      "f1": 0.5915,
+      "pr_auc": 0.6595,
+      "roc_auc": 0.942,
+      "brier": 0.0341,
+      "log_loss": 0.1519,
+      "ece_10bin": 0.0826,
+      "mean_pred_prob": 0.1278,
+      "fraud_prevalence": 0.0458,
+      "tn": 1472,
+      "fp": 28,
+      "fn": 30,
+      "tp": 42,
+      "fpr": 0.0187,
+      "fnr": 0.4167,
+      "reliability_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 993,
+          "mean_pred": 0.0509,
+          "empirical_rate": 0.005
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 335,
+          "mean_pred": 0.1416,
+          "empirical_rate": 0.0179
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 106,
+          "mean_pred": 0.2432,
+          "empirical_rate": 0.0377
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 44,
+          "mean_pred": 0.344,
+          "empirical_rate": 0.1818
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 26,
+          "mean_pred": 0.4544,
+          "empirical_rate": 0.2692
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 18,
+          "mean_pred": 0.5519,
+          "empirical_rate": 0.3333
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 13,
+          "mean_pred": 0.6387,
+          "empirical_rate": 0.3846
+        },
+        {
+          "bin_lo": 0.7,
+          "bin_hi": 0.8,
+          "count": 11,
+          "mean_pred": 0.761,
+          "empirical_rate": 0.6364
+        },
+        {
+          "bin_lo": 0.8,
+          "bin_hi": 0.9,
+          "count": 9,
+          "mean_pred": 0.8399,
+          "empirical_rate": 0.8889
+        },
+        {
+          "bin_lo": 0.9,
+          "bin_hi": 1.0,
+          "count": 17,
+          "mean_pred": 0.9468,
+          "empirical_rate": 0.9412
+        }
+      ]
+    },
+    "neg40k_sigmoid_balanced": {
+      "threshold": 0.2,
+      "precision": 0.5455,
+      "recall": 0.6667,
+      "f1": 0.6,
+      "pr_auc": 0.6433,
+      "roc_auc": 0.9428,
+      "brier": 0.0249,
+      "log_loss": 0.0951,
+      "ece_10bin": 0.012,
+      "mean_pred_prob": 0.0468,
+      "fraud_prevalence": 0.0458,
+      "tn": 1460,
+      "fp": 40,
+      "fn": 24,
+      "tp": 48,
+      "fpr": 0.0267,
+      "fnr": 0.3333,
+      "reliability_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 1440,
+          "mean_pred": 0.0153,
+          "empirical_rate": 0.0104
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 44,
+          "mean_pred": 0.1367,
+          "empirical_rate": 0.2045
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 30,
+          "mean_pred": 0.2374,
+          "empirical_rate": 0.3
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 11,
+          "mean_pred": 0.3392,
+          "empirical_rate": 0.4545
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 7,
+          "mean_pred": 0.445,
+          "empirical_rate": 0.2857
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 5,
+          "mean_pred": 0.5509,
+          "empirical_rate": 0.8
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 8,
+          "mean_pred": 0.6503,
+          "empirical_rate": 0.5
+        },
+        {
+          "bin_lo": 0.7,
+          "bin_hi": 0.8,
+          "count": 8,
+          "mean_pred": 0.7194,
+          "empirical_rate": 0.875
+        },
+        {
+          "bin_lo": 0.8,
+          "bin_hi": 0.9,
+          "count": 3,
+          "mean_pred": 0.8408,
+          "empirical_rate": 0.6667
+        },
+        {
+          "bin_lo": 0.9,
+          "bin_hi": 1.0,
+          "count": 16,
+          "mean_pred": 0.9555,
+          "empirical_rate": 0.9375
+        }
+      ]
+    },
+    "neg40k_sigmoid_ref_038": {
+      "threshold": 0.38,
+      "precision": 0.7143,
+      "recall": 0.4861,
+      "f1": 0.5785,
+      "pr_auc": 0.6433,
+      "roc_auc": 0.9428,
+      "brier": 0.0249,
+      "log_loss": 0.0951,
+      "ece_10bin": 0.012,
+      "mean_pred_prob": 0.0468,
+      "fraud_prevalence": 0.0458,
+      "tn": 1486,
+      "fp": 14,
+      "fn": 37,
+      "tp": 35,
+      "fpr": 0.0093,
+      "fnr": 0.5139,
+      "reliability_bins": [
+        {
+          "bin_lo": 0.0,
+          "bin_hi": 0.1,
+          "count": 1440,
+          "mean_pred": 0.0153,
+          "empirical_rate": 0.0104
+        },
+        {
+          "bin_lo": 0.1,
+          "bin_hi": 0.2,
+          "count": 44,
+          "mean_pred": 0.1367,
+          "empirical_rate": 0.2045
+        },
+        {
+          "bin_lo": 0.2,
+          "bin_hi": 0.3,
+          "count": 30,
+          "mean_pred": 0.2374,
+          "empirical_rate": 0.3
+        },
+        {
+          "bin_lo": 0.3,
+          "bin_hi": 0.4,
+          "count": 11,
+          "mean_pred": 0.3392,
+          "empirical_rate": 0.4545
+        },
+        {
+          "bin_lo": 0.4,
+          "bin_hi": 0.5,
+          "count": 7,
+          "mean_pred": 0.445,
+          "empirical_rate": 0.2857
+        },
+        {
+          "bin_lo": 0.5,
+          "bin_hi": 0.6,
+          "count": 5,
+          "mean_pred": 0.5509,
+          "empirical_rate": 0.8
+        },
+        {
+          "bin_lo": 0.6,
+          "bin_hi": 0.7,
+          "count": 8,
+          "mean_pred": 0.6503,
+          "empirical_rate": 0.5
+        },
+        {
+          "bin_lo": 0.7,
+          "bin_hi": 0.8,
+          "count": 8,
+          "mean_pred": 0.7194,
+          "empirical_rate": 0.875
+        },
+        {
+          "bin_lo": 0.8,
+          "bin_hi": 0.9,
+          "count": 3,
+          "mean_pred": 0.8408,
+          "empirical_rate": 0.6667
+        },
+        {
+          "bin_lo": 0.9,
+          "bin_hi": 1.0,
+          "count": 16,
+          "mean_pred": 0.9555,
+          "empirical_rate": 0.9375
+        }
+      ]
+    }
+  },
+  "artifacts_saved_under": "backend/ml/artifacts/phase6j3/",
+  "candidate_activated": false,
+  "production_unchanged": true,
+  "v1_v2_artifacts_unchanged": true
+}

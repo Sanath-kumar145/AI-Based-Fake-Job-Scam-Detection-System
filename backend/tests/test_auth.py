@@ -27,6 +27,7 @@ from app.models.token_model import (
 )
 from app.models.user_model import ROLE_ADMIN, USERS_COLLECTION
 from app.services.email_service import EmailDeliveryResult, EmailService
+from app.services.session_service import create_session
 
 
 class FakeInsertResult:
@@ -705,11 +706,14 @@ def test_legacy_user_and_legacy_jwt_compatibility_and_invalidation(
         {"$unset": {"token_version": ""}},
     )
 
-    # Simulate legacy JWT without 'tv' claim.
+    # Simulate legacy JWT without 'tv' claim (bound to a valid active session).
     with app.app_context():
+        sid, _meta = create_session(
+            fake_db, user_id=user_id, auth_method="password"  # type: ignore[arg-type]
+        )
         legacy_token = create_access_token(
             identity=user_id,
-            additional_claims={"role": "user"},
+            additional_claims={"role": "user", "sid": sid},
         )
 
     assert client.get("/api/auth/me", headers=_auth_header(legacy_token)).status_code == 200
@@ -729,16 +733,19 @@ def test_legacy_user_and_legacy_jwt_compatibility_and_invalidation(
 
 @pytest.mark.parametrize("bad_tv", ["1", "0", True, False, None, 1.5])
 def test_malformed_tv_claim_rejected_with_401(
-    app: Flask, client: FlaskClient, bad_tv: Any
+    app: Flask, client: FlaskClient, fake_db: FakeDatabase, bad_tv: Any
 ) -> None:
     """Non-integer or boolean 'tv' claims must fail closed with HTTP 401."""
     reg = _register_sample_user(client, email="badtv@example.com")
     user_id = reg.get_json()["data"]["user"]["id"]
 
     with app.app_context():
+        sid, _meta = create_session(
+            fake_db, user_id=user_id, auth_method="password"  # type: ignore[arg-type]
+        )
         tampered = create_access_token(
             identity=user_id,
-            additional_claims={"role": "user", "tv": bad_tv},
+            additional_claims={"role": "user", "tv": bad_tv, "sid": sid},
         )
 
     resp = client.get("/api/auth/me", headers=_auth_header(tampered))
@@ -779,3 +786,127 @@ def test_internal_session_fields_not_exposed_in_serialized_user(
     prof_user = client.get("/api/users/profile", headers=_auth_header(token)).get_json()["data"]["user"]
     assert "token_version" not in prof_user
     assert "password_changed_at" not in prof_user
+
+
+def test_profile_location_bio_validation_and_persistence(
+    client: FlaskClient,
+) -> None:
+    """Users can save/clear location & bio; invalid lengths/types return 400."""
+    _register_sample_user(client, email="locbio@example.com")
+    token = _login_user(client, email="locbio@example.com").get_json()["data"]["access_token"]
+
+    upd = client.put(
+        "/api/users/profile",
+        headers=_auth_header(token),
+        json={"location": "  Bengaluru,   India  ", "bio": "Looking for backend roles.\n"},
+    )
+    assert upd.status_code == 200
+    user = upd.get_json()["data"]["user"]
+    assert user["location"] == "Bengaluru, India"
+    assert user["bio"] == "Looking for backend roles."
+    assert user["has_password"] is True
+    assert "password_hash" not in user
+
+    refetched = client.get("/api/users/profile", headers=_auth_header(token)).get_json()["data"]["user"]
+    assert refetched["location"] == "Bengaluru, India"
+    assert refetched["bio"] == "Looking for backend roles."
+
+    for bad_payload in (
+        {"location": "x" * 121},
+        {"location": 123},
+        {"location": "bad\x00loc"},
+        {"bio": "b" * 501},
+        {"bio": ["not-a-string"]},
+        {"bio": "bad\x07bio"},
+    ):
+        resp = client.put("/api/users/profile", headers=_auth_header(token), json=bad_payload)
+        assert resp.status_code == 400
+
+
+def test_alert_preferences_defaults_updates_validation_and_isolation(
+    client: FlaskClient, fake_db: FakeDatabase
+) -> None:
+    """Legacy users get safe defaults; updates validate booleans and stay isolated."""
+    _register_sample_user(client, email="prefsa@example.com")
+    _register_sample_user(client, email="prefsb@example.com")
+
+    # Simulate legacy user document missing location, bio, and alert_preferences.
+    fake_db[USERS_COLLECTION].update_one(
+        {"email": "prefsa@example.com"},
+        {"$unset": {"location": "", "bio": "", "alert_preferences": ""}},
+    )
+
+    tok_a = _login_user(client, email="prefsa@example.com").get_json()["data"]["access_token"]
+    tok_b = _login_user(client, email="prefsb@example.com").get_json()["data"]["access_token"]
+
+    get_a = client.get("/api/users/preferences", headers=_auth_header(tok_a))
+    assert get_a.status_code == 200
+    assert get_a.get_json()["data"]["alert_preferences"] == {
+        "email_alerts": True,
+        "high_risk_push": True,
+        "weekly_digest": False,
+    }
+
+    # Partial update modifies only the requested key and ignores spoofed fields.
+    put_a = client.put(
+        "/api/users/preferences",
+        headers=_auth_header(tok_a),
+        json={"email_alerts": False, "weekly_digest": True, "role": "admin"},
+    )
+    assert put_a.status_code == 200
+    prefs_a = put_a.get_json()["data"]["alert_preferences"]
+    assert prefs_a == {
+        "email_alerts": False,
+        "high_risk_push": True,
+        "weekly_digest": True,
+    }
+    assert put_a.get_json()["data"]["user"]["role"] == "user"
+
+    # Cross-user isolation: User B remains at defaults.
+    prefs_b = client.get("/api/users/preferences", headers=_auth_header(tok_b)).get_json()["data"]["alert_preferences"]
+    assert prefs_b == {
+        "email_alerts": True,
+        "high_risk_push": True,
+        "weekly_digest": False,
+    }
+
+    # Invalid boolean values and empty/disallowed payloads return 400.
+    for bad_payload in (
+        {},
+        {"role": "admin"},
+        {"email_alerts": "true"},
+        {"high_risk_push": 1},
+        {"weekly_digest": None},
+    ):
+        resp = client.put("/api/users/preferences", headers=_auth_header(tok_a), json=bad_payload)
+        assert resp.status_code == 400
+
+
+def test_has_password_indicator_for_google_only_user(
+    app: Flask, client: FlaskClient, fake_db: FakeDatabase
+) -> None:
+    """Google-only accounts report has_password=False without leaking password_hash."""
+    from unittest.mock import patch
+
+    app.config["GOOGLE_CLIENT_ID"] = "test-cid.apps.googleusercontent.com"
+    with patch(
+        "app.services.google_auth_service.google_id_token.verify_oauth2_token",
+        return_value={
+            "sub": "google-haspw-sub",
+            "email": "googleonly@example.com",
+            "name": "Google Only",
+            "email_verified": True,
+            "iss": "https://accounts.google.com",
+            "aud": "test-cid.apps.googleusercontent.com",
+        },
+    ):
+        resp = client.post("/api/auth/google", json={"id_token": "mock-token"})
+
+    assert resp.status_code == 200
+    data = resp.get_json()["data"]
+    assert data["user"]["has_password"] is False
+    assert "password_hash" not in data["user"]
+
+    profile = client.get("/api/users/profile", headers=_auth_header(data["access_token"])).get_json()["data"]["user"]
+    assert profile["has_password"] is False
+    assert "password_hash" not in profile

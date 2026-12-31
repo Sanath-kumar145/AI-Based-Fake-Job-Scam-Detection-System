@@ -139,6 +139,36 @@ def _register_security_headers(app: Flask, is_production: bool) -> None:
         return response
 
 
+def _validate_redis_connection(storage_uri: str) -> None:
+    """Verify Redis rate-limit storage connectivity without exposing credentials."""
+    try:
+        import redis
+    except ImportError as exc:
+        raise RuntimeError(
+            "Redis rate-limit storage is required, but the 'redis' package is not installed."
+        ) from exc
+
+    client = None
+    try:
+        client = redis.Redis.from_url(
+            storage_uri,
+            socket_connect_timeout=3,
+            socket_timeout=3,
+        )
+        client.ping()
+    except Exception as exc:
+        # Report only the exception class name so Redis credentials/URIs can never leak.
+        raise RuntimeError(
+            f"Redis rate-limit storage is unavailable ({type(exc).__name__})."
+        ) from None
+    finally:
+        if client is not None:
+            try:
+                client.close()
+            except Exception:
+                pass
+
+
 def _validate_production_secrets(app: Flask) -> None:
     """Fail closed in production when SECRET_KEY or JWT_SECRET_KEY is missing."""
     secret_key = (os.getenv("SECRET_KEY") or "").strip()
@@ -222,16 +252,23 @@ def create_app(config_name: str | None = None) -> Flask:
     ).strip()
     app.config["RATELIMIT_STORAGE_URI"] = storage_uri
     app.config["RATE_LIMIT_STORAGE_URI"] = storage_uri
-    if (
-        is_production
-        and app.config.get("RATELIMIT_ENABLED", True)
-        and storage_uri.startswith("memory://")
-    ):
-        app.logger.warning(
-            "Rate limiting is using in-memory storage in production; "
-            "limits are per process. Configure Redis via RATE_LIMIT_STORAGE_URI "
-            "for multi-worker deployments."
-        )
+    require_redis = bool(app.config.get("RATE_LIMIT_REQUIRE_REDIS", False))
+    is_redis_uri = storage_uri.startswith(("redis://", "rediss://"))
+
+    if is_production and app.config.get("RATELIMIT_ENABLED", True):
+        if require_redis:
+            if not is_redis_uri:
+                raise RuntimeError(
+                    "RATE_LIMIT_REQUIRE_REDIS is enabled, but "
+                    "RATE_LIMIT_STORAGE_URI does not use redis:// or rediss://."
+                )
+            _validate_redis_connection(storage_uri)
+        elif storage_uri.startswith("memory://"):
+            app.logger.warning(
+                "Rate limiting is using in-memory storage in production; "
+                "limits are per process. Configure Redis via RATE_LIMIT_STORAGE_URI "
+                "and set RATE_LIMIT_REQUIRE_REDIS=true for multi-worker deployments."
+            )
 
     # Configure CORS for API endpoints consumed by the React frontend.
     # Bearer-token auth does not require cross-site cookie credentials.

@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import {
   Bell,
   ChevronLeft,
   ChevronRight,
+  Flag,
   History,
   LayoutDashboard,
   LogOut,
@@ -21,6 +22,7 @@ const NAV_ITEMS = [
   { label: 'Dashboard', to: '/dashboard', icon: LayoutDashboard },
   { label: 'Analyze Job', to: '/analyze', icon: ScanSearch },
   { label: 'Scan History', to: '/history', icon: History },
+  { label: 'My Reports', to: '/reports', icon: Flag },
   { label: 'Notifications', to: '/notifications', icon: Bell, badgeKey: 'unread' },
   { label: 'Profile', to: '/profile', icon: User },
 ];
@@ -28,7 +30,6 @@ const NAV_ITEMS = [
 export default function AppLayout({ children }) {
   const { user, isAdmin, logout } = useAuth();
   const { unreadCount } = useData();
-  const navigate = useNavigate();
 
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -39,7 +40,9 @@ export default function AppLayout({ children }) {
     setIsLoggingOut(true);
     try {
       await logout();
-      navigate('/');
+      // Full navigation after logout avoids React Router v7 transition preemption
+      // by ProtectedRoute's <Navigate to="/login" /> and clears in-memory state.
+      window.location.replace('/');
     } finally {
       setIsLoggingOut(false);
     }

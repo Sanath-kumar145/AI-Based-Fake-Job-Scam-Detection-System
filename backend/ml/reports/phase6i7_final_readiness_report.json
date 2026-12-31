@@ -1,0 +1,94 @@
+{
+  "milestone": "Phase 6I-7",
+  "title": "Independent Benchmark Final Readiness & Documentation Audit",
+  "generated_date": "2026-12-30",
+  "mode": "read_only_audit_and_final_reporting",
+  "final_readiness_decision": "READY_FOR_RESEARCH_ONLY",
+  "ready_independent_dataset_available": false,
+  "production_integration_added": false,
+  "external_datasets_downloaded": false,
+  "real_feedback_or_pii_accessed": false,
+  "models_trained_or_activated": false,
+  "existing_milestone_reports_modified": false,
+  "component_inventory": [
+    { "phase": "6I-1", "path": "backend/ml/reports/phase6i1_dataset_discovery_report.md", "bytes": 14744, "purpose": "Dataset discovery & EMSCAD coverage gap audit (9 sources)" },
+    { "phase": "6I-1", "path": "backend/ml/reports/phase6i1_dataset_discovery_report.json", "bytes": 8609, "purpose": "Structured discovery report" },
+    { "phase": "6I-2", "path": "backend/ml/evaluation/independent_benchmark_schema.py", "bytes": 17082, "purpose": "Benchmark schema v1.0.0, shared FORBIDDEN_SENSITIVE_FIELDS, checklist, ReviewerEntry validator" },
+    { "phase": "6I-2", "path": "backend/ml/evaluation/independent_benchmark_qc.py", "bytes": 21898, "purpose": "QC engine: exact/internal/short-text dedup, ShortTextDupConfig, overlap, split leakage, advisory PII scan" },
+    { "phase": "6I-2", "path": "backend/ml/reports/phase6i2_benchmark_design_report.md", "bytes": 7115, "purpose": "Benchmark design specification" },
+    { "phase": "6I-2", "path": "backend/ml/reports/phase6i2_benchmark_design_report.json", "bytes": 1824, "purpose": "Structured benchmark design metadata" },
+    { "phase": "6I-3", "path": "backend/ml/dataset/independent_dataset_acquisition_manifest_template.json", "bytes": 1423, "purpose": "Blank acquisition manifest template (template_only=true)" },
+    { "phase": "6I-3", "path": "backend/ml/reports/phase6i3_access_verification_report.md", "bytes": 8085, "purpose": "Access/licensing verification for 5 prioritized sources" },
+    { "phase": "6I-3", "path": "backend/ml/reports/phase6i3_access_verification_report.json", "bytes": 4160, "purpose": "Structured access verification decisions" },
+    { "phase": "6I-4", "path": "backend/ml/evaluation/first_party_feedback_schema.py", "bytes": 16758, "purpose": "Isolated feedback schema, 10-gate admission check, and zero-PII benchmark bridge" },
+    { "phase": "6I-4", "path": "backend/ml/evaluation/first_party_feedback_policy.md", "bytes": 7239, "purpose": "10-stage privacy-safe feedback & human review policy" },
+    { "phase": "6I-4", "path": "backend/ml/reports/phase6i4_feedback_design_report.md", "bytes": 3260, "purpose": "Feedback design summary" },
+    { "phase": "6I-4", "path": "backend/ml/reports/phase6i4_feedback_design_report.json", "bytes": 1073, "purpose": "Structured feedback design metadata" },
+    { "phase": "6I-5", "path": "backend/ml/reports/phase6i5_integration_readiness_report.md", "bytes": 9790, "purpose": "Interoperability & security audit report" },
+    { "phase": "6I-5", "path": "backend/ml/reports/phase6i5_integration_readiness_report.json", "bytes": 5865, "purpose": "Structured Phase 6I-5 findings & baseline test results" },
+    { "phase": "6I-6", "path": "backend/ml/reports/phase6i6_qc_gap_remediation_report.md", "bytes": 9027, "purpose": "Remediation report for F-04, F-06, F-07" },
+    { "phase": "6I-6", "path": "backend/ml/reports/phase6i6_qc_gap_remediation_report.json", "bytes": 5419, "purpose": "Structured remediation report & ShortTextDupConfig defaults" },
+    { "phase": "tests", "path": "backend/tests/test_independent_benchmark_qc.py", "bytes": 7980, "purpose": "6 unit tests for benchmark schema & QC" },
+    { "phase": "tests", "path": "backend/tests/test_first_party_feedback_schema.py", "bytes": 5652, "purpose": "7 unit tests for feedback schema & admission gates" },
+    { "phase": "tests", "path": "backend/tests/test_phase6i_interoperability.py", "bytes": 29566, "purpose": "25 synthetic interoperability/F-04/F-06/F-07 tests" }
+  ],
+  "lifecycle_readiness_matrix": {
+    "source_discovery": "implemented_offline_research",
+    "permission_verification": "documentation_only",
+    "acquisition": "unavailable",
+    "provenance_validation": "prototype_only",
+    "pii_review": "prototype_only_partial",
+    "label_verification": "prototype_only",
+    "independent_reviewer_approval": "prototype_only",
+    "duplicate_and_overlap_checks": "prototype_only",
+    "benchmark_admission": "prototype_only",
+    "model_evaluation": "implemented_synthetic_only",
+    "first_party_consent_ui": "unavailable",
+    "first_party_consent_validation": "prototype_only",
+    "first_party_encrypted_quarantine": "unavailable",
+    "first_party_withdrawal_automation": "unavailable"
+  },
+  "remaining_risks": [
+    { "id": "R-01", "severity": "HIGH", "summary": "No verified independent modern real-world dataset is available." },
+    { "id": "R-02", "severity": "HIGH", "summary": "Anansi dataset permission, public download URL, and underlying dataset license remain unresolved." },
+    { "id": "R-03", "severity": "HIGH", "summary": "Feedback storage, encryption, RBAC, and retention/deletion automation are not deployed." },
+    { "id": "R-04", "severity": "MEDIUM", "summary": "Reviewer identity hashes cannot yet be verified as two distinct human beings without RBAC & audit logging." },
+    { "id": "R-05", "severity": "MEDIUM", "summary": "Human privacy review is not operationally deployed; regex scanning misses names, addresses, social handles, and indirect identifiers." },
+    { "id": "R-06", "severity": "MEDIUM", "summary": "Dataset license & underlying record provenance require manual verification before acquisition." },
+    { "id": "R-07", "severity": "LOW", "summary": "Short-message duplicate detection trades recall for precision via polarity/numeric guards and runs O(N^2) on the incoming batch." },
+    { "id": "R-08", "severity": "LOW", "summary": "Evaluation leakage & synthetic-vs-real separation are enforced in prototypes and must remain enforced on real data." }
+  ],
+  "json_validation": {
+    "files_validated": 7,
+    "all_valid": true
+  },
+  "discrepancies_found": [],
+  "test_results": {
+    "focused_phase6i_and_ml_eval_passed": 62,
+    "focused_phase6i_and_ml_eval_failed": 0,
+    "focused_duration_seconds": 12.68,
+    "full_backend_passed": 388,
+    "full_backend_failed": 0,
+    "full_backend_duration_seconds": 61.45
+  },
+  "artifacts_verified_unchanged": {
+    "serving_aligned_pipeline.joblib": { "bytes": 1532733, "last_write_utc": "2026-12-29 08:36:07", "sha256": "E0D04C5CD38A1B660CAB2147CA55058C35B2A16F206E2B9A957BC27F06DEBF55" },
+    "job_scam_pipeline.joblib": { "bytes": 2489338, "last_write_utc": "2026-12-29 08:36:07", "sha256": "274256F34F41775A429FA7472D6D5D44182F3F652EC0C64590485E7CC60D9285" },
+    "metadata.json": { "bytes": 3002, "last_write_utc": "2026-12-29 08:36:07", "sha256": "030F658179D27E538C476878535156A1A83E9EBFF1D41D0D8AD79C8A9DB09EB5" },
+    "job_postings_train.csv": { "bytes": 33718215, "last_write_utc": "2026-12-29 08:21:11", "sha256": "BFF4A764D6817A1051A3C46F38DE6AB4050CC41DDAFA6D6EE08022392A8D8375" },
+    "v2_shadow_raw_lr_v1.0.0.joblib": { "bytes": 1534509, "last_write_utc": "2026-12-30 09:26:14", "sha256": "94716439A55F433FA4CDFAFB6AA576D80009CE27F54F1F08DF3EBA201B348AB0" },
+    "v2_shadow_sigmoid_lr_v1.0.0.joblib": { "bytes": 6392432, "last_write_utc": "2026-12-30 09:26:15", "sha256": "CB606ABCC8FF3642E83C80D10FD7569AF240AC2E4B39AFACB3E0C84B36BCF804" },
+    "hybrid_benchmark_cases.json": { "bytes": 36338, "last_write_utc": "2026-12-30 07:49:55", "sha256": "0809F980C11FE1026BD6078BD3E63EDB0FD5A5B83071C38FF5DA7A8EB82A1BE7" },
+    "modern_scam_benchmark_v2_cases.json": { "bytes": 33559, "last_write_utc": "2026-12-30 09:04:38", "sha256": "CBC6612F54F652CB0CAA479B438226B10952BA5DF4FDC0E017C7F3204488EF42" }
+  },
+  "production_references_found": 0,
+  "recommended_next_milestones": [
+    "Manual non-automated licensing/permission outreach for Anansi (arXiv:2602.24223) and BBB Scam Tracker.",
+    "Phase 6J: Standalone consent UI, encrypted quarantine storage, RBAC distinct-reviewer identity service, audit logging, and withdrawal/TTL automation spec.",
+    "Phase 6K: Controlled pilot evaluation on cleared independent data or consented pilot batch via evaluation_harness.py."
+  ],
+  "files_created": [
+    "backend/ml/reports/phase6i7_final_readiness_report.md",
+    "backend/ml/reports/phase6i7_final_readiness_report.json"
+  ]
+}

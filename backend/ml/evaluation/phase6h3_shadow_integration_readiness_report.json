@@ -1,0 +1,52 @@
+{
+  "milestone": "Phase 6H-3",
+  "title": "V2 Shadow Integration Compatibility & Evaluation Readiness",
+  "generated_date": "2026-12-30",
+  "v2_activated": false,
+  "shadow_artifact_audit": {
+    "v2_raw": {
+      "wrapper": "pipeline",
+      "classes": [0, 1],
+      "vocab_size": 30000,
+      "v1_top_terms_compatible": true
+    },
+    "v2_sigmoid": {
+      "wrapper": "calibrated_classifier_cv",
+      "n_inner_estimators": 4,
+      "classes": [0, 1],
+      "vocab_size_per_inner": 30000,
+      "sigmoid_a_range": [-1.9481, -1.3074],
+      "sigmoid_b_range": [0.7179, 1.1603],
+      "v1_top_terms_compatible": false,
+      "prototype_top_terms_verified": true
+    }
+  },
+  "prototype_sample_outputs": {
+    "v2_raw": {
+      "model_version": "emscad-v2-shadow-raw-1.0.0",
+      "score_scale": "raw",
+      "ml_probability": 0.9381,
+      "ml_score": 94,
+      "top_terms": ["money", "work home", "experience required"]
+    },
+    "v2_sig": {
+      "model_version": "emscad-v2-shadow-sig-1.0.0",
+      "score_scale": "calibrated",
+      "ml_probability": 0.8976,
+      "ml_score": 95,
+      "top_terms": ["money", "work home", "experience required"]
+    }
+  },
+  "metadata_contract_checks": [
+    "required_keys",
+    "shadow_only_isolation",
+    "feature_columns_match",
+    "calibration_method_scale_consistency",
+    "validation_only_threshold_provenance",
+    "artifact_sha256_integrity"
+  ],
+  "independent_eval_blocker": "1,124 V2 test rows (71.5%) appeared in V1 train; fresh independent modern dataset required for fair V1-vs-V2 comparison.",
+  "tests_passed": 50,
+  "tests_failed": 0,
+  "production_unchanged": true
+}

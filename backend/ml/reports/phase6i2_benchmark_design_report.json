@@ -1,0 +1,50 @@
+{
+  "milestone": "Phase 6I-2",
+  "title": "Independent Modern Benchmark Design & Quality-Control Framework",
+  "generated_date": "2026-12-30",
+  "schema_version": "1.0.0",
+  "real_world_records_added": 0,
+  "category_coverage_achieved": false,
+  "allowed_labels": ["fraudulent", "genuine", "uncertain"],
+  "scorable_binary_labels": ["fraudulent", "genuine"],
+  "recommended_categories": [
+    "remote_work_and_task_scams",
+    "company_impersonation",
+    "upfront_payment_requests",
+    "fake_interviews_and_offer_letters",
+    "messaging_app_recruitment",
+    "personal_information_collection",
+    "salary_and_job_claim_deception",
+    "genuine_suspicious_looking_language"
+  ],
+  "qc_capabilities": [
+    "required_fields_and_enum_validation",
+    "explicit_unknown_handling",
+    "high_confidence_dual_review_enforcement",
+    "weak_evidence_rejection",
+    "emscad_derived_rejection",
+    "synthetic_vs_independent_separation",
+    "license_and_pii_compliance_checks",
+    "regex_pii_pattern_scanner",
+    "exact_and_near_duplicate_overlap_checks",
+    "conflicting_label_detection",
+    "split_leakage_detection",
+    "uncertain_exclusion_from_binary_metrics"
+  ],
+  "reused_utilities": [
+    "ml.training.preprocess.text_group_hash",
+    "ml.evaluation.evaluate_group_cv._alnum_norm",
+    "ml.evaluation.evaluate_group_cv._word_set",
+    "ml.evaluation.evaluate_group_cv._word_jaccard"
+  ],
+  "files_created": [
+    "backend/ml/evaluation/independent_benchmark_schema.py",
+    "backend/ml/evaluation/independent_benchmark_qc.py",
+    "backend/tests/test_independent_benchmark_qc.py",
+    "backend/ml/reports/phase6i2_benchmark_design_report.md",
+    "backend/ml/reports/phase6i2_benchmark_design_report.json"
+  ],
+  "production_unchanged": true,
+  "v1_v2_artifacts_unchanged": true,
+  "downloads_performed": false
+}

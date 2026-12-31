@@ -1,0 +1,119 @@
+{
+  "milestone": "Phase 6J-15",
+  "title": "React Router v7 Migration Planning & Compatibility Audit",
+  "generated_date": "2026-12-30",
+  "audit_only": true,
+  "dependencies_changed": false,
+  "source_files_modified": false,
+  "backend_or_ml_modified": false,
+  "git_committed_or_pushed": false,
+  "recommendation": "GO",
+  "recommendation_summary": "GO for a controlled, dedicated two-step React Router v7 migration (v6.30.6 -> v7.18.8). All environment, React 18, Vite 6, Firebase peer dependency, lazy-loading, and routing API checks are compatible; zero multi-segment splat routes or data-router APIs exist; upgrading resolves all 4 reported advisories (1 high, 1 moderate package summary).",
+  "environment_and_compatibility": {
+    "node_installed": "v22.20.0",
+    "npm_installed": "10.9.3",
+    "react_router_v7_node_engine": ">=20.0.0",
+    "node_compatible": true,
+    "react_installed": "^18.3.1",
+    "react_dom_installed": "^18.3.1",
+    "react_router_v7_peer_deps": {
+      "react_router_dom": { "react": ">=18", "react-dom": ">=18" },
+      "react_router": { "react": ">=18", "react-dom": ">=18", "@types/react": ">=18" }
+    },
+    "react_18_compatible": true,
+    "vite_installed": "^6.0.5 (6.4.6 resolved)",
+    "vite_mode": "Declarative BrowserRouter SPA (no React Router framework/Vite plugin required)",
+    "vite_compatible": true,
+    "firebase_peer_compatibility": {
+      "package": "@firebase/crashlytics@0.2.1 (via firebase@13.5.1)",
+      "peer_requirement": "react-router-dom >= 6.0.0",
+      "compatible_with_v7": true,
+      "note": "Keep react-router-dom installed alongside react-router to preserve the peer dependency contract cleanly."
+    },
+    "react_router_v7_deps": {
+      "react-router": ["cookie@^1.0.1", "set-cookie-parser@^2.6.0"],
+      "remix_run_packages_removed": true
+    }
+  },
+  "current_routing_architecture": {
+    "router_component": "BrowserRouter in frontend/src/App.jsx",
+    "route_count_defined": 13,
+    "wildcard_routes": ["<Route path=\"*\" element={<Navigate to=\"/\" replace />} />"],
+    "multi_segment_splat_routes": 0,
+    "relative_link_targets_found": 0,
+    "lazy_declarations_at_module_scope": 13,
+    "total_router_call_sites_in_src": 73,
+    "source_files_importing_react_router_dom": 14,
+    "test_files_importing_react_router_dom": 3,
+    "apis_used": [
+      "BrowserRouter",
+      "MemoryRouter (tests only)",
+      "Routes",
+      "Route",
+      "Navigate",
+      "Link",
+      "NavLink",
+      "useNavigate",
+      "useLocation",
+      "useParams",
+      "useSearchParams"
+    ],
+    "data_router_or_ssr_apis_used": []
+  },
+  "security_advisories_resolved_by_7_18_8": [
+    "GHSA-wrjc-x8rr-h8h6 (moderate, CWE-601, patched >=7.18.0)",
+    "GHSA-337j-9hxr-rhxg (moderate, CWE-470, CVSS 6.1, patched >=7.18.0)",
+    "GHSA-7m2v-44vx-v55w (moderate, CWE-601, patched >=7.18.3)",
+    "GHSA-x8j4-g9rr-8j87 (high, CWE-400/1333, patched >=7.18.3)"
+  ],
+  "planned_changes": {
+    "package_changes": [
+      "Upgrade frontend dependency react-router-dom from ^6.30.6 to ^7.18.8 (pulls react-router@7.18.8)."
+    ],
+    "code_changes": [
+      "frontend/src/App.jsx: Pre-validate with v7_startTransition and v7_relativeSplatPath future flags on v6 first; remove v6-only future flags once on v7 (if not applicable).",
+      "frontend/src/pages/LoginPage.jsx: Add strict internal-path allowlist validation on location.state?.from before calling navigate(intendedPath, { replace: true }).",
+      "frontend/vite.config.js: Remove stale node_modules/@remix-run/ check from manualChunks (keep react-router-dom and react-router in react-vendor).",
+      "frontend/tests/*.test.{js,jsx}: Verify all MemoryRouter tests under v7 transition semantics."
+    ]
+  },
+  "risks_and_mitigations": [
+    {
+      "risk": "React.startTransition wrapping navigation updates in Vitest/React Testing Library",
+      "severity": "low",
+      "mitigation": "Enable v7_startTransition on v6 first and verify all 31 Vitest tests (especially authHydration.test.jsx async redirects) before upgrading."
+    },
+    {
+      "risk": "Unvalidated dynamic navigate(intendedPath) in LoginPage.jsx",
+      "severity": "low",
+      "mitigation": "Allowlist known app routes (/dashboard, /analyze, /history, /reports, /notifications, /profile, /admin, and /^\\/results\\/[A-Za-z0-9_-]+$/) and reject backslashes, protocol-relative //, and control characters."
+    },
+    {
+      "risk": "Chunk-splitting regression or stale @remix-run matcher in vite.config.js",
+      "severity": "low",
+      "mitigation": "Remove @remix-run/ matcher, rebuild with vite build, and confirm charts-vendor/firebase-vendor remain lazy-loaded via Playwright smoke.spec.js."
+    },
+    {
+      "risk": "Firebase peer dependency mismatch if react-router-dom is removed",
+      "severity": "low",
+      "mitigation": "Keep react-router-dom@^7.18.8 as a direct dependency (satisfies @firebase/crashlytics >=6.0.0)."
+    }
+  ],
+  "migration_sequence": [
+    "Step 1: On v6.30.6, enable future={{ v7_startTransition: true, v7_relativeSplatPath: true }} in App.jsx and test MemoryRouters; confirm all 31 Vitest tests pass without v7 future-flag warnings.",
+    "Step 2: Add internal-path allowlist helper in LoginPage.jsx redirectAfterAuth() plus unit test.",
+    "Step 3: Install react-router-dom@^7.18.8 in frontend/ (do NOT use --force); verify npm ls react-router react-router-dom and npm audit report 0 vulnerabilities.",
+    "Step 4: Remove v6-only future flags if unneeded on v7 and drop stale @remix-run/ matcher from frontend/vite.config.js manualChunks.",
+    "Step 5: Run full regression suite: npm run test (Vitest), smoke.spec.js (Playwright chunk check), Phase 6J-12 live E2E suite (12 tests), npm run build, and backend pytest (415 tests)."
+  ],
+  "rollback_procedure": [
+    "Restore frontend/package.json and frontend/package-lock.json to react-router-dom@^6.30.6.",
+    "Revert App.jsx, LoginPage.jsx (optional), and vite.config.js changes.",
+    "Run npm ci in frontend/ and re-verify Vitest (31), Playwright (3 smoke + 12 live E2E), vite build, and backend pytest (415)."
+  ],
+  "active_v1_artifact_verification": {
+    "serving_aligned_pipeline_bytes": 1532733,
+    "serving_aligned_pipeline_sha256": "E0D04C5CD38A1B660CAB2147CA55058C35B2A16F206E2B9A957BC27F06DEBF55",
+    "unchanged": true
+  }
+}

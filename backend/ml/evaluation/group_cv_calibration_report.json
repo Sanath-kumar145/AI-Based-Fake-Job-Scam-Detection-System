@@ -1,0 +1,900 @@
+{
+  "generated_at": "2026-12-30T08:19:17.002974+00:00",
+  "dataset": "job_postings_train.csv",
+  "random_state": 42,
+  "elapsed_seconds": 426.8,
+  "preprocessing_stats": {
+    "raw_rows": 12000,
+    "empty_text_rows_removed": 0,
+    "conflicting_label_rows_removed": 0,
+    "duplicate_full_text_rows_removed": 995,
+    "deduplicated_rows": 11005,
+    "unique_serving_text_groups": 10864,
+    "columns_excluded": [
+      "id",
+      "telecommuting",
+      "has_company_logo",
+      "has_questions"
+    ]
+  },
+  "grouping_stats": {
+    "total_rows": 11005,
+    "token_cosine_threshold": 0.95,
+    "word_jaccard_threshold": 0.75,
+    "max_group_size_cap": 50,
+    "exact_serving_hash_merges": 141,
+    "alnum_norm_extra_merges": 115,
+    "cosine_candidate_pairs_cross_exact": 6333,
+    "rejected_by_jaccard_gate": 0,
+    "dual_gate_qualifying_edges": 6333,
+    "dual_gate_merges_applied": 1356,
+    "chaining_blocked_merges": 1326,
+    "total_groups": 9393,
+    "multi_row_groups": 762,
+    "top_10_group_sizes": [
+      50,
+      39,
+      25,
+      24,
+      20,
+      16,
+      16,
+      15,
+      15,
+      14
+    ],
+    "size_distribution": {
+      "size_1": 8631,
+      "size_2_5": 695,
+      "size_6_15": 60,
+      "size_16_30": 5,
+      "size_31_50": 2,
+      "size_gt_50": 0
+    },
+    "conflicting_label_groups_kept": 3,
+    "conflicting_label_group_details": [
+      {
+        "group_size": 6,
+        "genuine_count": 5,
+        "fraud_count": 1,
+        "orig_splits_present": [
+          "train",
+          "val"
+        ]
+      },
+      {
+        "group_size": 6,
+        "genuine_count": 5,
+        "fraud_count": 1,
+        "orig_splits_present": [
+          "test",
+          "train",
+          "val"
+        ]
+      },
+      {
+        "group_size": 2,
+        "genuine_count": 1,
+        "fraud_count": 1,
+        "orig_splits_present": [
+          "train"
+        ]
+      }
+    ],
+    "exposure_in_original_v1_split": {
+      "cross_split_groups": 377,
+      "val_rows_with_train_match": 293,
+      "val_fraud_with_train_match": 6,
+      "test_rows_with_train_match": 243,
+      "test_fraud_with_train_match": 6
+    }
+  },
+  "cv_exact_serving_hash": {
+    "scheme": "exact_serving_hash",
+    "n_splits": 5,
+    "fold_distributions": [
+      {
+        "fold": 1,
+        "total": 2201,
+        "genuine": 2101,
+        "fraudulent": 100,
+        "fraud_pct": 4.54,
+        "unique_groups": 2173
+      },
+      {
+        "fold": 2,
+        "total": 2201,
+        "genuine": 2101,
+        "fraudulent": 100,
+        "fraud_pct": 4.54,
+        "unique_groups": 2173
+      },
+      {
+        "fold": 3,
+        "total": 2201,
+        "genuine": 2101,
+        "fraudulent": 100,
+        "fraud_pct": 4.54,
+        "unique_groups": 2173
+      },
+      {
+        "fold": 4,
+        "total": 2201,
+        "genuine": 2101,
+        "fraudulent": 100,
+        "fraud_pct": 4.54,
+        "unique_groups": 2173
+      },
+      {
+        "fold": 5,
+        "total": 2201,
+        "genuine": 2101,
+        "fraudulent": 100,
+        "fraud_pct": 4.54,
+        "unique_groups": 2172
+      }
+    ],
+    "warnings": [],
+    "models": {
+      "lr_balanced_raw_0.50": {
+        "threshold": 0.5,
+        "n_folds": 5,
+        "accuracy": {
+          "mean": 0.9684,
+          "std": 0.0015
+        },
+        "precision": {
+          "mean": 0.65,
+          "std": 0.0188
+        },
+        "recall": {
+          "mean": 0.662,
+          "std": 0.0554
+        },
+        "f1": {
+          "mean": 0.6546,
+          "std": 0.0253
+        },
+        "pr_auc": {
+          "mean": 0.7311,
+          "std": 0.0271
+        },
+        "roc_auc": {
+          "mean": 0.9435,
+          "std": 0.005
+        },
+        "brier": {
+          "mean": 0.0319,
+          "std": 0.0008
+        },
+        "log_loss": {
+          "mean": 0.1449,
+          "std": 0.0021
+        },
+        "ece_10bin": {
+          "mean": 0.0851,
+          "std": 0.0046
+        },
+        "fraud_prevalence": {
+          "mean": 0.0454,
+          "std": 0.0
+        },
+        "mean_pred_prob": {
+          "mean": 0.1283,
+          "std": 0.0041
+        },
+        "confusion_matrix_sum": {
+          "tn": 10326,
+          "fp": 179,
+          "fn": 169,
+          "tp": 331,
+          "matrix": [
+            [
+              10326,
+              179
+            ],
+            [
+              169,
+              331
+            ]
+          ]
+        }
+      },
+      "lr_balanced_raw_0.69": {
+        "threshold": 0.69,
+        "n_folds": 5,
+        "accuracy": {
+          "mean": 0.9749,
+          "std": 0.003
+        },
+        "precision": {
+          "mean": 0.849,
+          "std": 0.0405
+        },
+        "recall": {
+          "mean": 0.546,
+          "std": 0.0691
+        },
+        "f1": {
+          "mean": 0.6624,
+          "std": 0.0542
+        },
+        "pr_auc": {
+          "mean": 0.7311,
+          "std": 0.0271
+        },
+        "roc_auc": {
+          "mean": 0.9435,
+          "std": 0.005
+        },
+        "brier": {
+          "mean": 0.0319,
+          "std": 0.0008
+        },
+        "log_loss": {
+          "mean": 0.1449,
+          "std": 0.0021
+        },
+        "ece_10bin": {
+          "mean": 0.0851,
+          "std": 0.0046
+        },
+        "fraud_prevalence": {
+          "mean": 0.0454,
+          "std": 0.0
+        },
+        "mean_pred_prob": {
+          "mean": 0.1283,
+          "std": 0.0041
+        },
+        "confusion_matrix_sum": {
+          "tn": 10456,
+          "fp": 49,
+          "fn": 227,
+          "tp": 273,
+          "matrix": [
+            [
+              10456,
+              49
+            ],
+            [
+              227,
+              273
+            ]
+          ]
+        }
+      },
+      "lr_balanced_sigmoid_0.50": {
+        "threshold": 0.5,
+        "n_folds": 5,
+        "accuracy": {
+          "mean": 0.9746,
+          "std": 0.0028
+        },
+        "precision": {
+          "mean": 0.8645,
+          "std": 0.0278
+        },
+        "recall": {
+          "mean": 0.524,
+          "std": 0.065
+        },
+        "f1": {
+          "mean": 0.6508,
+          "std": 0.0531
+        },
+        "pr_auc": {
+          "mean": 0.7185,
+          "std": 0.0308
+        },
+        "roc_auc": {
+          "mean": 0.9414,
+          "std": 0.0038
+        },
+        "brier": {
+          "mean": 0.0214,
+          "std": 0.0017
+        },
+        "log_loss": {
+          "mean": 0.0861,
+          "std": 0.004
+        },
+        "ece_10bin": {
+          "mean": 0.0091,
+          "std": 0.0033
+        },
+        "fraud_prevalence": {
+          "mean": 0.0454,
+          "std": 0.0
+        },
+        "mean_pred_prob": {
+          "mean": 0.0461,
+          "std": 0.0033
+        },
+        "confusion_matrix_sum": {
+          "tn": 10464,
+          "fp": 41,
+          "fn": 238,
+          "tp": 262,
+          "matrix": [
+            [
+              10464,
+              41
+            ],
+            [
+              238,
+              262
+            ]
+          ]
+        }
+      },
+      "lr_balanced_prior_adj_0.50": {
+        "threshold": 0.5,
+        "n_folds": 5,
+        "accuracy": {
+          "mean": 0.9619,
+          "std": 0.0013
+        },
+        "precision": {
+          "mean": 0.9762,
+          "std": 0.0337
+        },
+        "recall": {
+          "mean": 0.166,
+          "std": 0.0288
+        },
+        "f1": {
+          "mean": 0.2829,
+          "std": 0.0423
+        },
+        "pr_auc": {
+          "mean": 0.7311,
+          "std": 0.0271
+        },
+        "roc_auc": {
+          "mean": 0.9435,
+          "std": 0.005
+        },
+        "brier": {
+          "mean": 0.03,
+          "std": 0.0014
+        },
+        "log_loss": {
+          "mean": 0.1146,
+          "std": 0.0066
+        },
+        "ece_10bin": {
+          "mean": 0.0284,
+          "std": 0.0013
+        },
+        "fraud_prevalence": {
+          "mean": 0.0454,
+          "std": 0.0
+        },
+        "mean_pred_prob": {
+          "mean": 0.017,
+          "std": 0.0013
+        },
+        "confusion_matrix_sum": {
+          "tn": 10503,
+          "fp": 2,
+          "fn": 417,
+          "tp": 83,
+          "matrix": [
+            [
+              10503,
+              2
+            ],
+            [
+              417,
+              83
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "cv_dual_gate_grouped": {
+    "scheme": "dual_gate_grouped",
+    "n_splits": 5,
+    "fold_distributions": [
+      {
+        "fold": 1,
+        "total": 2201,
+        "genuine": 2101,
+        "fraudulent": 100,
+        "fraud_pct": 4.54,
+        "unique_groups": 1878
+      },
+      {
+        "fold": 2,
+        "total": 2201,
+        "genuine": 2101,
+        "fraudulent": 100,
+        "fraud_pct": 4.54,
+        "unique_groups": 1878
+      },
+      {
+        "fold": 3,
+        "total": 2201,
+        "genuine": 2101,
+        "fraudulent": 100,
+        "fraud_pct": 4.54,
+        "unique_groups": 1880
+      },
+      {
+        "fold": 4,
+        "total": 2200,
+        "genuine": 2100,
+        "fraudulent": 100,
+        "fraud_pct": 4.55,
+        "unique_groups": 1876
+      },
+      {
+        "fold": 5,
+        "total": 2202,
+        "genuine": 2102,
+        "fraudulent": 100,
+        "fraud_pct": 4.54,
+        "unique_groups": 1881
+      }
+    ],
+    "warnings": [],
+    "models": {
+      "lr_balanced_raw_0.50": {
+        "threshold": 0.5,
+        "n_folds": 5,
+        "accuracy": {
+          "mean": 0.9671,
+          "std": 0.0037
+        },
+        "precision": {
+          "mean": 0.6519,
+          "std": 0.053
+        },
+        "recall": {
+          "mean": 0.602,
+          "std": 0.0653
+        },
+        "f1": {
+          "mean": 0.6238,
+          "std": 0.0438
+        },
+        "pr_auc": {
+          "mean": 0.6599,
+          "std": 0.0511
+        },
+        "roc_auc": {
+          "mean": 0.9197,
+          "std": 0.0201
+        },
+        "brier": {
+          "mean": 0.0348,
+          "std": 0.002
+        },
+        "log_loss": {
+          "mean": 0.1542,
+          "std": 0.006
+        },
+        "ece_10bin": {
+          "mean": 0.0837,
+          "std": 0.0052
+        },
+        "fraud_prevalence": {
+          "mean": 0.0454,
+          "std": 0.0
+        },
+        "mean_pred_prob": {
+          "mean": 0.1277,
+          "std": 0.005
+        },
+        "confusion_matrix_sum": {
+          "tn": 10342,
+          "fp": 163,
+          "fn": 199,
+          "tp": 301,
+          "matrix": [
+            [
+              10342,
+              163
+            ],
+            [
+              199,
+              301
+            ]
+          ]
+        }
+      },
+      "lr_balanced_raw_0.69": {
+        "threshold": 0.69,
+        "n_folds": 5,
+        "accuracy": {
+          "mean": 0.9711,
+          "std": 0.0032
+        },
+        "precision": {
+          "mean": 0.8346,
+          "std": 0.0877
+        },
+        "recall": {
+          "mean": 0.458,
+          "std": 0.0444
+        },
+        "f1": {
+          "mean": 0.5899,
+          "std": 0.046
+        },
+        "pr_auc": {
+          "mean": 0.6599,
+          "std": 0.0511
+        },
+        "roc_auc": {
+          "mean": 0.9197,
+          "std": 0.0201
+        },
+        "brier": {
+          "mean": 0.0348,
+          "std": 0.002
+        },
+        "log_loss": {
+          "mean": 0.1542,
+          "std": 0.006
+        },
+        "ece_10bin": {
+          "mean": 0.0837,
+          "std": 0.0052
+        },
+        "fraud_prevalence": {
+          "mean": 0.0454,
+          "std": 0.0
+        },
+        "mean_pred_prob": {
+          "mean": 0.1277,
+          "std": 0.005
+        },
+        "confusion_matrix_sum": {
+          "tn": 10458,
+          "fp": 47,
+          "fn": 271,
+          "tp": 229,
+          "matrix": [
+            [
+              10458,
+              47
+            ],
+            [
+              271,
+              229
+            ]
+          ]
+        }
+      },
+      "lr_balanced_sigmoid_0.50": {
+        "threshold": 0.5,
+        "n_folds": 5,
+        "accuracy": {
+          "mean": 0.9711,
+          "std": 0.0026
+        },
+        "precision": {
+          "mean": 0.8632,
+          "std": 0.0819
+        },
+        "recall": {
+          "mean": 0.436,
+          "std": 0.0385
+        },
+        "f1": {
+          "mean": 0.5779,
+          "std": 0.0387
+        },
+        "pr_auc": {
+          "mean": 0.6537,
+          "std": 0.0494
+        },
+        "roc_auc": {
+          "mean": 0.9184,
+          "std": 0.0213
+        },
+        "brier": {
+          "mean": 0.0243,
+          "std": 0.0019
+        },
+        "log_loss": {
+          "mean": 0.0988,
+          "std": 0.008
+        },
+        "ece_10bin": {
+          "mean": 0.0088,
+          "std": 0.0021
+        },
+        "fraud_prevalence": {
+          "mean": 0.0454,
+          "std": 0.0
+        },
+        "mean_pred_prob": {
+          "mean": 0.0453,
+          "std": 0.003
+        },
+        "confusion_matrix_sum": {
+          "tn": 10469,
+          "fp": 36,
+          "fn": 282,
+          "tp": 218,
+          "matrix": [
+            [
+              10469,
+              36
+            ],
+            [
+              282,
+              218
+            ]
+          ]
+        }
+      },
+      "lr_balanced_prior_adj_0.50": {
+        "threshold": 0.5,
+        "n_folds": 5,
+        "accuracy": {
+          "mean": 0.9607,
+          "std": 0.0021
+        },
+        "precision": {
+          "mean": 0.9682,
+          "std": 0.0459
+        },
+        "recall": {
+          "mean": 0.138,
+          "std": 0.0449
+        },
+        "f1": {
+          "mean": 0.2396,
+          "std": 0.0691
+        },
+        "pr_auc": {
+          "mean": 0.6599,
+          "std": 0.0511
+        },
+        "roc_auc": {
+          "mean": 0.9197,
+          "std": 0.0201
+        },
+        "brier": {
+          "mean": 0.0326,
+          "std": 0.0014
+        },
+        "log_loss": {
+          "mean": 0.1296,
+          "std": 0.0073
+        },
+        "ece_10bin": {
+          "mean": 0.0301,
+          "std": 0.0011
+        },
+        "fraud_prevalence": {
+          "mean": 0.0454,
+          "std": 0.0
+        },
+        "mean_pred_prob": {
+          "mean": 0.0154,
+          "std": 0.0011
+        },
+        "confusion_matrix_sum": {
+          "tn": 10503,
+          "fp": 2,
+          "fn": 431,
+          "tp": 69,
+          "matrix": [
+            [
+              10503,
+              2
+            ],
+            [
+              431,
+              69
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "single_split_v1_serving_hash": {
+    "scheme": "v1_serving_hash",
+    "splits": [
+      {
+        "split": "train",
+        "total": 7860,
+        "genuine": 7503,
+        "fraudulent": 357,
+        "fraud_pct": 4.54
+      },
+      {
+        "split": "val",
+        "total": 1573,
+        "genuine": 1501,
+        "fraudulent": 72,
+        "fraud_pct": 4.58
+      },
+      {
+        "split": "test",
+        "total": 1572,
+        "genuine": 1501,
+        "fraudulent": 71,
+        "fraud_pct": 4.52
+      }
+    ],
+    "val_tuned_threshold": 0.69,
+    "test_raw_at_0.50": {
+      "threshold": 0.5,
+      "accuracy": 0.9637,
+      "precision": 0.6061,
+      "recall": 0.5634,
+      "f1": 0.5839,
+      "pr_auc": 0.6606,
+      "roc_auc": 0.9404,
+      "brier": 0.0349,
+      "log_loss": 0.1532,
+      "ece_10bin": 0.0847,
+      "fraud_prevalence": 0.0452,
+      "mean_pred_prob": 0.1296,
+      "tn": 1475,
+      "fp": 26,
+      "fn": 31,
+      "tp": 40
+    },
+    "test_raw_at_val_tuned_threshold": {
+      "threshold": 0.69,
+      "accuracy": 0.9701,
+      "precision": 0.8,
+      "recall": 0.4507,
+      "f1": 0.5766,
+      "pr_auc": 0.6606,
+      "roc_auc": 0.9404,
+      "brier": 0.0349,
+      "log_loss": 0.1532,
+      "ece_10bin": 0.0847,
+      "fraud_prevalence": 0.0452,
+      "mean_pred_prob": 0.1296,
+      "tn": 1493,
+      "fp": 8,
+      "fn": 39,
+      "tp": 32
+    },
+    "test_prior_adj_at_0.50": {
+      "threshold": 0.5,
+      "accuracy": 0.9637,
+      "precision": 1.0,
+      "recall": 0.1972,
+      "f1": 0.3294,
+      "pr_auc": 0.6606,
+      "roc_auc": 0.9404,
+      "brier": 0.0306,
+      "log_loss": 0.1228,
+      "ece_10bin": 0.0282,
+      "fraud_prevalence": 0.0452,
+      "mean_pred_prob": 0.0169,
+      "tn": 1501,
+      "fp": 0,
+      "fn": 57,
+      "tp": 14
+    },
+    "test_sigmoid_at_0.50": {
+      "threshold": 0.5,
+      "accuracy": 0.9695,
+      "precision": 0.7949,
+      "recall": 0.4366,
+      "f1": 0.5636,
+      "pr_auc": 0.6531,
+      "roc_auc": 0.94,
+      "brier": 0.0244,
+      "log_loss": 0.0946,
+      "ece_10bin": 0.005,
+      "fraud_prevalence": 0.0452,
+      "mean_pred_prob": 0.045,
+      "tn": 1493,
+      "fp": 8,
+      "fn": 40,
+      "tp": 31
+    }
+  },
+  "single_split_dual_gate": {
+    "scheme": "dual_gate_grouped",
+    "splits": [
+      {
+        "split": "train",
+        "total": 7861,
+        "genuine": 7504,
+        "fraudulent": 357,
+        "fraud_pct": 4.54
+      },
+      {
+        "split": "val",
+        "total": 1572,
+        "genuine": 1501,
+        "fraudulent": 71,
+        "fraud_pct": 4.52
+      },
+      {
+        "split": "test",
+        "total": 1572,
+        "genuine": 1500,
+        "fraudulent": 72,
+        "fraud_pct": 4.58
+      }
+    ],
+    "val_tuned_threshold": 0.47,
+    "test_raw_at_0.50": {
+      "threshold": 0.5,
+      "accuracy": 0.9631,
+      "precision": 0.5972,
+      "recall": 0.5972,
+      "f1": 0.5972,
+      "pr_auc": 0.6557,
+      "roc_auc": 0.9425,
+      "brier": 0.0348,
+      "log_loss": 0.153,
+      "ece_10bin": 0.083,
+      "fraud_prevalence": 0.0458,
+      "mean_pred_prob": 0.1288,
+      "tn": 1471,
+      "fp": 29,
+      "fn": 29,
+      "tp": 43
+    },
+    "test_raw_at_val_tuned_threshold": {
+      "threshold": 0.47,
+      "accuracy": 0.9599,
+      "precision": 0.5542,
+      "recall": 0.6389,
+      "f1": 0.5935,
+      "pr_auc": 0.6557,
+      "roc_auc": 0.9425,
+      "brier": 0.0348,
+      "log_loss": 0.153,
+      "ece_10bin": 0.083,
+      "fraud_prevalence": 0.0458,
+      "mean_pred_prob": 0.1288,
+      "tn": 1463,
+      "fp": 37,
+      "fn": 26,
+      "tp": 46
+    },
+    "test_prior_adj_at_0.50": {
+      "threshold": 0.5,
+      "accuracy": 0.9587,
+      "precision": 0.8889,
+      "recall": 0.1111,
+      "f1": 0.1975,
+      "pr_auc": 0.6557,
+      "roc_auc": 0.9425,
+      "brier": 0.034,
+      "log_loss": 0.1288,
+      "ece_10bin": 0.0309,
+      "fraud_prevalence": 0.0458,
+      "mean_pred_prob": 0.0149,
+      "tn": 1499,
+      "fp": 1,
+      "fn": 64,
+      "tp": 8
+    },
+    "test_sigmoid_at_0.50": {
+      "threshold": 0.5,
+      "accuracy": 0.9682,
+      "precision": 0.775,
+      "recall": 0.4306,
+      "f1": 0.5536,
+      "pr_auc": 0.6388,
+      "roc_auc": 0.9438,
+      "brier": 0.0252,
+      "log_loss": 0.0957,
+      "ece_10bin": 0.0078,
+      "fraud_prevalence": 0.0458,
+      "mean_pred_prob": 0.0471,
+      "tn": 1491,
+      "fp": 9,
+      "fn": 41,
+      "tp": 31
+    }
+  }
+}

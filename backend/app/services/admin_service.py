@@ -23,6 +23,7 @@ from app.models.report_model import (
 )
 from app.models.user_model import ROLE_USER, USERS_COLLECTION, utc_now
 from app.services.auth_service import ServiceResult
+from app.services.session_service import revoke_all_user_sessions
 
 DEFAULT_OVERVIEW_DAYS = 14
 MAX_OVERVIEW_DAYS = 90
@@ -55,7 +56,8 @@ def _format_datetime(value: Any) -> str | None:
 def _serialize_admin_user(user_doc: dict[str, Any], scans_count: int) -> dict[str, Any]:
     """Return strictly allow-listed user fields for admin management tables.
 
-    Never exposes password_hash, token_version, password_changed_at, or google_sub.
+    Never exposes password_hash, token_version, password_changed_at, google_sub,
+    or firebase_uid.
     """
     return {
         "id": str(user_doc["_id"]),
@@ -500,6 +502,8 @@ def update_admin_user_status(
             )
 
         db[USERS_COLLECTION].update_one({"_id": oid}, update_doc)
+        if not new_status:
+            revoke_all_user_sessions(db, str(oid), reason="account_suspended")
         existing["is_active"] = new_status
         existing["updated_at"] = now
         scans_count = int(

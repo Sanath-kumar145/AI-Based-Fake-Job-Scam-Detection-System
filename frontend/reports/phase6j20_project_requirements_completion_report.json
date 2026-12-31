@@ -1,0 +1,62 @@
+{
+  "milestone": "Phase 6J-20",
+  "title": "Original Project Requirements Verification & Final Feature Completion",
+  "generated_date": "2026-12-30",
+  "review_status": "PENDING_REVIEW_NOT_ACCEPTED",
+  "requirements_source": "Repository documentation (README.md, backend/README.md, backend/ml/README.md) and the 12 core objectives enumerated in Phase 6J-20 (no standalone external proposal PDF/DOCX exists in repo).",
+  "ml_artifacts_modified": false,
+  "v2_activated": false,
+  "git_committed_or_pushed": false,
+  "requirements_traceability_matrix": [
+    { "id": 1, "requirement": "Detect fraudulent job postings using ML and NLP", "status": "COMPLETE AND VERIFIED", "files": ["backend/app/services/ml_service.py", "backend/ml/training/preprocess.py", "backend/ml/artifacts/serving_aligned_pipeline.joblib", "backend/app/services/rules_engine.py"], "note": "Active V1 model emscad-tfidf-v1.0 unchanged; modern real-world accuracy unverified pending independent benchmark dataset." },
+    { "id": 2, "requirement": "Accept job title, description, company, salary, skills and experience information", "status": "COMPLETE AND VERIFIED", "files": ["backend/app/utils/analysis_validators.py", "backend/app/models/analysis_model.py", "backend/app/services/job_parser.py", "frontend/src/services/analysisService.js", "frontend/src/pages/AnalyzePage.jsx"], "note": "Gap closed in Phase 6J-20: added optional explicit required_skills (max 500) and experience (max 200) inputs with parser priority, deduplication, and URL-mode safety." },
+    { "id": 3, "requirement": "Support job URL analysis and relevant URL/contact checks", "status": "COMPLETE AND VERIFIED", "files": ["backend/app/utils/analysis_validators.py", "backend/app/services/rules_engine.py", "frontend/src/pages/AnalyzePage.jsx"], "note": "Metadata-only (does not fetch external webpages); explicitly disclosed in UI." },
+    { "id": 4, "requirement": "Preprocess job descriptions and extract useful text features", "status": "COMPLETE AND VERIFIED", "files": ["backend/ml/training/preprocess.py", "backend/app/services/job_parser.py"] },
+    { "id": 5, "requirement": "Classify jobs into Potentially Genuine, Suspicious and High Risk", "status": "COMPLETE AND VERIFIED", "files": ["backend/app/services/analysis_service.py", "backend/app/models/analysis_model.py"], "note": "Exact ranges: 0-39, 40-69, 70-100." },
+    { "id": 6, "requirement": "Provide understandable risk score from 0-100", "status": "COMPLETE AND VERIFIED", "files": ["frontend/src/pages/ResultPage.jsx", "frontend/src/components/RiskGauge.jsx"], "note": "ml_probability explicitly labeled separately from hybrid risk score; confidence kept null." },
+    { "id": 7, "requirement": "Identify suspicious keywords and explain detection results", "status": "COMPLETE AND VERIFIED", "files": ["backend/app/services/rules_engine.py", "frontend/src/pages/ResultPage.jsx"] },
+    { "id": 8, "requirement": "Perform company, salary, URL and contact-signal checks", "status": "COMPLETE AND VERIFIED", "files": ["backend/app/services/rules_engine.py"] },
+    { "id": 9, "requirement": "Allow users to access analysis history", "status": "COMPLETE AND VERIFIED", "files": ["backend/app/routes/analysis_routes.py", "frontend/src/pages/HistoryPage.jsx", "frontend/src/pages/DashboardPage.jsx"] },
+    { "id": 10, "requirement": "Support authentication, user profiles and role-based access", "status": "IMPLEMENTED BUT NEEDS VERIFICATION", "files": ["backend/app/routes/auth_routes.py", "backend/app/routes/user_routes.py", "frontend/src/context/AuthContext.jsx", "frontend/src/pages/ProfilePage.jsx"], "note": "Email/password, JWT/sessions, profiles, preferences, and RBAC verified; live Firebase Google popup & live SMTP reset round-trip need manual external verification." },
+    { "id": 11, "requirement": "Support reports and notifications", "status": "COMPLETE AND VERIFIED", "files": ["backend/app/routes/report_routes.py", "backend/app/routes/notification_routes.py", "frontend/src/pages/ReportsPage.jsx", "frontend/src/pages/NotificationsPage.jsx"] },
+    { "id": 12, "requirement": "Provide admin analytics and management functionality", "status": "COMPLETE AND VERIFIED", "files": ["backend/app/routes/admin_routes.py", "frontend/src/pages/AdminDashboardPage.jsx"] }
+  ],
+  "implemented_corrections": [
+    {
+      "gap": "Optional explicit required_skills and experience form/API inputs (Requirement #2)",
+      "files_modified": [
+        "backend/app/utils/analysis_validators.py",
+        "backend/app/models/analysis_model.py",
+        "backend/app/services/job_parser.py",
+        "frontend/src/services/analysisService.js",
+        "frontend/src/pages/AnalyzePage.jsx",
+        "backend/tests/test_job_parser.py",
+        "backend/tests/test_analyses.py",
+        "frontend/tests/pages.test.jsx"
+      ],
+      "scoring_or_ml_changed": false,
+      "backward_compatible": true
+    }
+  ],
+  "missing_or_external_items": [
+    { "item": "Live isolated MongoDB Atlas/local mongod persistence, index & TTL verification", "importance": "High", "next_action": "Provide E2E_TEST_MONGO_URI and E2E_TEST_DB_NAME and run live integration suite." },
+    { "item": "Live Firebase Google OAuth popup manual verification", "importance": "High", "next_action": "Test Continue with Google on /login and /register in a real browser." },
+    { "item": "Live SMTP password-reset round-trip verification", "importance": "High", "next_action": "Run /forgot-password -> email link -> /reset-password using a controlled test mailbox." },
+    { "item": "Live Redis 7 & Docker Compose container verification", "importance": "Medium", "next_action": "Start Docker Desktop or Redis 7 and run docker compose up --build against isolated env vars." },
+    { "item": "Independent real-world modern job-scam benchmark dataset", "importance": "High (ML)", "next_action": "Collect/license independent modern data before considering V2 promotion." },
+    { "item": "CI/CD workflow, error monitoring/APM, backup runbook, BUG-6J12-02 test helper fix", "importance": "Medium", "next_action": "Add before public production deployment." }
+  ],
+  "regression_results": {
+    "backend_pytest": { "status": "PASSED", "tests": 422, "baseline": 419, "delta": 3, "warnings": 4, "duration_seconds": 103.12 },
+    "frontend_vitest": { "status": "PASSED", "files": 5, "tests": 37, "baseline": 36, "delta": 1, "duration_seconds": 21.05 },
+    "playwright_live_e2e": { "status": "PASSED", "tests": 12, "baseline": 12, "duration_seconds": 35.8 },
+    "playwright_smoke": { "status": "PASSED", "passed": 3, "skipped": 3, "baseline": "3 passed, 3 skipped", "duration_seconds": 3.8 },
+    "frontend_build": { "status": "PASSED", "entry_chunk": "index-Bl56q1G4.js", "entry_chunk_kb": 51.82, "analyze_chunk_kb": 12.96, "duration_seconds": 14.9 },
+    "npm_audit": { "status": "PASSED", "vulnerabilities_total": 0 }
+  },
+  "active_v1_artifact_verification": {
+    "serving_aligned_pipeline_bytes": 1532733,
+    "serving_aligned_pipeline_sha256": "E0D04C5CD38A1B660CAB2147CA55058C35B2A16F206E2B9A957BC27F06DEBF55",
+    "unchanged": true
+  }
+}

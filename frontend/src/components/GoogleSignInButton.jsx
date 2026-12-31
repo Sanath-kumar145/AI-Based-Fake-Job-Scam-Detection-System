@@ -1,15 +1,12 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
+import { signInWithPopup, signOut } from 'firebase/auth';
 import { AlertCircle, Loader2 } from 'lucide-react';
-
-const PLACEHOLDER_CLIENT_ID_PREFIX = 'your-google-oauth-client-id';
-
-function getConfiguredClientId() {
-  const raw = (import.meta.env.VITE_GOOGLE_CLIENT_ID || '').trim();
-  if (!raw || raw.startsWith(PLACEHOLDER_CLIENT_ID_PREFIX)) {
-    return '';
-  }
-  return raw;
-}
+import {
+  browserPopupRedirectResolver,
+  createGoogleProvider,
+  getFirebaseAuth,
+  isFirebaseConfigured,
+} from '../config/firebase';
 
 function GoogleIcon() {
   return (
@@ -34,11 +31,42 @@ function GoogleIcon() {
   );
 }
 
+function mapFirebaseAuthError(err) {
+  if (err?.message === 'FIREBASE_NOT_CONFIGURED') {
+    return 'Google Sign-In is not configured yet. Please check Firebase settings.';
+  }
+  switch (err?.code) {
+    case 'auth/popup-closed-by-user':
+      return 'Google sign-in popup was closed before completing authentication.';
+    case 'auth/cancelled-popup-request':
+      return 'A Google sign-in popup is already open. Please finish or close it first.';
+    case 'auth/popup-blocked':
+      return 'Unable to open the Google sign-in popup. Please allow popups and try again.';
+    case 'auth/network-request-failed':
+      return 'Network error while contacting Google Sign-In. Please check your connection.';
+    case 'auth/unauthorized-domain':
+      return 'This domain is not authorized for Google Sign-In in Firebase Console.';
+    case 'auth/operation-not-allowed':
+      return 'Google Sign-In is not enabled in Firebase Authentication.';
+    case 'auth/invalid-api-key':
+    case 'auth/configuration-not-found':
+      return 'Google Sign-In is not properly configured. Please contact support.';
+    case 'auth/user-disabled':
+      return 'This Google account has been disabled.';
+    default:
+      return 'Google authentication could not be completed. Please try again.';
+  }
+}
+
 /**
- * Official Google Identity Services popup sign-in/sign-up button.
+ * Firebase Google Sign-In/Sign-Up popup button.
  *
- * Passes the raw Google ID token directly to the parent callback without
- * decoding or trusting any claims client-side.
+ * Flow:
+ * 1. Opens Firebase GoogleAuthProvider popup (in-memory persistence only).
+ * 2. Retrieves a fresh Firebase ID token via getIdToken().
+ * 3. Exchanges the token with the Flask backend via onCredential(idToken).
+ * 4. Always signs out the temporary Firebase client session safely in `finally`
+ *    without touching the Flask application JWT.
  */
 export default function GoogleSignInButton({
   onCredential,
@@ -47,107 +75,50 @@ export default function GoogleSignInButton({
   loading = false,
   context = 'signin',
 }) {
-  const clientId = getConfiguredClientId();
-  const buttonContainerRef = useRef(null);
-  const credentialHandlerRef = useRef(onCredential);
-  const errorHandlerRef = useRef(onError);
-  const [sdkState, setSdkState] = useState(clientId ? 'loading' : 'unconfigured');
+  const configured = isFirebaseConfigured();
+  const [isPopupOpen, setIsPopupOpen] = useState(false);
+  const popupBusyRef = useRef(false);
 
-  useEffect(() => {
-    credentialHandlerRef.current = onCredential;
-    errorHandlerRef.current = onError;
-  }, [onCredential, onError]);
+  const isBusy = disabled || loading || isPopupOpen;
 
-  useEffect(() => {
-    if (!clientId) {
-      setSdkState('unconfigured');
-      return undefined;
-    }
+  const handleClick = async () => {
+    if (isBusy || popupBusyRef.current || !configured) return;
+    popupBusyRef.current = true;
+    setIsPopupOpen(true);
 
-    let cancelled = false;
-    let pollTimer = null;
-    let attempts = 0;
-    const MAX_ATTEMPTS = 40; // ~8 seconds
-
-    const renderOfficialButton = () => {
-      if (cancelled || !buttonContainerRef.current) return;
-      const gsi = window.google?.accounts?.id;
-      if (!gsi) return;
-
-      gsi.initialize({
-        client_id: clientId,
-        ux_mode: 'popup',
-        context,
-        cancel_on_tap_outside: true,
-        callback: (response) => {
-          const credential = response?.credential;
-          if (!credential || typeof credential !== 'string') {
-            errorHandlerRef.current?.(
-              'Google did not return a valid ID token. Please try again.'
-            );
-            return;
-          }
-          credentialHandlerRef.current?.(credential);
-        },
-        error_callback: (err) => {
-          if (err?.type === 'popup_closed') {
-            errorHandlerRef.current?.(
-              'Google sign-in popup was closed before completing authentication.'
-            );
-          } else if (err?.type === 'popup_failed_to_open') {
-            errorHandlerRef.current?.(
-              'Unable to open the Google sign-in popup. Please allow popups and try again.'
-            );
-          } else {
-            errorHandlerRef.current?.(
-              'Google authentication could not be completed. Please try again.'
-            );
-          }
-        },
-      });
-
-      const container = buttonContainerRef.current;
-      container.innerHTML = '';
-      const width = Math.min(400, Math.max(240, Math.floor(container.clientWidth || 350)));
-      gsi.renderButton(container, {
-        type: 'standard',
-        theme: 'outline',
-        size: 'large',
-        text: 'continue_with',
-        shape: 'rectangular',
-        logo_alignment: 'left',
-        width,
-      });
-      setSdkState('ready');
-    };
-
-    const tryInit = () => {
-      if (cancelled) return;
-      if (window.google?.accounts?.id) {
+    let auth = null;
+    try {
+      auth = getFirebaseAuth();
+      const provider = createGoogleProvider();
+      const result = await signInWithPopup(
+        auth,
+        provider,
+        browserPopupRedirectResolver
+      );
+      const idToken = await result?.user?.getIdToken();
+      if (!idToken || typeof idToken !== 'string') {
+        onError?.(
+          'Google did not return a valid authentication token. Please try again.'
+        );
+        return;
+      }
+      await onCredential?.(idToken);
+    } catch (err) {
+      onError?.(mapFirebaseAuthError(err));
+    } finally {
+      if (auth) {
         try {
-          renderOfficialButton();
+          await signOut(auth);
         } catch {
-          if (!cancelled) setSdkState('error');
+          // Never interrupt auth flow or clear a valid Flask JWT on cleanup errors.
         }
-        return;
       }
-      attempts += 1;
-      if (attempts >= MAX_ATTEMPTS) {
-        if (!cancelled) setSdkState('error');
-        return;
-      }
-      pollTimer = window.setTimeout(tryInit, 200);
-    };
+      setIsPopupOpen(false);
+      popupBusyRef.current = false;
+    }
+  };
 
-    tryInit();
-
-    return () => {
-      cancelled = true;
-      if (pollTimer) window.clearTimeout(pollTimer);
-    };
-  }, [clientId, context]);
-
-  if (sdkState === 'unconfigured') {
+  if (!configured) {
     return (
       <div className="space-y-2">
         <button
@@ -161,28 +132,9 @@ export default function GoogleSignInButton({
         <p className="flex items-start gap-1.5 text-[11px] text-[#64748B]">
           <AlertCircle className="h-3.5 w-3.5 shrink-0 mt-0.5 text-[#F59E0B]" />
           <span>
-            Google Sign-In is not configured. Set <code className="font-mono">VITE_GOOGLE_CLIENT_ID</code> in <code className="font-mono">frontend/.env</code> and restart Vite.
-          </span>
-        </p>
-      </div>
-    );
-  }
-
-  if (sdkState === 'error') {
-    return (
-      <div className="space-y-2">
-        <button
-          type="button"
-          disabled
-          className="w-full inline-flex items-center justify-center gap-2.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2.5 text-sm font-semibold text-[#94A3B8] cursor-not-allowed"
-        >
-          <GoogleIcon />
-          <span>Continue with Google</span>
-        </button>
-        <p className="flex items-start gap-1.5 text-[11px] text-[#DC2626]">
-          <AlertCircle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
-          <span>
-            Unable to load Google Sign-In. Check your internet connection or disable content blockers for Google scripts.
+            Google Sign-In is not configured. Set the{' '}
+            <code className="font-mono">VITE_FIREBASE_*</code> variables in{' '}
+            <code className="font-mono">frontend/.env</code> and restart Vite.
           </span>
         </p>
       </div>
@@ -190,20 +142,29 @@ export default function GoogleSignInButton({
   }
 
   return (
-    <div className="relative w-full">
-      <div
-        ref={buttonContainerRef}
-        className={`w-full flex justify-center min-h-[42px] transition-opacity ${
-          disabled || loading ? 'pointer-events-none opacity-50' : ''
-        }`}
-        aria-busy={loading || sdkState === 'loading'}
-      />
-      {(sdkState === 'loading' || loading) && (
-        <div className="absolute inset-0 flex items-center justify-center gap-2 rounded-lg border border-[#E2E8F0] bg-white/95 text-sm font-semibold text-[#475569]">
+    <button
+      type="button"
+      onClick={handleClick}
+      disabled={isBusy}
+      aria-busy={loading || isPopupOpen}
+      data-auth-context={context}
+      className="w-full inline-flex items-center justify-center gap-2.5 rounded-lg border border-[#CBD5E1] bg-white px-4 py-2.5 text-sm font-semibold text-[#0F172A] shadow-sm transition-colors hover:bg-[#F8FAFC] hover:border-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/25 disabled:cursor-not-allowed disabled:opacity-60"
+    >
+      {loading || isPopupOpen ? (
+        <>
           <Loader2 className="h-4 w-4 animate-spin text-[#4F46E5]" />
-          <span>{loading ? 'Verifying Google account...' : 'Loading Google Sign-In...'}</span>
-        </div>
+          <span>
+            {loading
+              ? 'Verifying Google account...'
+              : 'Opening Google Sign-In...'}
+          </span>
+        </>
+      ) : (
+        <>
+          <GoogleIcon />
+          <span>Continue with Google</span>
+        </>
       )}
-    </div>
+    </button>
   );
 }

@@ -124,10 +124,17 @@ export default function ResultPage() {
   }
 
   const meta = getRiskMeta(scan.riskScore);
-  const isRulesOnly = scan.analysisEngine === 'rules-only' || !scan.modelVersion;
-  const engineLabel = isRulesOnly
-    ? 'Rules-Only Engine (No ML Model)'
-    : `ML Model ${scan.modelVersion}`;
+  const isHybrid = scan.analysisEngine === 'hybrid';
+  const hasMlScore =
+    typeof scan.mlProbability === 'number' && Number.isFinite(scan.mlProbability);
+  const mlScoreValue = hasMlScore ? Math.round(scan.mlProbability * 100) : null;
+  const engineLabel = isHybrid
+    ? scan.modelVersion
+      ? `Hybrid ML + Rules (${scan.modelVersion})`
+      : 'Hybrid ML + Rules Engine'
+    : scan.modelVersion
+    ? `ML Model ${scan.modelVersion}`
+    : 'Rules-Only Engine (No ML Model)';
 
   const segments = highlightKeywords(
     scan.jobDescription,
@@ -252,17 +259,32 @@ export default function ResultPage() {
             <div className="mt-3">
               <RiskBadge score={scan.riskScore} size="lg" />
             </div>
-            <p className="mt-2 text-xs font-medium text-[#64748B]">
-              {scan.confidence != null ? (
-                <>
-                  Model confidence: <span className="font-bold text-[#0F172A]">{scan.confidence}%</span>
-                </>
-              ) : (
-                <>
-                  Engine: <span className="font-bold text-[#0F172A]">Rules-only heuristics</span>
-                </>
+            <div className="mt-2 text-center space-y-1">
+              <p className="text-xs font-medium text-[#64748B]">
+                {isHybrid ? (
+                  <>
+                    Engine: <span className="font-bold text-[#0F172A]">Hybrid ML + Rules</span>
+                  </>
+                ) : scan.confidence != null ? (
+                  <>
+                    Model confidence: <span className="font-bold text-[#0F172A]">{scan.confidence}%</span>
+                  </>
+                ) : (
+                  <>
+                    Engine: <span className="font-bold text-[#0F172A]">Rules-only heuristics</span>
+                  </>
+                )}
+              </p>
+              {mlScoreValue !== null && (
+                <p className="text-[11px] text-[#64748B] leading-snug max-w-[240px] mx-auto">
+                  ML model score:{' '}
+                  <span className="font-bold text-[#0F172A] tabular-nums">
+                    {mlScoreValue}/100
+                  </span>{' '}
+                  (statistical text score, not verified fraud probability)
+                </p>
               )}
-            </p>
+            </div>
           </div>
 
           <div className="lg:col-span-8 space-y-4">
@@ -307,7 +329,9 @@ export default function ResultPage() {
             {/* Risk Factor Breakdown Chart */}
             <div className="pt-1">
               <p className="text-xs font-semibold uppercase tracking-wide text-[#64748B] mb-2">
-                Rule Factor Breakdown (Higher = More Risky)
+                {isHybrid
+                  ? 'Risk Factor Breakdown (Higher = More Risky)'
+                  : 'Rule Factor Breakdown (Higher = More Risky)'}
               </p>
               <div className="h-44">
                 <ResponsiveContainer width="100%" height="100%">

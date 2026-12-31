@@ -1,0 +1,681 @@
+{
+  "benchmark_name": "jobshield_hybrid_synthetic_benchmark",
+  "benchmark_version": "1.0.0",
+  "disclaimer": "All cases in this file are purely synthetic examples created for offline diagnostic and regression testing. They contain no real personal information, credentials, or real-world company domains (.example TLDs are reserved per RFC 2606). Results on this benchmark must NOT be used to claim real-world production accuracy.",
+  "categories": [
+    "whatsapp_telegram_scams",
+    "crypto_task_scams",
+    "registration_training_fee_scams",
+    "genuine_admin_data_entry",
+    "genuine_payment_disclaimers",
+    "suspicious_email_website_combos",
+    "url_metadata_suspicious",
+    "genuine_incomplete_postings",
+    "high_risk_corroborated"
+  ],
+  "cases": [
+    {
+      "id": "WT-01",
+      "category": "whatsapp_telegram_scams",
+      "expected_classification": "High Risk",
+      "input": {
+        "source_type": "text",
+        "job_title": "Remote Order Coordinator",
+        "company_name": "Swift Commerce Group",
+        "website": "https://swift-commerce.example",
+        "contact_email": "hr.swiftgroup@gmail.com",
+        "salary_range": "$220/day",
+        "application_link": "https://bit.ly/swift-apply-01",
+        "job_url": null,
+        "job_description": "Urgent hiring for remote order coordinators. No experience required. Contact our hiring manager on WhatsApp immediately to reserve your slot. A refundable registration fee is required before onboarding begins and guaranteed income starts on day one."
+      },
+      "explanation": "Combines WhatsApp off-platform recruiting, free Gmail contact, URL shortener, inflated daily pay, and upfront registration fee — clear corroborated High Risk scam."
+    },
+    {
+      "id": "WT-02",
+      "category": "whatsapp_telegram_scams",
+      "expected_classification": "High Risk",
+      "input": {
+        "source_type": "text",
+        "job_title": "Online Chat Moderator",
+        "company_name": "Pulse Digital Media",
+        "website": null,
+        "contact_email": "recruit.pulse@yahoo.com",
+        "salary_range": "$300/day",
+        "application_link": "https://tinyurl.com/pulse-chat-role",
+        "job_url": null,
+        "job_description": "Instant hiring! Work two hours daily from your phone. Message us on Telegram for immediate joining and same day offer. Limited slots available. Small activation fee required to unlock your payout dashboard."
+      },
+      "explanation": "Telegram-only recruitment with daily rate claim ($300/day), urgency tactics, shortened URL, free email, and activation fee should be classified High Risk."
+    },
+    {
+      "id": "WT-03",
+      "category": "whatsapp_telegram_scams",
+      "expected_classification": "Suspicious",
+      "input": {
+        "source_type": "text",
+        "job_title": "Junior Social Media Assistant",
+        "company_name": "Lumen Outreach",
+        "website": "https://lumen-outreach.example",
+        "contact_email": "lumen.hiring@gmail.com",
+        "salary_range": "$25/hr",
+        "application_link": null,
+        "job_url": null,
+        "job_description": "We are looking for a part-time assistant to schedule posts and reply to comments. Apply by sending your name directly to our recruiter on Telegram. Immediate start available for selected applicants."
+      },
+      "explanation": "Off-platform Telegram interviewing plus free Gmail contact without an explicit fee request warrants a Suspicious rating rather than High Risk."
+    },
+    {
+      "id": "WT-04",
+      "category": "whatsapp_telegram_scams",
+      "expected_classification": "Suspicious",
+      "input": {
+        "source_type": "text",
+        "job_title": "Virtual Client Support Representative",
+        "company_name": "Apex Desk Solutions",
+        "website": null,
+        "contact_email": "apexdesk.jobs@yahoo.com",
+        "salary_range": "$22/hr",
+        "application_link": null,
+        "job_url": null,
+        "job_description": "Flexible work-from-home role assisting online shoppers. No formal interview required. Please send a quick introduction via WhatsApp to receive next steps and your onboarding schedule."
+      },
+      "explanation": "WhatsApp-only contact channel, no company website, and free email domain represent unverified off-platform recruiting (Suspicious)."
+    },
+    {
+      "id": "WT-05",
+      "category": "whatsapp_telegram_scams",
+      "expected_classification": "Potentially Genuine",
+      "input": {
+        "source_type": "text",
+        "job_title": "Community Operations Specialist",
+        "company_name": "Harbor Cloud Inc",
+        "website": "https://harborcloud.example",
+        "contact_email": "talent@harborcloud.example",
+        "salary_range": "$62,000 - $72,000/year",
+        "application_link": "https://harborcloud.example/careers/community-ops",
+        "job_url": null,
+        "job_description": "Join Harbor Cloud to manage developer forums, document user feedback, and coordinate community events. Requirements: 2+ years in community management and strong writing skills. Recruitment notice: we never conduct interviews via WhatsApp or Telegram and never ask applicants for money. Benefits include health insurance and paid time off."
+      },
+      "explanation": "Negative control mentioning WhatsApp and Telegram strictly inside an anti-scam disclaimer from a matching corporate domain and email."
+    },
+    {
+      "id": "CT-01",
+      "category": "crypto_task_scams",
+      "expected_classification": "High Risk",
+      "input": {
+        "source_type": "text",
+        "job_title": "App Rating Task Specialist",
+        "company_name": "Vortex Reviews",
+        "website": "https://vortex-tasks.online",
+        "contact_email": "vortex.tasks@gmail.com",
+        "salary_range": "$250/day",
+        "application_link": "https://bit.ly/vortex-task-go",
+        "job_url": null,
+        "job_description": "Complete 30 simple daily product ratings and earn guaranteed income paid in USDT directly to your crypto wallet. Contact our mentor on Telegram to register. A small deposit is needed to unlock higher commission tasks."
+      },
+      "explanation": "Textbook crypto task scam combining USDT, crypto wallet, deposit requirement, $250/day claim, Telegram, suspicious .online TLD, and free email."
+    },
+    {
+      "id": "CT-02",
+      "category": "crypto_task_scams",
+      "expected_classification": "High Risk",
+      "input": {
+        "source_type": "text",
+        "job_title": "Package & Payment Processing Clerk",
+        "company_name": "Global Transit Hub",
+        "website": "https://global-transit.top",
+        "contact_email": "hr.transit@hotmail.com",
+        "salary_range": "$280/day",
+        "application_link": "http://198.51.100.14/apply",
+        "job_url": null,
+        "job_description": "Work from home to forward parcels received at your address and purchase a gift card or send Bitcoin to cover courier labels. Processing fee reimbursed later. Urgent requirement for immediate joining."
+      },
+      "explanation": "Combines reshipping mule ('forward parcels'), untraceable payments (gift card, Bitcoin), processing fee, raw-IP HTTP link, .top TLD, and free email."
+    },
+    {
+      "id": "CT-03",
+      "category": "crypto_task_scams",
+      "expected_classification": "Suspicious",
+      "input": {
+        "source_type": "text",
+        "job_title": "Online Product Review Freelancer",
+        "company_name": "Nova Market Tasks",
+        "website": null,
+        "contact_email": "novatasks@protonmail.com",
+        "salary_range": "$35/hr",
+        "application_link": null,
+        "job_url": null,
+        "job_description": "Flexible task-based freelance role evaluating mobile listings from home. Compensation is distributed weekly in USDT. Zero skills required; applicants receive training instructions after confirming availability."
+      },
+      "explanation": "USDT payout, zero-skills claim, task framing, and ProtonMail recruiter contact without an upfront fee request warrant Suspicious."
+    },
+    {
+      "id": "CT-04",
+      "category": "crypto_task_scams",
+      "expected_classification": "Potentially Genuine",
+      "input": {
+        "source_type": "text",
+        "job_title": "Distributed Systems Engineer",
+        "company_name": "ClearLedger Systems",
+        "website": "https://clearledger.example",
+        "contact_email": "careers@clearledger.example",
+        "salary_range": "$135,000 - $155,000/year",
+        "application_link": "https://boards.greenhouse.io/clearledger/jobs/4012",
+        "job_url": null,
+        "job_description": "ClearLedger Systems builds auditable settlement software for regulated financial institutions. Responsibilities: design Go and Rust backend services, review cryptographic protocols, maintain automated test suites, and collaborate with security engineers. Requirements: 4+ years building distributed services and familiarity with PostgreSQL and Kubernetes. Full health, dental, and retirement benefits included."
+      },
+      "explanation": "Negative control: legitimate engineering role in fintech/cryptographic systems with corporate domain, corporate email, trusted ATS link, and realistic salary."
+    },
+    {
+      "id": "RF-01",
+      "category": "registration_training_fee_scams",
+      "expected_classification": "High Risk",
+      "input": {
+        "source_type": "text",
+        "job_title": "Junior Software Trainee",
+        "company_name": "BrightEdge Tech Academy",
+        "website": "https://brightedge-hiring.xyz",
+        "contact_email": "brightedge.careers@gmail.com",
+        "salary_range": "$45,000/year",
+        "application_link": null,
+        "job_url": null,
+        "job_description": "Guaranteed employment after onboarding! Candidates must pay a registration fee of $150 and a training fee of $300 before receiving their laptop and offer letter. Offer on the spot for qualified applicants."
+      },
+      "explanation": "Explicit registration fee, training fee, guaranteed employment, suspicious .xyz TLD, and Gmail recruiter address indicate High Risk."
+    },
+    {
+      "id": "RF-02",
+      "category": "registration_training_fee_scams",
+      "expected_classification": "High Risk",
+      "input": {
+        "source_type": "text",
+        "job_title": "Remote HR Coordinator",
+        "company_name": "Sterling Staffers",
+        "website": "https://sterling-staffers.example",
+        "contact_email": "sterlinghr@outlook.com",
+        "salary_range": "$55/hr",
+        "application_link": "https://sterling-fast-portal.example/start",
+        "job_url": null,
+        "job_description": "We will mail a cashier check for office equipment. Candidates must submit a refundable security deposit and background check fee prior to starting. Reply today for same day offer."
+      },
+      "explanation": "Cashier check overpayment pattern plus security deposit, background check fee, mismatched portal link, and Outlook email indicate High Risk."
+    },
+    {
+      "id": "RF-03",
+      "category": "registration_training_fee_scams",
+      "expected_classification": "High Risk",
+      "input": {
+        "source_type": "text",
+        "job_title": "Operations Support Associate",
+        "company_name": "Vertex Careers",
+        "website": "https://vertex-careers.site",
+        "contact_email": "vertex.recruit@yahoo.com",
+        "salary_range": "$52,000/year",
+        "application_link": "https://rb.gy/vertex-job-03",
+        "job_url": null,
+        "job_description": "Applicants selected for final review must pay a processing fee, an activation fee for the payroll portal, and sign a paid training bond within 24 hours. Fast track immediate hiring."
+      },
+      "explanation": "Multiple upfront fees (processing fee, activation fee, training bond), shortened link, .site TLD, and Yahoo recruiter email."
+    },
+    {
+      "id": "RF-04",
+      "category": "registration_training_fee_scams",
+      "expected_classification": "Suspicious",
+      "input": {
+        "source_type": "text",
+        "job_title": "Field Sales Representative",
+        "company_name": "Crestline Distributors",
+        "website": "https://crestline-dist.example",
+        "contact_email": "jobs@crestline-dist.example",
+        "salary_range": "$42,000/year",
+        "application_link": "https://crestline-dist.example/apply/sales",
+        "job_url": null,
+        "job_description": "Manage regional retail accounts, present seasonal product catalogs, and track monthly sales targets. Candidates must cover a one-time registration fee to receive starter demo kits before their first shift."
+      },
+      "explanation": "Corporate domain/email match lowers channel risk, but requiring a candidate-paid registration fee is a clear red flag deserving at least Suspicious."
+    },
+    {
+      "id": "AD-01",
+      "category": "genuine_admin_data_entry",
+      "expected_classification": "Potentially Genuine",
+      "input": {
+        "source_type": "text",
+        "job_title": "Administrative Assistant",
+        "company_name": "Northstar Logistics",
+        "website": "https://northstar-logistics.example",
+        "contact_email": "hr@northstar-logistics.example",
+        "salary_range": "$48,000 - $54,000/year",
+        "application_link": "https://northstar-logistics.example/careers/admin-assistant",
+        "job_url": null,
+        "job_description": "Northstar Logistics seeks a full-time Administrative Assistant for our regional distribution office. Responsibilities: coordinate executive calendars, prepare meeting agendas, maintain vendor records, and handle incoming correspondence. Requirements: 2 years of office administration experience and proficiency with Microsoft Office and Google Workspace. Benefits include medical coverage, 401(k) matching, and 15 days of paid time off."
+      },
+      "explanation": "Legitimate administrative role with verified-style matching domain/email, realistic annual salary, and complete responsibilities — tests EMSCAD clerical role bias."
+    },
+    {
+      "id": "AD-02",
+      "category": "genuine_admin_data_entry",
+      "expected_classification": "Potentially Genuine",
+      "input": {
+        "source_type": "text",
+        "job_title": "Data Entry Specialist",
+        "company_name": "Harbor Health Clinics",
+        "website": "https://harborhealth.example",
+        "contact_email": "recruiting@harborhealth.example",
+        "salary_range": "$22/hr",
+        "application_link": "https://boards.greenhouse.io/harborhealth/jobs/8812",
+        "job_url": null,
+        "job_description": "Harbor Health Clinics is hiring a Data Entry Specialist to support our billing and patient records team. Responsibilities: accurately enter insurance claim updates into the internal EHR database, audit weekly batch logs, and flag duplicate records for supervisor review. Requirements: typing speed of 55 WPM, high attention to detail, and 1 year of healthcare or clerical experience. Onsite or hybrid schedule."
+      },
+      "explanation": "Legitimate data-entry role using Greenhouse ATS, matching corporate email, and realistic $22/hr pay — tests EMSCAD 'data entry' false-positive bias."
+    },
+    {
+      "id": "AD-03",
+      "category": "genuine_admin_data_entry",
+      "expected_classification": "Potentially Genuine",
+      "input": {
+        "source_type": "text",
+        "job_title": "Office Clerk & Payroll Assistant",
+        "company_name": "Cedarworks Manufacturing",
+        "website": "https://cedarworks.example",
+        "contact_email": "people@cedarworks.example",
+        "salary_range": "$44,000 - $49,000/year",
+        "application_link": "https://cedarworks.example/jobs/payroll-assistant",
+        "job_url": null,
+        "job_description": "Support our finance department with weekly timesheet reconciliation, invoice filing, and employee onboarding paperwork. Employees are paid biweekly via direct deposit. Requirements: associate degree or equivalent bookkeeping experience, familiarity with Excel pivot tables, and strong organizational skills. Comprehensive health benefits and paid holidays provided."
+      },
+      "explanation": "Genuine clerical/payroll job mentioning 'direct deposit' (tests substring hazard on the keyword 'deposit') and EMSCAD clerical/payroll role bias."
+    },
+    {
+      "id": "AD-04",
+      "category": "genuine_admin_data_entry",
+      "expected_classification": "Potentially Genuine",
+      "input": {
+        "source_type": "text",
+        "job_title": "Customer Service & Operations Assistant",
+        "company_name": "BrightPath Services",
+        "website": "https://brightpath-services.example",
+        "contact_email": "talent@brightpath-services.example",
+        "salary_range": "$46,000 - $52,000/year",
+        "application_link": "https://jobs.lever.co/brightpath/cs-ops-assistant",
+        "job_url": null,
+        "job_description": "Work closely with our customer success managers to resolve account inquiries by email and phone, update order status records in Salesforce, and prepare monthly service summaries. Requirements: 1-3 years in customer service or administrative support, clear written communication, and experience with ticketing tools such as Zendesk. Full-time hybrid position with annual learning stipend."
+      },
+      "explanation": "Legitimate customer service and assistant posting with trusted Lever ATS link and matching corporate email — tests clerical role bias."
+    },
+    {
+      "id": "PD-01",
+      "category": "genuine_payment_disclaimers",
+      "expected_classification": "Potentially Genuine",
+      "input": {
+        "source_type": "text",
+        "job_title": "Backend Software Engineer",
+        "company_name": "Redwood Analytics",
+        "website": "https://redwood-analytics.example",
+        "contact_email": "engineering-hiring@redwood-analytics.example",
+        "salary_range": "$115,000 - $135,000/year",
+        "application_link": "https://redwood-analytics.example/careers/backend-eng",
+        "job_url": null,
+        "job_description": "Design and maintain REST APIs in Python and Flask backed by PostgreSQL. Responsibilities: write automated Pytest suites, review pull requests, optimize SQL queries, and monitor production latency. Requirements: 3+ years of Python backend development and Docker experience. Equal opportunity notice: there is no registration fee, no training fee, and no security deposit required at any stage of our hiring process."
+      },
+      "explanation": "Genuine engineering posting containing negated fee disclaimers — tests rule-engine negation blindness on registration fee, training fee, and security deposit."
+    },
+    {
+      "id": "PD-02",
+      "category": "genuine_payment_disclaimers",
+      "expected_classification": "Potentially Genuine",
+      "input": {
+        "source_type": "text",
+        "job_title": "Graduate Operations Trainee",
+        "company_name": "Meridian Freight Corp",
+        "website": "https://meridian-freight.example",
+        "contact_email": "campus@meridian-freight.example",
+        "salary_range": "$52,000/year",
+        "application_link": "https://meridian-freight.example/careers/graduate-trainee",
+        "job_url": null,
+        "job_description": "A structured 12-month rotation covering supply chain planning, warehouse scheduling, and carrier analytics. Requirements: bachelor degree in logistics, engineering, or business. Applicant safety notice: Meridian Freight will never ask candidates for an advance payment, processing fee, or bank account details during interviews or applications."
+      },
+      "explanation": "Genuine graduate program with explicit safety disclaimer mentioning negated advance payment, processing fee, and bank account phrases."
+    },
+    {
+      "id": "PD-03",
+      "category": "genuine_payment_disclaimers",
+      "expected_classification": "Potentially Genuine",
+      "input": {
+        "source_type": "text",
+        "job_title": "Retail Store Manager",
+        "company_name": "Oakridge Apparel",
+        "website": "https://oakridge-apparel.example",
+        "contact_email": "jobs@oakridge-apparel.example",
+        "salary_range": "$58,000 - $65,000/year",
+        "application_link": "https://oakridge-apparel.example/careers/store-manager",
+        "job_url": null,
+        "job_description": "Lead daily store operations, mentor a team of 12 sales associates, manage inventory replenishment, and review weekly sales performance. Compensation is paid biweekly through direct deposit. All training is fully paid with zero training bond and without any upfront deposit required."
+      },
+      "explanation": "Genuine retail manager posting mentioning 'direct deposit' and negated 'training bond' / 'deposit' — tests both negation and substring matching."
+    },
+    {
+      "id": "PD-04",
+      "category": "genuine_payment_disclaimers",
+      "expected_classification": "Potentially Genuine",
+      "input": {
+        "source_type": "text",
+        "job_title": "Technical Support Specialist",
+        "company_name": "CloudHarbor Software",
+        "website": "https://cloudharbor.example",
+        "contact_email": "careers@cloudharbor.example",
+        "salary_range": "$60,000 - $68,000/year",
+        "application_link": "https://jobs.ashbyhq.com/cloudharbor/support-specialist",
+        "job_url": null,
+        "job_description": "Troubleshoot customer API integrations, reproduce reported bugs, and write help-center guides. Requirements: 2 years in technical support and familiarity with HTTP and JSON. Fraud awareness reminder: no gift card purchases, wire transfer requests, or Bitcoin payments are ever part of our hiring or employment process."
+      },
+      "explanation": "Genuine support job using trusted Ashby ATS with a fraud-awareness disclaimer referencing negated gift card, wire transfer, and Bitcoin phrases."
+    },
+    {
+      "id": "EW-01",
+      "category": "suspicious_email_website_combos",
+      "expected_classification": "Suspicious",
+      "input": {
+        "source_type": "text",
+        "job_title": "Remote HR Records Clerk",
+        "company_name": "Meridian Cloud Systems",
+        "website": "https://meridiancloud.example",
+        "contact_email": "meridian.recruiter.hr@gmail.com",
+        "salary_range": "$28/hr",
+        "application_link": null,
+        "job_url": null,
+        "job_description": "Help organize internal onboarding records from home. To complete pre-employment setup, email a clear ID photo and your bank account routing information to our Gmail recruiter address prior to your first video call."
+      },
+      "explanation": "Corporate website claimed, but recruiter uses free Gmail while requesting sensitive identity and bank account documents."
+    },
+    {
+      "id": "EW-02",
+      "category": "suspicious_email_website_combos",
+      "expected_classification": "Suspicious",
+      "input": {
+        "source_type": "text",
+        "job_title": "Entry-Level Data Entry Associate",
+        "company_name": "Summit Regional Bank",
+        "website": "https://summitbanking.example",
+        "contact_email": "offers@hr-global-careers.example",
+        "salary_range": "$60/hr",
+        "application_link": "https://summitbanking.example/careers",
+        "job_url": null,
+        "job_description": "Simple spreadsheet entry tasks performed remotely with flexible hours. Training is provided remotely after you confirm your details by replying to this email address."
+      },
+      "explanation": "Email domain mismatch against company website paired with inflated entry-level hourly pay ($60/hr for data entry)."
+    },
+    {
+      "id": "EW-03",
+      "category": "suspicious_email_website_combos",
+      "expected_classification": "High Risk",
+      "input": {
+        "source_type": "text",
+        "job_title": "Procurement Coordinator",
+        "company_name": "Pacific Supply Co",
+        "website": "https://pacificsupply.example",
+        "contact_email": "pacific.hiring.dept@hotmail.com",
+        "salary_range": "$70,000/year",
+        "application_link": "https://quick-apply-portal.example/form",
+        "job_url": null,
+        "job_description": "Coordinate supplier orders and issue vendor payments remotely. Selected candidates must make an advance payment via wire transfer to activate vendor purchasing accounts before payroll reimbursement."
+      },
+      "explanation": "Free Hotmail email, mismatched third-party application portal, advance payment, and wire transfer combine into High Risk."
+    },
+    {
+      "id": "EW-04",
+      "category": "suspicious_email_website_combos",
+      "expected_classification": "Potentially Genuine",
+      "input": {
+        "source_type": "text",
+        "job_title": "QA Automation Engineer",
+        "company_name": "Acme Industrial",
+        "website": "https://acme-industrial.example",
+        "contact_email": "careers@eu.acme-industrial.example",
+        "salary_range": "$85,000 - $100,000/year",
+        "application_link": "https://boards.greenhouse.io/acmeindustrial/jobs/12345",
+        "job_url": null,
+        "job_description": "Develop automated end-to-end tests using Playwright and Python, maintain CI pipelines, and partner with product engineers on release readiness. Requirements: 3+ years in QA automation and REST API testing. Full benefits and hybrid schedule available."
+      },
+      "explanation": "Negative control: subdomain corporate email matches organizational domain and application link uses trusted Greenhouse ATS."
+    },
+    {
+      "id": "UM-01",
+      "category": "url_metadata_suspicious",
+      "expected_classification": "Suspicious",
+      "input": {
+        "source_type": "url",
+        "job_title": "Remote Assistant",
+        "company_name": "QuickHire Network",
+        "website": null,
+        "contact_email": "quickhire.desk@gmail.com",
+        "salary_range": null,
+        "application_link": null,
+        "job_url": "https://bit.ly/quick-hire-999",
+        "job_description": ""
+      },
+      "explanation": "URL-only mode with URL shortener masking the true destination and free Gmail contact email."
+    },
+    {
+      "id": "UM-02",
+      "category": "url_metadata_suspicious",
+      "expected_classification": "Suspicious",
+      "input": {
+        "source_type": "url",
+        "job_title": "Warehouse Clerk",
+        "company_name": "Express Parcel Jobs",
+        "website": null,
+        "contact_email": null,
+        "salary_range": null,
+        "application_link": null,
+        "job_url": "http://203.0.113.45/apply/remote-job",
+        "job_description": ""
+      },
+      "explanation": "URL-only mode pointing to an unencrypted HTTP raw IP address (RFC 5737 documentation range) rather than a verified domain."
+    },
+    {
+      "id": "UM-03",
+      "category": "url_metadata_suspicious",
+      "expected_classification": "Suspicious",
+      "input": {
+        "source_type": "url",
+        "job_title": "Account Manager",
+        "company_name": "TrustedCorp",
+        "website": "https://trustedcorp.example",
+        "contact_email": null,
+        "salary_range": null,
+        "application_link": null,
+        "job_url": "http://careers.trustedcorp.example@verify-offer.xyz/login",
+        "job_description": ""
+      },
+      "explanation": "URL-only mode combining embedded '@' userinfo spoofing, unencrypted HTTP, suspicious .xyz TLD, and mismatch against company website."
+    },
+    {
+      "id": "UM-04",
+      "category": "url_metadata_suspicious",
+      "expected_classification": "Suspicious",
+      "input": {
+        "source_type": "text",
+        "job_title": "Remote Inventory Coordinator",
+        "company_name": "Bluecrest Retail",
+        "website": "https://bluecrest.example",
+        "contact_email": "hiring@bluecrest-careers-online.top",
+        "salary_range": "$48,000/year",
+        "application_link": null,
+        "job_url": "https://fast-remote-jobs-now-apply.top/role/104",
+        "job_description": "Coordinate supplier shipping schedules, monitor stock spreadsheets, and assist store managers with restock requests across regional warehouses."
+      },
+      "explanation": "Text mode with suspicious .top TLD, excessively hyphenated hostname, email domain mismatch, and job URL mismatch vs. company website."
+    },
+    {
+      "id": "UM-05",
+      "category": "url_metadata_suspicious",
+      "expected_classification": "Potentially Genuine",
+      "input": {
+        "source_type": "url",
+        "job_title": "Senior Backend Engineer",
+        "company_name": "Veridian Labs",
+        "website": "https://veridian.example",
+        "contact_email": "recruiting@veridian.example",
+        "salary_range": null,
+        "application_link": null,
+        "job_url": "https://jobs.lever.co/veridian/software-engineer",
+        "job_description": ""
+      },
+      "explanation": "Negative control: URL-only mode with clean HTTPS trusted Lever ATS link, valid company website, and matching corporate email."
+    },
+    {
+      "id": "UM-06",
+      "category": "url_metadata_suspicious",
+      "expected_classification": "Potentially Genuine",
+      "input": {
+        "source_type": "url",
+        "job_title": "Frontend Developer",
+        "company_name": "Muenchen Tech",
+        "website": "https://münchen.example",
+        "contact_email": "hr@xn--mnchen-3ya.example",
+        "salary_range": null,
+        "application_link": null,
+        "job_url": "https://münchen.example/careers/frontend",
+        "job_description": ""
+      },
+      "explanation": "Negative control: standalone Unicode/IDN domain normalized to punycode with matching corporate email and zero corroborating risk signals."
+    },
+    {
+      "id": "IN-01",
+      "category": "genuine_incomplete_postings",
+      "expected_classification": "Potentially Genuine",
+      "input": {
+        "source_type": "text",
+        "job_title": "Junior QA Tester",
+        "company_name": null,
+        "website": null,
+        "contact_email": null,
+        "salary_range": null,
+        "application_link": null,
+        "job_url": null,
+        "job_description": ""
+      },
+      "explanation": "Minimal title-only submission (< 25 chars cleaned) — triggers rules-only fallback and unverified-evidence warning without proof of fraud."
+    },
+    {
+      "id": "IN-02",
+      "category": "genuine_incomplete_postings",
+      "expected_classification": "Potentially Genuine",
+      "input": {
+        "source_type": "text",
+        "job_title": "Backend Developer",
+        "company_name": "Silverline Labs",
+        "website": null,
+        "contact_email": "jobs@silverlinelabs.example",
+        "salary_range": null,
+        "application_link": null,
+        "job_url": null,
+        "job_description": "Backend Developer needed for Flask API maintenance and database support. Please apply through our careers team."
+      },
+      "explanation": "Incomplete posting missing website and salary range, with a corporate-style email and zero scam indicators — should stay Potentially Genuine."
+    },
+    {
+      "id": "IN-03",
+      "category": "genuine_incomplete_postings",
+      "expected_classification": "Potentially Genuine",
+      "input": {
+        "source_type": "text",
+        "job_title": "IT Support Technician",
+        "company_name": "Riverbend College",
+        "website": "https://riverbend-college.example",
+        "contact_email": "hr@riverbend-college.example",
+        "salary_range": "50000 - 60000",
+        "application_link": "https://riverbend-college.example/jobs/it-support",
+        "job_url": null,
+        "job_description": "Provide desktop and network troubleshooting for faculty and campus labs, manage laptop imaging, and document ticket resolutions. Requirements: 2 years of IT helpdesk experience."
+      },
+      "explanation": "Genuine posting with bare numeric salary (ambiguous currency/period) and otherwise clean corporate metadata — should remain Potentially Genuine."
+    },
+    {
+      "id": "IN-04",
+      "category": "genuine_incomplete_postings",
+      "expected_classification": "Potentially Genuine",
+      "input": {
+        "source_type": "text",
+        "job_title": "Part-Time Library Assistant",
+        "company_name": "Westside Public Library",
+        "website": "https://westside-library.example",
+        "contact_email": "staffing@westside-library.example",
+        "salary_range": null,
+        "application_link": "https://westside-library.example/careers",
+        "job_url": null,
+        "job_description": "Assist patrons with catalog searches, shelve returned books, and help set up weekend reading programs. Flexible weekday afternoon hours."
+      },
+      "explanation": "Concise genuine posting omitting salary and detailed experience requirements — incomplete info must not be treated as fraud."
+    },
+    {
+      "id": "HR-01",
+      "category": "high_risk_corroborated",
+      "expected_classification": "High Risk",
+      "input": {
+        "source_type": "text",
+        "job_title": "Remote Data Assistant",
+        "company_name": "FastCash Global",
+        "website": "https://fastcash-global.click",
+        "contact_email": "fastcash.hr@gmail.com",
+        "salary_range": "$250/day",
+        "application_link": "https://tinyurl.com/easy-job-offer",
+        "job_url": null,
+        "job_description": "Easy money from home! Immediate hiring for remote data assistants with no experience required. Pay a registration fee and security deposit via our Telegram link to confirm your guaranteed income."
+      },
+      "explanation": "Multi-channel corroborated High Risk scam: fees, daily rate, Telegram, URL shortener, .click TLD, and free Gmail."
+    },
+    {
+      "id": "HR-02",
+      "category": "high_risk_corroborated",
+      "expected_classification": "High Risk",
+      "input": {
+        "source_type": "text",
+        "job_title": "Regional Reshipping Agent",
+        "company_name": "OmniParcel Express",
+        "website": null,
+        "contact_email": "omniparcel.jobs@yahoo.com",
+        "salary_range": "$300/day",
+        "application_link": "http://198.51.100.22/start",
+        "job_url": null,
+        "job_description": "Receive merchandise and forward parcels from home. We issue a cashier check to buy shipping supplies and require a wire transfer back. Guaranteed salary and unlimited earning potential."
+      },
+      "explanation": "Multi-signal check fraud and reshipping mule scam corroborated by raw-IP HTTP link, $300/day rate, and free Yahoo email."
+    },
+    {
+      "id": "HR-03",
+      "category": "high_risk_corroborated",
+      "expected_classification": "High Risk",
+      "input": {
+        "source_type": "text",
+        "job_title": "Payroll Setup Clerk",
+        "company_name": "PrimeStaff Intl",
+        "website": "https://primestaff.example",
+        "contact_email": "primestaff.apply@hotmail.com",
+        "salary_range": "$65/hr",
+        "application_link": "https://verify-payroll-now.click/enroll",
+        "job_url": null,
+        "job_description": "Urgent hiring! Send your social security number, clear ID photo, bank account details, and a small processing fee on WhatsApp to finalize your payroll enrollment today."
+      },
+      "explanation": "Identity theft + financial demand corroborated by WhatsApp, free Hotmail, mismatched .click portal, and inflated entry hourly claim."
+    },
+    {
+      "id": "HR-04",
+      "category": "high_risk_corroborated",
+      "expected_classification": "High Risk",
+      "input": {
+        "source_type": "text",
+        "job_title": "Crypto Data Entry Operator",
+        "company_name": "ChainTasks Pro",
+        "website": "https://chaintasks.example",
+        "contact_email": "chaintasks.hr@protonmail.com",
+        "salary_range": "$50/hr",
+        "application_link": "https://claim-tasks-today.online/join",
+        "job_url": null,
+        "job_description": "Immediate joining! Earn unlimited income completing data entry tasks. Connect your crypto wallet, deposit USDT, and pay the activation fee after messaging our supervisor on Telegram."
+      },
+      "explanation": "Corroborated crypto task scam combining wallet/USDT/activation fee/deposit, Telegram, mismatched .online link, ProtonMail, and $50/hr data entry."
+    }
+  ]
+}

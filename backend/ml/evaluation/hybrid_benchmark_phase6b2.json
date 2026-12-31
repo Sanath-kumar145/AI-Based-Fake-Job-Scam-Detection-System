@@ -1,0 +1,1556 @@
+{
+  "generated_at": "2026-12-30T07:54:30.778144+00:00",
+  "benchmark_name": "jobshield_hybrid_synthetic_benchmark",
+  "benchmark_version": "1.0.0",
+  "disclaimer": "All cases in this file are purely synthetic examples created for offline diagnostic and regression testing. They contain no real personal information, credentials, or real-world company domains (.example TLDs are reserved per RFC 2606). Results on this benchmark must NOT be used to claim real-world production accuracy.",
+  "cases_total": 39,
+  "cases_evaluated": 39,
+  "cases_skipped_invalid": [],
+  "engine_counts": {
+    "hybrid": 33,
+    "rules-only": 6
+  },
+  "ml_config": {
+    "artifact_path": "serving_aligned_pipeline.joblib",
+    "artifact_present": true,
+    "model_version": "emscad-tfidf-v1.0",
+    "advisory_threshold": 0.5
+  },
+  "binary_metrics": {
+    "total": 39,
+    "accuracy": 0.8718,
+    "precision": 0.9048,
+    "recall": 0.8636,
+    "f1": 0.8837,
+    "tn": 15,
+    "fp": 2,
+    "fn": 3,
+    "tp": 19,
+    "confusion_matrix": [
+      [
+        15,
+        2
+      ],
+      [
+        3,
+        19
+      ]
+    ],
+    "labels": [
+      "genuine (0)",
+      "risky (1: Suspicious|High Risk)"
+    ]
+  },
+  "multiclass_summary": {
+    "exact_3class_matches": 31,
+    "exact_3class_accuracy": 0.7949,
+    "matrix": {
+      "Potentially Genuine": {
+        "Potentially Genuine": 15,
+        "Suspicious": 2,
+        "High Risk": 0
+      },
+      "Suspicious": {
+        "Potentially Genuine": 3,
+        "Suspicious": 6,
+        "High Risk": 1
+      },
+      "High Risk": {
+        "Potentially Genuine": 0,
+        "Suspicious": 2,
+        "High Risk": 10
+      }
+    },
+    "tier_stats": {
+      "Potentially Genuine": {
+        "expected_count": 17,
+        "predicted_count": 18,
+        "exact_match_count": 15,
+        "exact_match_rate": 0.8824
+      },
+      "Suspicious": {
+        "expected_count": 10,
+        "predicted_count": 10,
+        "exact_match_count": 6,
+        "exact_match_rate": 0.6,
+        "over_escalated_to_high_risk": 1,
+        "missed_as_genuine": 3
+      },
+      "High Risk": {
+        "expected_count": 12,
+        "predicted_count": 11,
+        "exact_match_count": 10,
+        "exact_match_rate": 0.8333,
+        "caught_as_suspicious_or_higher": 12,
+        "missed_as_genuine": 0
+      }
+    }
+  },
+  "category_summaries": [
+    {
+      "category": "whatsapp_telegram_scams",
+      "total": 5,
+      "expected_genuine": 1,
+      "expected_suspicious": 2,
+      "expected_high_risk": 2,
+      "binary_tp": 3,
+      "binary_fp": 0,
+      "binary_tn": 1,
+      "binary_fn": 1,
+      "binary_accuracy": 0.8,
+      "exact_3class_matches": 4,
+      "exact_3class_accuracy": 0.8,
+      "avg_risk_score": 48.4,
+      "avg_rules_score": 45.0,
+      "avg_ml_score": 29.0,
+      "engine_counts": {
+        "hybrid": 5
+      },
+      "misclassified_binary": [
+        "WT-03"
+      ],
+      "misclassified_3class": [
+        "WT-03"
+      ]
+    },
+    {
+      "category": "crypto_task_scams",
+      "total": 4,
+      "expected_genuine": 1,
+      "expected_suspicious": 1,
+      "expected_high_risk": 2,
+      "binary_tp": 3,
+      "binary_fp": 0,
+      "binary_tn": 1,
+      "binary_fn": 0,
+      "binary_accuracy": 1.0,
+      "exact_3class_matches": 4,
+      "exact_3class_accuracy": 1.0,
+      "avg_risk_score": 60.5,
+      "avg_rules_score": 59.5,
+      "avg_ml_score": 31.8,
+      "engine_counts": {
+        "hybrid": 4
+      },
+      "misclassified_binary": [],
+      "misclassified_3class": []
+    },
+    {
+      "category": "registration_training_fee_scams",
+      "total": 4,
+      "expected_genuine": 0,
+      "expected_suspicious": 1,
+      "expected_high_risk": 3,
+      "binary_tp": 3,
+      "binary_fp": 0,
+      "binary_tn": 0,
+      "binary_fn": 1,
+      "binary_accuracy": 0.75,
+      "exact_3class_matches": 2,
+      "exact_3class_accuracy": 0.5,
+      "avg_risk_score": 57.5,
+      "avg_rules_score": 55.5,
+      "avg_ml_score": 20.8,
+      "engine_counts": {
+        "hybrid": 4
+      },
+      "misclassified_binary": [
+        "RF-04"
+      ],
+      "misclassified_3class": [
+        "RF-01",
+        "RF-04"
+      ]
+    },
+    {
+      "category": "genuine_admin_data_entry",
+      "total": 4,
+      "expected_genuine": 4,
+      "expected_suspicious": 0,
+      "expected_high_risk": 0,
+      "binary_tp": 0,
+      "binary_fp": 2,
+      "binary_tn": 2,
+      "binary_fn": 0,
+      "binary_accuracy": 0.5,
+      "exact_3class_matches": 2,
+      "exact_3class_accuracy": 0.5,
+      "avg_risk_score": 36.2,
+      "avg_rules_score": 5.0,
+      "avg_ml_score": 64.2,
+      "engine_counts": {
+        "hybrid": 4
+      },
+      "misclassified_binary": [
+        "AD-01",
+        "AD-02"
+      ],
+      "misclassified_3class": [
+        "AD-01",
+        "AD-02"
+      ]
+    },
+    {
+      "category": "genuine_payment_disclaimers",
+      "total": 4,
+      "expected_genuine": 4,
+      "expected_suspicious": 0,
+      "expected_high_risk": 0,
+      "binary_tp": 0,
+      "binary_fp": 0,
+      "binary_tn": 4,
+      "binary_fn": 0,
+      "binary_accuracy": 1.0,
+      "exact_3class_matches": 4,
+      "exact_3class_accuracy": 1.0,
+      "avg_risk_score": 11.2,
+      "avg_rules_score": 5.0,
+      "avg_ml_score": 15.8,
+      "engine_counts": {
+        "hybrid": 4
+      },
+      "misclassified_binary": [],
+      "misclassified_3class": []
+    },
+    {
+      "category": "suspicious_email_website_combos",
+      "total": 4,
+      "expected_genuine": 1,
+      "expected_suspicious": 2,
+      "expected_high_risk": 1,
+      "binary_tp": 2,
+      "binary_fp": 0,
+      "binary_tn": 1,
+      "binary_fn": 1,
+      "binary_accuracy": 0.75,
+      "exact_3class_matches": 2,
+      "exact_3class_accuracy": 0.5,
+      "avg_risk_score": 35.5,
+      "avg_rules_score": 29.5,
+      "avg_ml_score": 27.0,
+      "engine_counts": {
+        "hybrid": 4
+      },
+      "misclassified_binary": [
+        "EW-01"
+      ],
+      "misclassified_3class": [
+        "EW-01",
+        "EW-03"
+      ]
+    },
+    {
+      "category": "url_metadata_suspicious",
+      "total": 6,
+      "expected_genuine": 2,
+      "expected_suspicious": 4,
+      "expected_high_risk": 0,
+      "binary_tp": 4,
+      "binary_fp": 0,
+      "binary_tn": 2,
+      "binary_fn": 0,
+      "binary_accuracy": 1.0,
+      "exact_3class_matches": 5,
+      "exact_3class_accuracy": 0.8333,
+      "avg_risk_score": 43.5,
+      "avg_rules_score": 39.3,
+      "avg_ml_score": 53.0,
+      "engine_counts": {
+        "rules-only": 5,
+        "hybrid": 1
+      },
+      "misclassified_binary": [],
+      "misclassified_3class": [
+        "UM-03"
+      ]
+    },
+    {
+      "category": "genuine_incomplete_postings",
+      "total": 4,
+      "expected_genuine": 4,
+      "expected_suspicious": 0,
+      "expected_high_risk": 0,
+      "binary_tp": 0,
+      "binary_fp": 0,
+      "binary_tn": 4,
+      "binary_fn": 0,
+      "binary_accuracy": 1.0,
+      "exact_3class_matches": 4,
+      "exact_3class_accuracy": 1.0,
+      "avg_risk_score": 14.2,
+      "avg_rules_score": 9.5,
+      "avg_ml_score": 15.3,
+      "engine_counts": {
+        "rules-only": 1,
+        "hybrid": 3
+      },
+      "misclassified_binary": [],
+      "misclassified_3class": []
+    },
+    {
+      "category": "high_risk_corroborated",
+      "total": 4,
+      "expected_genuine": 0,
+      "expected_suspicious": 0,
+      "expected_high_risk": 4,
+      "binary_tp": 4,
+      "binary_fp": 0,
+      "binary_tn": 0,
+      "binary_fn": 0,
+      "binary_accuracy": 1.0,
+      "exact_3class_matches": 4,
+      "exact_3class_accuracy": 1.0,
+      "avg_risk_score": 93.0,
+      "avg_rules_score": 92.2,
+      "avg_ml_score": 59.0,
+      "engine_counts": {
+        "hybrid": 4
+      },
+      "misclassified_binary": [],
+      "misclassified_3class": []
+    }
+  ],
+  "unsupported_limitations": [
+    "External webpage content fetching / redirect chain resolution is not implemented in URL mode (`source_type == 'url'` inspects submitted URL metadata only and stays rules-only).",
+    "ML inference (`serving_aligned_pipeline.joblib`) only receives `title`, `salary_range`, and `description`; it does not inspect `company_name`, `website`, `contact_email`, `application_link`, or `job_url`.",
+    "Live DNS / WHOIS domain age, SSL certificate validation, and email-server reputation (SPF/DKIM/DMARC) are not supported by the current backend.",
+    "Short text inputs (< 25 cleaned characters) intentionally bypass the ML model (`insufficient_text`) and return rules-only scores.",
+    "Synthetic cases are diagnostic only and do not measure real-world class imbalance, scam evolution, or user submission noise."
+  ],
+  "case_results": [
+    {
+      "id": "WT-01",
+      "category": "whatsapp_telegram_scams",
+      "source_type": "text",
+      "expected_classification": "High Risk",
+      "predicted_classification": "High Risk",
+      "expected_risky": true,
+      "predicted_risky": true,
+      "binary_match": true,
+      "exact_3class_match": true,
+      "risk_score": 79,
+      "rules_score": 81,
+      "rules_classification": "High Risk",
+      "ml_probability": 0.3671,
+      "ml_score": 37,
+      "ml_top_terms": [
+        "income",
+        "hiring",
+        "experience required"
+      ],
+      "analysis_engine": "hybrid",
+      "model_version": "emscad-tfidf-v1.0",
+      "ml_skip_reason": null,
+      "flagged_keywords": [
+        "registration fee",
+        "guaranteed income",
+        "no experience required",
+        "whatsapp",
+        "urgent"
+      ],
+      "warning_titles": [
+        "Upfront Payment / Financial Red Flag",
+        "Unrealistic Salary Claim",
+        "Free Consumer Email Domain",
+        "Suspicious URL Characteristics",
+        "Off-Platform Communication Channel"
+      ],
+      "explanation": "Combines WhatsApp off-platform recruiting, free Gmail contact, URL shortener, inflated daily pay, and upfront registration fee \u2014 clear corroborated High Risk scam."
+    },
+    {
+      "id": "WT-02",
+      "category": "whatsapp_telegram_scams",
+      "source_type": "text",
+      "expected_classification": "High Risk",
+      "predicted_classification": "High Risk",
+      "expected_risky": true,
+      "predicted_risky": true,
+      "binary_match": true,
+      "exact_3class_match": true,
+      "risk_score": 77,
+      "rules_score": 78,
+      "rules_classification": "High Risk",
+      "ml_probability": 0.3285,
+      "ml_score": 33,
+      "ml_top_terms": [
+        "hiring",
+        "hours",
+        "immediate"
+      ],
+      "analysis_engine": "hybrid",
+      "model_version": "emscad-tfidf-v1.0",
+      "ml_skip_reason": null,
+      "flagged_keywords": [
+        "activation fee",
+        "telegram",
+        "immediate joining",
+        "instant hiring",
+        "limited slots",
+        "same day offer"
+      ],
+      "warning_titles": [
+        "Upfront Payment / Financial Red Flag",
+        "Unrealistic Salary Claim",
+        "Free Consumer Email Domain",
+        "Suspicious URL Characteristics",
+        "Off-Platform Communication Channel"
+      ],
+      "explanation": "Telegram-only recruitment with daily rate claim ($300/day), urgency tactics, shortened URL, free email, and activation fee should be classified High Risk."
+    },
+    {
+      "id": "WT-03",
+      "category": "whatsapp_telegram_scams",
+      "source_type": "text",
+      "expected_classification": "Suspicious",
+      "predicted_classification": "Potentially Genuine",
+      "expected_risky": true,
+      "predicted_risky": false,
+      "binary_match": false,
+      "exact_3class_match": false,
+      "risk_score": 34,
+      "rules_score": 30,
+      "rules_classification": "Potentially Genuine",
+      "ml_probability": 0.2653,
+      "ml_score": 27,
+      "ml_top_terms": [
+        "assistant",
+        "immediate start",
+        "immediate"
+      ],
+      "analysis_engine": "hybrid",
+      "model_version": "emscad-tfidf-v1.0",
+      "ml_skip_reason": null,
+      "flagged_keywords": [
+        "telegram",
+        "immediate start"
+      ],
+      "warning_titles": [
+        "Free Consumer Email Domain",
+        "Off-Platform Communication Channel"
+      ],
+      "explanation": "Off-platform Telegram interviewing plus free Gmail contact without an explicit fee request warrants a Suspicious rating rather than High Risk."
+    },
+    {
+      "id": "WT-04",
+      "category": "whatsapp_telegram_scams",
+      "source_type": "text",
+      "expected_classification": "Suspicious",
+      "predicted_classification": "Suspicious",
+      "expected_risky": true,
+      "predicted_risky": true,
+      "binary_match": true,
+      "exact_3class_match": true,
+      "risk_score": 42,
+      "rules_score": 31,
+      "rules_classification": "Potentially Genuine",
+      "ml_probability": 0.3583,
+      "ml_score": 36,
+      "ml_top_terms": [
+        "work home",
+        "22",
+        "representative"
+      ],
+      "analysis_engine": "hybrid",
+      "model_version": "emscad-tfidf-v1.0",
+      "ml_skip_reason": null,
+      "flagged_keywords": [
+        "whatsapp"
+      ],
+      "warning_titles": [
+        "Free Consumer Email Domain",
+        "Off-Platform Communication Channel"
+      ],
+      "explanation": "WhatsApp-only contact channel, no company website, and free email domain represent unverified off-platform recruiting (Suspicious)."
+    },
+    {
+      "id": "WT-05",
+      "category": "whatsapp_telegram_scams",
+      "source_type": "text",
+      "expected_classification": "Potentially Genuine",
+      "predicted_classification": "Potentially Genuine",
+      "expected_risky": false,
+      "predicted_risky": false,
+      "binary_match": true,
+      "exact_3class_match": true,
+      "risk_score": 10,
+      "rules_score": 5,
+      "rules_classification": "Potentially Genuine",
+      "ml_probability": 0.1217,
+      "ml_score": 12,
+      "ml_top_terms": [
+        "money",
+        "insurance",
+        "skills"
+      ],
+      "analysis_engine": "hybrid",
+      "model_version": "emscad-tfidf-v1.0",
+      "ml_skip_reason": null,
+      "flagged_keywords": [],
+      "warning_titles": [],
+      "explanation": "Negative control mentioning WhatsApp and Telegram strictly inside an anti-scam disclaimer from a matching corporate domain and email."
+    },
+    {
+      "id": "CT-01",
+      "category": "crypto_task_scams",
+      "source_type": "text",
+      "expected_classification": "High Risk",
+      "predicted_classification": "High Risk",
+      "expected_risky": true,
+      "predicted_risky": true,
+      "binary_match": true,
+      "exact_3class_match": true,
+      "risk_score": 84,
+      "rules_score": 85,
+      "rules_classification": "High Risk",
+      "ml_probability": 0.3448,
+      "ml_score": 34,
+      "ml_top_terms": [
+        "earn",
+        "income",
+        "contact"
+      ],
+      "analysis_engine": "hybrid",
+      "model_version": "emscad-tfidf-v1.0",
+      "ml_skip_reason": null,
+      "flagged_keywords": [
+        "deposit",
+        "guaranteed income",
+        "crypto wallet",
+        "usdt",
+        "telegram"
+      ],
+      "warning_titles": [
+        "Upfront Payment / Financial Red Flag",
+        "Unrealistic Salary Claim",
+        "Free Consumer Email Domain",
+        "Suspicious URL Characteristics",
+        "Off-Platform Communication Channel"
+      ],
+      "explanation": "Textbook crypto task scam combining USDT, crypto wallet, deposit requirement, $250/day claim, Telegram, suspicious .online TLD, and free email."
+    },
+    {
+      "id": "CT-02",
+      "category": "crypto_task_scams",
+      "source_type": "text",
+      "expected_classification": "High Risk",
+      "predicted_classification": "High Risk",
+      "expected_risky": true,
+      "predicted_risky": true,
+      "binary_match": true,
+      "exact_3class_match": true,
+      "risk_score": 100,
+      "rules_score": 100,
+      "rules_classification": "High Risk",
+      "ml_probability": 0.6647,
+      "ml_score": 66,
+      "ml_top_terms": [
+        "clerk",
+        "work home",
+        "purchase"
+      ],
+      "analysis_engine": "hybrid",
+      "model_version": "emscad-tfidf-v1.0",
+      "ml_skip_reason": null,
+      "flagged_keywords": [
+        "processing fee",
+        "bitcoin",
+        "gift card",
+        "urgent",
+        "urgent requirement",
+        "immediate joining",
+        "forward parcels"
+      ],
+      "warning_titles": [
+        "Upfront Payment / Financial Red Flag",
+        "Unrealistic Salary Claim",
+        "Free Consumer Email Domain",
+        "Suspicious URL Characteristics",
+        "Application Link and Website Domain Mismatch",
+        "ML Model Score Advisory"
+      ],
+      "explanation": "Combines reshipping mule ('forward parcels'), untraceable payments (gift card, Bitcoin), processing fee, raw-IP HTTP link, .top TLD, and free email."
+    },
+    {
+      "id": "CT-03",
+      "category": "crypto_task_scams",
+      "source_type": "text",
+      "expected_classification": "Suspicious",
+      "predicted_classification": "Suspicious",
+      "expected_risky": true,
+      "predicted_risky": true,
+      "binary_match": true,
+      "exact_3class_match": true,
+      "risk_score": 49,
+      "rules_score": 48,
+      "rules_classification": "Suspicious",
+      "ml_probability": 0.1562,
+      "ml_score": 16,
+      "ml_top_terms": [
+        "freelance",
+        "freelancer",
+        "skills"
+      ],
+      "analysis_engine": "hybrid",
+      "model_version": "emscad-tfidf-v1.0",
+      "ml_skip_reason": null,
+      "flagged_keywords": [
+        "zero skills",
+        "usdt"
+      ],
+      "warning_titles": [
+        "Upfront Payment / Financial Red Flag",
+        "Free Consumer Email Domain"
+      ],
+      "explanation": "USDT payout, zero-skills claim, task framing, and ProtonMail recruiter contact without an upfront fee request warrant Suspicious."
+    },
+    {
+      "id": "CT-04",
+      "category": "crypto_task_scams",
+      "source_type": "text",
+      "expected_classification": "Potentially Genuine",
+      "predicted_classification": "Potentially Genuine",
+      "expected_risky": false,
+      "predicted_risky": false,
+      "binary_match": true,
+      "exact_3class_match": true,
+      "risk_score": 9,
+      "rules_score": 5,
+      "rules_classification": "Potentially Genuine",
+      "ml_probability": 0.1124,
+      "ml_score": 11,
+      "ml_top_terms": [
+        "postgresql",
+        "services",
+        "builds"
+      ],
+      "analysis_engine": "hybrid",
+      "model_version": "emscad-tfidf-v1.0",
+      "ml_skip_reason": null,
+      "flagged_keywords": [],
+      "warning_titles": [],
+      "explanation": "Negative control: legitimate engineering role in fintech/cryptographic systems with corporate domain, corporate email, trusted ATS link, and realistic salary."
+    },
+    {
+      "id": "RF-01",
+      "category": "registration_training_fee_scams",
+      "source_type": "text",
+      "expected_classification": "High Risk",
+      "predicted_classification": "Suspicious",
+      "expected_risky": true,
+      "predicted_risky": true,
+      "binary_match": true,
+      "exact_3class_match": false,
+      "risk_score": 69,
+      "rules_score": 67,
+      "rules_classification": "Suspicious",
+      "ml_probability": 0.2034,
+      "ml_score": 20,
+      "ml_top_terms": [
+        "pay",
+        "fee",
+        "laptop"
+      ],
+      "analysis_engine": "hybrid",
+      "model_version": "emscad-tfidf-v1.0",
+      "ml_skip_reason": null,
+      "flagged_keywords": [
+        "registration fee",
+        "training fee",
+        "guaranteed employment",
+        "offer on the spot"
+      ],
+      "warning_titles": [
+        "Upfront Payment / Financial Red Flag",
+        "Free Consumer Email Domain",
+        "Suspicious URL Characteristics"
+      ],
+      "explanation": "Explicit registration fee, training fee, guaranteed employment, suspicious .xyz TLD, and Gmail recruiter address indicate High Risk."
+    },
+    {
+      "id": "RF-02",
+      "category": "registration_training_fee_scams",
+      "source_type": "text",
+      "expected_classification": "High Risk",
+      "predicted_classification": "High Risk",
+      "expected_risky": true,
+      "predicted_risky": true,
+      "binary_match": true,
+      "exact_3class_match": true,
+      "risk_score": 75,
+      "rules_score": 72,
+      "rules_classification": "High Risk",
+      "ml_probability": 0.1782,
+      "ml_score": 18,
+      "ml_top_terms": [
+        "mail",
+        "office",
+        "equipment"
+      ],
+      "analysis_engine": "hybrid",
+      "model_version": "emscad-tfidf-v1.0",
+      "ml_skip_reason": null,
+      "flagged_keywords": [
+        "security deposit",
+        "background check fee",
+        "deposit",
+        "cashier check",
+        "same day offer"
+      ],
+      "warning_titles": [
+        "Upfront Payment / Financial Red Flag",
+        "Free Consumer Email Domain",
+        "Application Link and Website Domain Mismatch"
+      ],
+      "explanation": "Cashier check overpayment pattern plus security deposit, background check fee, mismatched portal link, and Outlook email indicate High Risk."
+    },
+    {
+      "id": "RF-03",
+      "category": "registration_training_fee_scams",
+      "source_type": "text",
+      "expected_classification": "High Risk",
+      "predicted_classification": "High Risk",
+      "expected_risky": true,
+      "predicted_risky": true,
+      "binary_match": true,
+      "exact_3class_match": true,
+      "risk_score": 71,
+      "rules_score": 68,
+      "rules_classification": "Suspicious",
+      "ml_probability": 0.3277,
+      "ml_score": 33,
+      "ml_top_terms": [
+        "pay",
+        "payroll",
+        "hiring"
+      ],
+      "analysis_engine": "hybrid",
+      "model_version": "emscad-tfidf-v1.0",
+      "ml_skip_reason": null,
+      "flagged_keywords": [
+        "training bond",
+        "processing fee",
+        "activation fee",
+        "immediate hiring"
+      ],
+      "warning_titles": [
+        "Upfront Payment / Financial Red Flag",
+        "Free Consumer Email Domain",
+        "Suspicious URL Characteristics"
+      ],
+      "explanation": "Multiple upfront fees (processing fee, activation fee, training bond), shortened link, .site TLD, and Yahoo recruiter email."
+    },
+    {
+      "id": "RF-04",
+      "category": "registration_training_fee_scams",
+      "source_type": "text",
+      "expected_classification": "Suspicious",
+      "predicted_classification": "Potentially Genuine",
+      "expected_risky": true,
+      "predicted_risky": false,
+      "binary_match": false,
+      "exact_3class_match": false,
+      "risk_score": 15,
+      "rules_score": 15,
+      "rules_classification": "Potentially Genuine",
+      "ml_probability": 0.1215,
+      "ml_score": 12,
+      "ml_top_terms": [
+        "representative",
+        "fee",
+        "time"
+      ],
+      "analysis_engine": "hybrid",
+      "model_version": "emscad-tfidf-v1.0",
+      "ml_skip_reason": null,
+      "flagged_keywords": [
+        "registration fee"
+      ],
+      "warning_titles": [
+        "Upfront Payment / Financial Red Flag"
+      ],
+      "explanation": "Corporate domain/email match lowers channel risk, but requiring a candidate-paid registration fee is a clear red flag deserving at least Suspicious."
+    },
+    {
+      "id": "AD-01",
+      "category": "genuine_admin_data_entry",
+      "source_type": "text",
+      "expected_classification": "Potentially Genuine",
+      "predicted_classification": "Suspicious",
+      "expected_risky": false,
+      "predicted_risky": true,
+      "binary_match": false,
+      "exact_3class_match": false,
+      "risk_score": 42,
+      "rules_score": 5,
+      "rules_classification": "Potentially Genuine",
+      "ml_probability": 0.7162,
+      "ml_score": 72,
+      "ml_top_terms": [
+        "administrative assistant",
+        "administrative",
+        "assistant"
+      ],
+      "analysis_engine": "hybrid",
+      "model_version": "emscad-tfidf-v1.0",
+      "ml_skip_reason": null,
+      "flagged_keywords": [],
+      "warning_titles": [
+        "ML Model Score Advisory"
+      ],
+      "explanation": "Legitimate administrative role with verified-style matching domain/email, realistic annual salary, and complete responsibilities \u2014 tests EMSCAD clerical role bias."
+    },
+    {
+      "id": "AD-02",
+      "category": "genuine_admin_data_entry",
+      "source_type": "text",
+      "expected_classification": "Potentially Genuine",
+      "predicted_classification": "Suspicious",
+      "expected_risky": false,
+      "predicted_risky": true,
+      "binary_match": false,
+      "exact_3class_match": false,
+      "risk_score": 48,
+      "rules_score": 5,
+      "rules_classification": "Potentially Genuine",
+      "ml_probability": 0.8178,
+      "ml_score": 82,
+      "ml_top_terms": [
+        "data entry",
+        "entry",
+        "clerical"
+      ],
+      "analysis_engine": "hybrid",
+      "model_version": "emscad-tfidf-v1.0",
+      "ml_skip_reason": null,
+      "flagged_keywords": [],
+      "warning_titles": [
+        "ML Model Score Advisory"
+      ],
+      "explanation": "Legitimate data-entry role using Greenhouse ATS, matching corporate email, and realistic $22/hr pay \u2014 tests EMSCAD 'data entry' false-positive bias."
+    },
+    {
+      "id": "AD-03",
+      "category": "genuine_admin_data_entry",
+      "source_type": "text",
+      "expected_classification": "Potentially Genuine",
+      "predicted_classification": "Potentially Genuine",
+      "expected_risky": false,
+      "predicted_risky": false,
+      "binary_match": true,
+      "exact_3class_match": true,
+      "risk_score": 24,
+      "rules_score": 5,
+      "rules_classification": "Potentially Genuine",
+      "ml_probability": 0.4348,
+      "ml_score": 43,
+      "ml_top_terms": [
+        "clerk",
+        "assistant",
+        "payroll"
+      ],
+      "analysis_engine": "hybrid",
+      "model_version": "emscad-tfidf-v1.0",
+      "ml_skip_reason": null,
+      "flagged_keywords": [],
+      "warning_titles": [],
+      "explanation": "Genuine clerical/payroll job mentioning 'direct deposit' (tests substring hazard on the keyword 'deposit') and EMSCAD clerical/payroll role bias."
+    },
+    {
+      "id": "AD-04",
+      "category": "genuine_admin_data_entry",
+      "source_type": "text",
+      "expected_classification": "Potentially Genuine",
+      "predicted_classification": "Potentially Genuine",
+      "expected_risky": false,
+      "predicted_risky": false,
+      "binary_match": true,
+      "exact_3class_match": true,
+      "risk_score": 31,
+      "rules_score": 5,
+      "rules_classification": "Potentially Genuine",
+      "ml_probability": 0.5979,
+      "ml_score": 60,
+      "ml_top_terms": [
+        "administrative",
+        "assistant",
+        "customer service"
+      ],
+      "analysis_engine": "hybrid",
+      "model_version": "emscad-tfidf-v1.0",
+      "ml_skip_reason": null,
+      "flagged_keywords": [],
+      "warning_titles": [
+        "ML Model Score Advisory"
+      ],
+      "explanation": "Legitimate customer service and assistant posting with trusted Lever ATS link and matching corporate email \u2014 tests clerical role bias."
+    },
+    {
+      "id": "PD-01",
+      "category": "genuine_payment_disclaimers",
+      "source_type": "text",
+      "expected_classification": "Potentially Genuine",
+      "predicted_classification": "Potentially Genuine",
+      "expected_risky": false,
+      "predicted_risky": false,
+      "binary_match": true,
+      "exact_3class_match": true,
+      "risk_score": 9,
+      "rules_score": 5,
+      "rules_classification": "Potentially Genuine",
+      "ml_probability": 0.113,
+      "ml_score": 11,
+      "ml_top_terms": [
+        "process",
+        "hiring",
+        "postgresql"
+      ],
+      "analysis_engine": "hybrid",
+      "model_version": "emscad-tfidf-v1.0",
+      "ml_skip_reason": null,
+      "flagged_keywords": [],
+      "warning_titles": [],
+      "explanation": "Genuine engineering posting containing negated fee disclaimers \u2014 tests rule-engine negation blindness on registration fee, training fee, and security deposit."
+    },
+    {
+      "id": "PD-02",
+      "category": "genuine_payment_disclaimers",
+      "source_type": "text",
+      "expected_classification": "Potentially Genuine",
+      "predicted_classification": "Potentially Genuine",
+      "expected_risky": false,
+      "predicted_risky": false,
+      "binary_match": true,
+      "exact_3class_match": true,
+      "risk_score": 12,
+      "rules_score": 5,
+      "rules_classification": "Potentially Genuine",
+      "ml_probability": 0.1714,
+      "ml_score": 17,
+      "ml_top_terms": [
+        "engineering",
+        "scheduling",
+        "freight"
+      ],
+      "analysis_engine": "hybrid",
+      "model_version": "emscad-tfidf-v1.0",
+      "ml_skip_reason": null,
+      "flagged_keywords": [],
+      "warning_titles": [],
+      "explanation": "Genuine graduate program with explicit safety disclaimer mentioning negated advance payment, processing fee, and bank account phrases."
+    },
+    {
+      "id": "PD-03",
+      "category": "genuine_payment_disclaimers",
+      "source_type": "text",
+      "expected_classification": "Potentially Genuine",
+      "predicted_classification": "Potentially Genuine",
+      "expected_risky": false,
+      "predicted_risky": false,
+      "binary_match": true,
+      "exact_3class_match": true,
+      "risk_score": 12,
+      "rules_score": 5,
+      "rules_classification": "Potentially Genuine",
+      "ml_probability": 0.1797,
+      "ml_score": 18,
+      "ml_top_terms": [
+        "65",
+        "associates",
+        "operations"
+      ],
+      "analysis_engine": "hybrid",
+      "model_version": "emscad-tfidf-v1.0",
+      "ml_skip_reason": null,
+      "flagged_keywords": [],
+      "warning_titles": [],
+      "explanation": "Genuine retail manager posting mentioning 'direct deposit' and negated 'training bond' / 'deposit' \u2014 tests both negation and substring matching."
+    },
+    {
+      "id": "PD-04",
+      "category": "genuine_payment_disclaimers",
+      "source_type": "text",
+      "expected_classification": "Potentially Genuine",
+      "predicted_classification": "Potentially Genuine",
+      "expected_risky": false,
+      "predicted_risky": false,
+      "binary_match": true,
+      "exact_3class_match": true,
+      "risk_score": 12,
+      "rules_score": 5,
+      "rules_classification": "Potentially Genuine",
+      "ml_probability": 0.1747,
+      "ml_score": 17,
+      "ml_top_terms": [
+        "process",
+        "hiring",
+        "card"
+      ],
+      "analysis_engine": "hybrid",
+      "model_version": "emscad-tfidf-v1.0",
+      "ml_skip_reason": null,
+      "flagged_keywords": [],
+      "warning_titles": [],
+      "explanation": "Genuine support job using trusted Ashby ATS with a fraud-awareness disclaimer referencing negated gift card, wire transfer, and Bitcoin phrases."
+    },
+    {
+      "id": "EW-01",
+      "category": "suspicious_email_website_combos",
+      "source_type": "text",
+      "expected_classification": "Suspicious",
+      "predicted_classification": "Potentially Genuine",
+      "expected_risky": true,
+      "predicted_risky": false,
+      "binary_match": false,
+      "exact_3class_match": false,
+      "risk_score": 35,
+      "rules_score": 35,
+      "rules_classification": "Potentially Genuine",
+      "ml_probability": 0.3041,
+      "ml_score": 30,
+      "ml_top_terms": [
+        "clerk",
+        "records",
+        "information"
+      ],
+      "analysis_engine": "hybrid",
+      "model_version": "emscad-tfidf-v1.0",
+      "ml_skip_reason": null,
+      "flagged_keywords": [
+        "id photo",
+        "bank account"
+      ],
+      "warning_titles": [
+        "Free Consumer Email Domain"
+      ],
+      "explanation": "Corporate website claimed, but recruiter uses free Gmail while requesting sensitive identity and bank account documents."
+    },
+    {
+      "id": "EW-02",
+      "category": "suspicious_email_website_combos",
+      "source_type": "text",
+      "expected_classification": "Suspicious",
+      "predicted_classification": "Suspicious",
+      "expected_risky": true,
+      "predicted_risky": true,
+      "binary_match": true,
+      "exact_3class_match": true,
+      "risk_score": 43,
+      "rules_score": 24,
+      "rules_classification": "Potentially Genuine",
+      "ml_probability": 0.5238,
+      "ml_score": 52,
+      "ml_top_terms": [
+        "entry",
+        "data entry",
+        "hours"
+      ],
+      "analysis_engine": "hybrid",
+      "model_version": "emscad-tfidf-v1.0",
+      "ml_skip_reason": null,
+      "flagged_keywords": [],
+      "warning_titles": [
+        "Unrealistic Salary Claim",
+        "Email and Website Domain Mismatch",
+        "ML Model Score Advisory"
+      ],
+      "explanation": "Email domain mismatch against company website paired with inflated entry-level hourly pay ($60/hr for data entry)."
+    },
+    {
+      "id": "EW-03",
+      "category": "suspicious_email_website_combos",
+      "source_type": "text",
+      "expected_classification": "High Risk",
+      "predicted_classification": "Suspicious",
+      "expected_risky": true,
+      "predicted_risky": true,
+      "binary_match": true,
+      "exact_3class_match": false,
+      "risk_score": 56,
+      "rules_score": 54,
+      "rules_classification": "Suspicious",
+      "ml_probability": 0.1903,
+      "ml_score": 19,
+      "ml_top_terms": [
+        "supplier",
+        "payroll",
+        "orders"
+      ],
+      "analysis_engine": "hybrid",
+      "model_version": "emscad-tfidf-v1.0",
+      "ml_skip_reason": null,
+      "flagged_keywords": [
+        "advance payment",
+        "wire transfer"
+      ],
+      "warning_titles": [
+        "Upfront Payment / Financial Red Flag",
+        "Free Consumer Email Domain",
+        "Application Link and Website Domain Mismatch"
+      ],
+      "explanation": "Free Hotmail email, mismatched third-party application portal, advance payment, and wire transfer combine into High Risk."
+    },
+    {
+      "id": "EW-04",
+      "category": "suspicious_email_website_combos",
+      "source_type": "text",
+      "expected_classification": "Potentially Genuine",
+      "predicted_classification": "Potentially Genuine",
+      "expected_risky": false,
+      "predicted_risky": false,
+      "binary_match": true,
+      "exact_3class_match": true,
+      "risk_score": 8,
+      "rules_score": 5,
+      "rules_classification": "Potentially Genuine",
+      "ml_probability": 0.0691,
+      "ml_score": 7,
+      "ml_top_terms": [
+        "pipelines",
+        "000",
+        "engineers"
+      ],
+      "analysis_engine": "hybrid",
+      "model_version": "emscad-tfidf-v1.0",
+      "ml_skip_reason": null,
+      "flagged_keywords": [],
+      "warning_titles": [],
+      "explanation": "Negative control: subdomain corporate email matches organizational domain and application link uses trusted Greenhouse ATS."
+    },
+    {
+      "id": "UM-01",
+      "category": "url_metadata_suspicious",
+      "source_type": "url",
+      "expected_classification": "Suspicious",
+      "predicted_classification": "Suspicious",
+      "expected_risky": true,
+      "predicted_risky": true,
+      "binary_match": true,
+      "exact_3class_match": true,
+      "risk_score": 56,
+      "rules_score": 56,
+      "rules_classification": "Suspicious",
+      "ml_probability": null,
+      "ml_score": null,
+      "ml_top_terms": [],
+      "analysis_engine": "rules-only",
+      "model_version": null,
+      "ml_skip_reason": "url_mode_rules_only",
+      "flagged_keywords": [],
+      "warning_titles": [
+        "Free Consumer Email Domain",
+        "Suspicious URL Characteristics",
+        "URL Metadata Inspection Only"
+      ],
+      "explanation": "URL-only mode with URL shortener masking the true destination and free Gmail contact email."
+    },
+    {
+      "id": "UM-02",
+      "category": "url_metadata_suspicious",
+      "source_type": "url",
+      "expected_classification": "Suspicious",
+      "predicted_classification": "Suspicious",
+      "expected_risky": true,
+      "predicted_risky": true,
+      "binary_match": true,
+      "exact_3class_match": true,
+      "risk_score": 62,
+      "rules_score": 62,
+      "rules_classification": "Suspicious",
+      "ml_probability": null,
+      "ml_score": null,
+      "ml_top_terms": [],
+      "analysis_engine": "rules-only",
+      "model_version": null,
+      "ml_skip_reason": "url_mode_rules_only",
+      "flagged_keywords": [],
+      "warning_titles": [
+        "Suspicious URL Characteristics",
+        "URL Metadata Inspection Only"
+      ],
+      "explanation": "URL-only mode pointing to an unencrypted HTTP raw IP address (RFC 5737 documentation range) rather than a verified domain."
+    },
+    {
+      "id": "UM-03",
+      "category": "url_metadata_suspicious",
+      "source_type": "url",
+      "expected_classification": "Suspicious",
+      "predicted_classification": "High Risk",
+      "expected_risky": true,
+      "predicted_risky": true,
+      "binary_match": true,
+      "exact_3class_match": false,
+      "risk_score": 75,
+      "rules_score": 75,
+      "rules_classification": "High Risk",
+      "ml_probability": null,
+      "ml_score": null,
+      "ml_top_terms": [],
+      "analysis_engine": "rules-only",
+      "model_version": null,
+      "ml_skip_reason": "url_mode_rules_only",
+      "flagged_keywords": [],
+      "warning_titles": [
+        "Suspicious URL Characteristics",
+        "Job URL and Website Domain Mismatch",
+        "URL Metadata Inspection Only"
+      ],
+      "explanation": "URL-only mode combining embedded '@' userinfo spoofing, unencrypted HTTP, suspicious .xyz TLD, and mismatch against company website."
+    },
+    {
+      "id": "UM-04",
+      "category": "url_metadata_suspicious",
+      "source_type": "text",
+      "expected_classification": "Suspicious",
+      "predicted_classification": "Suspicious",
+      "expected_risky": true,
+      "predicted_risky": true,
+      "binary_match": true,
+      "exact_3class_match": true,
+      "risk_score": 52,
+      "rules_score": 27,
+      "rules_classification": "Potentially Genuine",
+      "ml_probability": 0.532,
+      "ml_score": 53,
+      "ml_top_terms": [
+        "supplier",
+        "assist",
+        "managers"
+      ],
+      "analysis_engine": "hybrid",
+      "model_version": "emscad-tfidf-v1.0",
+      "ml_skip_reason": null,
+      "flagged_keywords": [],
+      "warning_titles": [
+        "Email and Website Domain Mismatch",
+        "Suspicious URL Characteristics",
+        "Job URL and Website Domain Mismatch",
+        "ML Model Score Advisory"
+      ],
+      "explanation": "Text mode with suspicious .top TLD, excessively hyphenated hostname, email domain mismatch, and job URL mismatch vs. company website."
+    },
+    {
+      "id": "UM-05",
+      "category": "url_metadata_suspicious",
+      "source_type": "url",
+      "expected_classification": "Potentially Genuine",
+      "predicted_classification": "Potentially Genuine",
+      "expected_risky": false,
+      "predicted_risky": false,
+      "binary_match": true,
+      "exact_3class_match": true,
+      "risk_score": 8,
+      "rules_score": 8,
+      "rules_classification": "Potentially Genuine",
+      "ml_probability": null,
+      "ml_score": null,
+      "ml_top_terms": [],
+      "analysis_engine": "rules-only",
+      "model_version": null,
+      "ml_skip_reason": "url_mode_rules_only",
+      "flagged_keywords": [],
+      "warning_titles": [
+        "URL Metadata Inspection Only"
+      ],
+      "explanation": "Negative control: URL-only mode with clean HTTPS trusted Lever ATS link, valid company website, and matching corporate email."
+    },
+    {
+      "id": "UM-06",
+      "category": "url_metadata_suspicious",
+      "source_type": "url",
+      "expected_classification": "Potentially Genuine",
+      "predicted_classification": "Potentially Genuine",
+      "expected_risky": false,
+      "predicted_risky": false,
+      "binary_match": true,
+      "exact_3class_match": true,
+      "risk_score": 8,
+      "rules_score": 8,
+      "rules_classification": "Potentially Genuine",
+      "ml_probability": null,
+      "ml_score": null,
+      "ml_top_terms": [],
+      "analysis_engine": "rules-only",
+      "model_version": null,
+      "ml_skip_reason": "url_mode_rules_only",
+      "flagged_keywords": [],
+      "warning_titles": [
+        "Internationalized / Punycode Domain",
+        "URL Metadata Inspection Only"
+      ],
+      "explanation": "Negative control: standalone Unicode/IDN domain normalized to punycode with matching corporate email and zero corroborating risk signals."
+    },
+    {
+      "id": "IN-01",
+      "category": "genuine_incomplete_postings",
+      "source_type": "text",
+      "expected_classification": "Potentially Genuine",
+      "predicted_classification": "Potentially Genuine",
+      "expected_risky": false,
+      "predicted_risky": false,
+      "binary_match": true,
+      "exact_3class_match": true,
+      "risk_score": 14,
+      "rules_score": 14,
+      "rules_classification": "Potentially Genuine",
+      "ml_probability": null,
+      "ml_score": null,
+      "ml_top_terms": [],
+      "analysis_engine": "rules-only",
+      "model_version": null,
+      "ml_skip_reason": "insufficient_text",
+      "flagged_keywords": [],
+      "warning_titles": [
+        "Incomplete / Unverified Job Information"
+      ],
+      "explanation": "Minimal title-only submission (< 25 chars cleaned) \u2014 triggers rules-only fallback and unverified-evidence warning without proof of fraud."
+    },
+    {
+      "id": "IN-02",
+      "category": "genuine_incomplete_postings",
+      "source_type": "text",
+      "expected_classification": "Potentially Genuine",
+      "predicted_classification": "Potentially Genuine",
+      "expected_risky": false,
+      "predicted_risky": false,
+      "binary_match": true,
+      "exact_3class_match": true,
+      "risk_score": 14,
+      "rules_score": 12,
+      "rules_classification": "Potentially Genuine",
+      "ml_probability": 0.0582,
+      "ml_score": 6,
+      "ml_top_terms": [
+        "maintenance",
+        "needed",
+        "apply"
+      ],
+      "analysis_engine": "hybrid",
+      "model_version": "emscad-tfidf-v1.0",
+      "ml_skip_reason": null,
+      "flagged_keywords": [],
+      "warning_titles": [],
+      "explanation": "Incomplete posting missing website and salary range, with a corporate-style email and zero scam indicators \u2014 should stay Potentially Genuine."
+    },
+    {
+      "id": "IN-03",
+      "category": "genuine_incomplete_postings",
+      "source_type": "text",
+      "expected_classification": "Potentially Genuine",
+      "predicted_classification": "Potentially Genuine",
+      "expected_risky": false,
+      "predicted_risky": false,
+      "binary_match": true,
+      "exact_3class_match": true,
+      "risk_score": 12,
+      "rules_score": 7,
+      "rules_classification": "Potentially Genuine",
+      "ml_probability": 0.1324,
+      "ml_score": 13,
+      "ml_top_terms": [
+        "resolutions",
+        "laptop",
+        "requirements"
+      ],
+      "analysis_engine": "hybrid",
+      "model_version": "emscad-tfidf-v1.0",
+      "ml_skip_reason": null,
+      "flagged_keywords": [],
+      "warning_titles": [
+        "Ambiguous Salary Format"
+      ],
+      "explanation": "Genuine posting with bare numeric salary (ambiguous currency/period) and otherwise clean corporate metadata \u2014 should remain Potentially Genuine."
+    },
+    {
+      "id": "IN-04",
+      "category": "genuine_incomplete_postings",
+      "source_type": "text",
+      "expected_classification": "Potentially Genuine",
+      "predicted_classification": "Potentially Genuine",
+      "expected_risky": false,
+      "predicted_risky": false,
+      "binary_match": true,
+      "exact_3class_match": true,
+      "risk_score": 17,
+      "rules_score": 5,
+      "rules_classification": "Potentially Genuine",
+      "ml_probability": 0.2693,
+      "ml_score": 27,
+      "ml_top_terms": [
+        "assistant",
+        "assist",
+        "hours"
+      ],
+      "analysis_engine": "hybrid",
+      "model_version": "emscad-tfidf-v1.0",
+      "ml_skip_reason": null,
+      "flagged_keywords": [],
+      "warning_titles": [],
+      "explanation": "Concise genuine posting omitting salary and detailed experience requirements \u2014 incomplete info must not be treated as fraud."
+    },
+    {
+      "id": "HR-01",
+      "category": "high_risk_corroborated",
+      "source_type": "text",
+      "expected_classification": "High Risk",
+      "predicted_classification": "High Risk",
+      "expected_risky": true,
+      "predicted_risky": true,
+      "binary_match": true,
+      "exact_3class_match": true,
+      "risk_score": 93,
+      "rules_score": 94,
+      "rules_classification": "High Risk",
+      "ml_probability": 0.8384,
+      "ml_score": 84,
+      "ml_top_terms": [
+        "link",
+        "assistant",
+        "income"
+      ],
+      "analysis_engine": "hybrid",
+      "model_version": "emscad-tfidf-v1.0",
+      "ml_skip_reason": null,
+      "flagged_keywords": [
+        "registration fee",
+        "security deposit",
+        "deposit",
+        "guaranteed income",
+        "no experience required",
+        "telegram",
+        "immediate hiring",
+        "easy money"
+      ],
+      "warning_titles": [
+        "Upfront Payment / Financial Red Flag",
+        "Unrealistic Salary Claim",
+        "Free Consumer Email Domain",
+        "Suspicious URL Characteristics",
+        "Off-Platform Communication Channel",
+        "ML Model Score Advisory"
+      ],
+      "explanation": "Multi-channel corroborated High Risk scam: fees, daily rate, Telegram, URL shortener, .click TLD, and free Gmail."
+    },
+    {
+      "id": "HR-02",
+      "category": "high_risk_corroborated",
+      "source_type": "text",
+      "expected_classification": "High Risk",
+      "predicted_classification": "High Risk",
+      "expected_risky": true,
+      "predicted_risky": true,
+      "binary_match": true,
+      "exact_3class_match": true,
+      "risk_score": 98,
+      "rules_score": 98,
+      "rules_classification": "High Risk",
+      "ml_probability": 0.1807,
+      "ml_score": 18,
+      "ml_top_terms": [
+        "earning",
+        "merchandise",
+        "guaranteed"
+      ],
+      "analysis_engine": "hybrid",
+      "model_version": "emscad-tfidf-v1.0",
+      "ml_skip_reason": null,
+      "flagged_keywords": [
+        "guaranteed salary",
+        "wire transfer",
+        "cashier check",
+        "unlimited earning",
+        "forward parcels"
+      ],
+      "warning_titles": [
+        "Upfront Payment / Financial Red Flag",
+        "Unrealistic Salary Claim",
+        "Free Consumer Email Domain",
+        "Suspicious URL Characteristics"
+      ],
+      "explanation": "Multi-signal check fraud and reshipping mule scam corroborated by raw-IP HTTP link, $300/day rate, and free Yahoo email."
+    },
+    {
+      "id": "HR-03",
+      "category": "high_risk_corroborated",
+      "source_type": "text",
+      "expected_classification": "High Risk",
+      "predicted_classification": "High Risk",
+      "expected_risky": true,
+      "predicted_risky": true,
+      "binary_match": true,
+      "exact_3class_match": true,
+      "risk_score": 87,
+      "rules_score": 83,
+      "rules_classification": "High Risk",
+      "ml_probability": 0.5072,
+      "ml_score": 51,
+      "ml_top_terms": [
+        "clerk",
+        "payroll",
+        "65"
+      ],
+      "analysis_engine": "hybrid",
+      "model_version": "emscad-tfidf-v1.0",
+      "ml_skip_reason": null,
+      "flagged_keywords": [
+        "processing fee",
+        "whatsapp",
+        "urgent",
+        "id photo",
+        "bank account",
+        "social security"
+      ],
+      "warning_titles": [
+        "Upfront Payment / Financial Red Flag",
+        "Free Consumer Email Domain",
+        "Suspicious URL Characteristics",
+        "Application Link and Website Domain Mismatch",
+        "Off-Platform Communication Channel",
+        "ML Model Score Advisory"
+      ],
+      "explanation": "Identity theft + financial demand corroborated by WhatsApp, free Hotmail, mismatched .click portal, and inflated entry hourly claim."
+    },
+    {
+      "id": "HR-04",
+      "category": "high_risk_corroborated",
+      "source_type": "text",
+      "expected_classification": "High Risk",
+      "predicted_classification": "High Risk",
+      "expected_risky": true,
+      "predicted_risky": true,
+      "binary_match": true,
+      "exact_3class_match": true,
+      "risk_score": 94,
+      "rules_score": 94,
+      "rules_classification": "High Risk",
+      "ml_probability": 0.8258,
+      "ml_score": 83,
+      "ml_top_terms": [
+        "data entry",
+        "entry",
+        "earn"
+      ],
+      "analysis_engine": "hybrid",
+      "model_version": "emscad-tfidf-v1.0",
+      "ml_skip_reason": null,
+      "flagged_keywords": [
+        "activation fee",
+        "deposit",
+        "crypto wallet",
+        "usdt",
+        "telegram",
+        "immediate joining",
+        "unlimited income"
+      ],
+      "warning_titles": [
+        "Upfront Payment / Financial Red Flag",
+        "Unrealistic Salary Claim",
+        "Free Consumer Email Domain",
+        "Suspicious URL Characteristics",
+        "Application Link and Website Domain Mismatch",
+        "Off-Platform Communication Channel",
+        "ML Model Score Advisory"
+      ],
+      "explanation": "Corroborated crypto task scam combining wallet/USDT/activation fee/deposit, Telegram, mismatched .online link, ProtonMail, and $50/hr data entry."
+    }
+  ]
+}

@@ -14,9 +14,10 @@ import {
 import BrandLogo from '../components/BrandLogo';
 import GoogleSignInButton from '../components/GoogleSignInButton';
 import { useAuth } from '../context/AuthContext';
+import { getSafeRedirectPath } from '../utils/safeRedirect';
 
 export default function LoginPage() {
-  const { login, googleLogin } = useAuth();
+  const { login, googleLogin, sessionNotice, clearSessionNotice } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -43,8 +44,8 @@ export default function LoginPage() {
         replace: true,
         state: { mode: analyzeMode, prefill: analyzePrefill },
       });
-    } else if (intendedPath && intendedPath !== '/admin') {
-      navigate(intendedPath, { replace: true });
+    } else if (intendedPath) {
+      navigate(getSafeRedirectPath(intendedPath), { replace: true });
     } else {
       navigate('/dashboard', { replace: true });
     }
@@ -155,6 +156,13 @@ export default function LoginPage() {
             Access your job scan history, alerts, and detection console.
           </p>
 
+          {sessionNotice && !infoMessage && (
+            <div className="mt-5 flex items-center gap-2 rounded-lg border border-[#FDE68A] bg-[#FFFBEB] px-4 py-3 text-sm font-medium text-[#B45309]">
+              <AlertCircle className="h-4 w-4 shrink-0" />
+              <span>{sessionNotice}</span>
+            </div>
+          )}
+
           {infoMessage && (
             <div className="mt-5 flex items-center gap-2 rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] px-4 py-3 text-sm font-medium text-[#047857]">
               <CheckCircle2 className="h-4 w-4 shrink-0" />
@@ -185,6 +193,7 @@ export default function LoginPage() {
                     setEmail(e.target.value);
                     setErrors((prev) => ({ ...prev, email: '' }));
                     setServerError('');
+                    if (sessionNotice) clearSessionNotice();
                   }}
                   placeholder="you@example.com"
                   className={`input-field pl-10 ${errors.email ? 'border-[#EF4444] focus:border-[#EF4444] focus:ring-[#EF4444]/20' : ''}`}

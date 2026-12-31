@@ -1,0 +1,1192 @@
+{
+  "milestone": "Phase 6J-4",
+  "title": "Hybrid ML + Rules Scoring Improvement Audit",
+  "generated_at": "2026-12-30T10:45:34.343709+00:00",
+  "dataset": {
+    "version": "emscad-v2-cand-1.0.0",
+    "candidate_csv_sha256": "5FB3712034BC7870B448D5CCB80462FC20DD00150F8FF5A66E53C7889B5AAB35"
+  },
+  "phase6b_synthetic": {
+    "H0_current_v1_baseline": {
+      "is_synthetic_diagnostic": true,
+      "total": 39,
+      "precision": 0.9048,
+      "recall": 0.8636,
+      "f1": 0.8837,
+      "pr_auc": 0.9768,
+      "fp": 2,
+      "fn": 3,
+      "fp_ids": [
+        "AD-01",
+        "AD-02"
+      ],
+      "fn_ids": [
+        "WT-03",
+        "RF-04",
+        "EW-01"
+      ],
+      "exact_3class": "31/39",
+      "exact_3class_rate": 0.7949,
+      "latency_p50_ms": 4.306,
+      "latency_p95_ms": 6.336,
+      "by_category": {
+        "whatsapp_telegram_scams": {
+          "total": 5,
+          "fp": 0,
+          "fn": 1,
+          "exact3": 4
+        },
+        "crypto_task_scams": {
+          "total": 4,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 4
+        },
+        "registration_training_fee_scams": {
+          "total": 4,
+          "fp": 0,
+          "fn": 1,
+          "exact3": 2
+        },
+        "genuine_admin_data_entry": {
+          "total": 4,
+          "fp": 2,
+          "fn": 0,
+          "exact3": 2
+        },
+        "genuine_payment_disclaimers": {
+          "total": 4,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 4
+        },
+        "suspicious_email_website_combos": {
+          "total": 4,
+          "fp": 0,
+          "fn": 1,
+          "exact3": 2
+        },
+        "url_metadata_suspicious": {
+          "total": 6,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 5
+        },
+        "genuine_incomplete_postings": {
+          "total": 4,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 4
+        },
+        "high_risk_corroborated": {
+          "total": 4,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 4
+        }
+      }
+    },
+    "H1_strong_evidence_floor": {
+      "is_synthetic_diagnostic": true,
+      "total": 39,
+      "precision": 0.913,
+      "recall": 0.9545,
+      "f1": 0.9333,
+      "pr_auc": 0.9816,
+      "fp": 2,
+      "fn": 1,
+      "fp_ids": [
+        "AD-01",
+        "AD-02"
+      ],
+      "fn_ids": [
+        "WT-03"
+      ],
+      "exact_3class": "33/39",
+      "exact_3class_rate": 0.8462,
+      "latency_p50_ms": 3.965,
+      "latency_p95_ms": 6.974,
+      "by_category": {
+        "whatsapp_telegram_scams": {
+          "total": 5,
+          "fp": 0,
+          "fn": 1,
+          "exact3": 4
+        },
+        "crypto_task_scams": {
+          "total": 4,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 4
+        },
+        "registration_training_fee_scams": {
+          "total": 4,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 3
+        },
+        "genuine_admin_data_entry": {
+          "total": 4,
+          "fp": 2,
+          "fn": 0,
+          "exact3": 2
+        },
+        "genuine_payment_disclaimers": {
+          "total": 4,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 4
+        },
+        "suspicious_email_website_combos": {
+          "total": 4,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 3
+        },
+        "url_metadata_suspicious": {
+          "total": 6,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 5
+        },
+        "genuine_incomplete_postings": {
+          "total": 4,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 4
+        },
+        "high_risk_corroborated": {
+          "total": 4,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 4
+        }
+      }
+    },
+    "H2_duplicate_signal_suppression": {
+      "is_synthetic_diagnostic": true,
+      "total": 39,
+      "precision": 0.9048,
+      "recall": 0.8636,
+      "f1": 0.8837,
+      "pr_auc": 0.9725,
+      "fp": 2,
+      "fn": 3,
+      "fp_ids": [
+        "AD-01",
+        "AD-02"
+      ],
+      "fn_ids": [
+        "WT-03",
+        "RF-04",
+        "EW-01"
+      ],
+      "exact_3class": "30/39",
+      "exact_3class_rate": 0.7692,
+      "latency_p50_ms": 3.545,
+      "latency_p95_ms": 5.522,
+      "by_category": {
+        "whatsapp_telegram_scams": {
+          "total": 5,
+          "fp": 0,
+          "fn": 1,
+          "exact3": 4
+        },
+        "crypto_task_scams": {
+          "total": 4,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 4
+        },
+        "registration_training_fee_scams": {
+          "total": 4,
+          "fp": 0,
+          "fn": 1,
+          "exact3": 1
+        },
+        "genuine_admin_data_entry": {
+          "total": 4,
+          "fp": 2,
+          "fn": 0,
+          "exact3": 2
+        },
+        "genuine_payment_disclaimers": {
+          "total": 4,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 4
+        },
+        "suspicious_email_website_combos": {
+          "total": 4,
+          "fp": 0,
+          "fn": 1,
+          "exact3": 2
+        },
+        "url_metadata_suspicious": {
+          "total": 6,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 5
+        },
+        "genuine_incomplete_postings": {
+          "total": 4,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 4
+        },
+        "high_risk_corroborated": {
+          "total": 4,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 4
+        }
+      }
+    },
+    "H3_weak_vs_strong_ml_guard": {
+      "is_synthetic_diagnostic": true,
+      "total": 39,
+      "precision": 0.95,
+      "recall": 0.8636,
+      "f1": 0.9048,
+      "pr_auc": 0.9835,
+      "fp": 1,
+      "fn": 3,
+      "fp_ids": [
+        "AD-02"
+      ],
+      "fn_ids": [
+        "WT-03",
+        "RF-04",
+        "EW-01"
+      ],
+      "exact_3class": "32/39",
+      "exact_3class_rate": 0.8205,
+      "latency_p50_ms": 3.541,
+      "latency_p95_ms": 5.176,
+      "by_category": {
+        "whatsapp_telegram_scams": {
+          "total": 5,
+          "fp": 0,
+          "fn": 1,
+          "exact3": 4
+        },
+        "crypto_task_scams": {
+          "total": 4,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 4
+        },
+        "registration_training_fee_scams": {
+          "total": 4,
+          "fp": 0,
+          "fn": 1,
+          "exact3": 2
+        },
+        "genuine_admin_data_entry": {
+          "total": 4,
+          "fp": 1,
+          "fn": 0,
+          "exact3": 3
+        },
+        "genuine_payment_disclaimers": {
+          "total": 4,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 4
+        },
+        "suspicious_email_website_combos": {
+          "total": 4,
+          "fp": 0,
+          "fn": 1,
+          "exact3": 2
+        },
+        "url_metadata_suspicious": {
+          "total": 6,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 5
+        },
+        "genuine_incomplete_postings": {
+          "total": 4,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 4
+        },
+        "high_risk_corroborated": {
+          "total": 4,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 4
+        }
+      }
+    },
+    "H4_confidence_aware_blend": {
+      "is_synthetic_diagnostic": true,
+      "total": 39,
+      "precision": 1.0,
+      "recall": 0.8636,
+      "f1": 0.9268,
+      "pr_auc": 0.993,
+      "fp": 0,
+      "fn": 3,
+      "fp_ids": [],
+      "fn_ids": [
+        "WT-03",
+        "RF-04",
+        "EW-01"
+      ],
+      "exact_3class": "33/39",
+      "exact_3class_rate": 0.8462,
+      "latency_p50_ms": 3.143,
+      "latency_p95_ms": 5.103,
+      "by_category": {
+        "whatsapp_telegram_scams": {
+          "total": 5,
+          "fp": 0,
+          "fn": 1,
+          "exact3": 4
+        },
+        "crypto_task_scams": {
+          "total": 4,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 4
+        },
+        "registration_training_fee_scams": {
+          "total": 4,
+          "fp": 0,
+          "fn": 1,
+          "exact3": 2
+        },
+        "genuine_admin_data_entry": {
+          "total": 4,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 4
+        },
+        "genuine_payment_disclaimers": {
+          "total": 4,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 4
+        },
+        "suspicious_email_website_combos": {
+          "total": 4,
+          "fp": 0,
+          "fn": 1,
+          "exact3": 2
+        },
+        "url_metadata_suspicious": {
+          "total": 6,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 5
+        },
+        "genuine_incomplete_postings": {
+          "total": 4,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 4
+        },
+        "high_risk_corroborated": {
+          "total": 4,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 4
+        }
+      }
+    },
+    "H5_missing_signal_neutral": {
+      "is_synthetic_diagnostic": true,
+      "total": 39,
+      "precision": 0.9048,
+      "recall": 0.8636,
+      "f1": 0.8837,
+      "pr_auc": 0.9743,
+      "fp": 2,
+      "fn": 3,
+      "fp_ids": [
+        "AD-01",
+        "AD-02"
+      ],
+      "fn_ids": [
+        "WT-03",
+        "RF-04",
+        "EW-01"
+      ],
+      "exact_3class": "31/39",
+      "exact_3class_rate": 0.7949,
+      "latency_p50_ms": 3.212,
+      "latency_p95_ms": 4.827,
+      "by_category": {
+        "whatsapp_telegram_scams": {
+          "total": 5,
+          "fp": 0,
+          "fn": 1,
+          "exact3": 4
+        },
+        "crypto_task_scams": {
+          "total": 4,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 4
+        },
+        "registration_training_fee_scams": {
+          "total": 4,
+          "fp": 0,
+          "fn": 1,
+          "exact3": 2
+        },
+        "genuine_admin_data_entry": {
+          "total": 4,
+          "fp": 2,
+          "fn": 0,
+          "exact3": 2
+        },
+        "genuine_payment_disclaimers": {
+          "total": 4,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 4
+        },
+        "suspicious_email_website_combos": {
+          "total": 4,
+          "fp": 0,
+          "fn": 1,
+          "exact3": 2
+        },
+        "url_metadata_suspicious": {
+          "total": 6,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 5
+        },
+        "genuine_incomplete_postings": {
+          "total": 4,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 4
+        },
+        "high_risk_corroborated": {
+          "total": 4,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 4
+        }
+      }
+    },
+    "H6_combined_h1_h2_h3": {
+      "is_synthetic_diagnostic": true,
+      "total": 39,
+      "precision": 0.9545,
+      "recall": 0.9545,
+      "f1": 0.9545,
+      "pr_auc": 0.9921,
+      "fp": 1,
+      "fn": 1,
+      "fp_ids": [
+        "AD-02"
+      ],
+      "fn_ids": [
+        "WT-03"
+      ],
+      "exact_3class": "33/39",
+      "exact_3class_rate": 0.8462,
+      "latency_p50_ms": 2.805,
+      "latency_p95_ms": 4.752,
+      "by_category": {
+        "whatsapp_telegram_scams": {
+          "total": 5,
+          "fp": 0,
+          "fn": 1,
+          "exact3": 4
+        },
+        "crypto_task_scams": {
+          "total": 4,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 4
+        },
+        "registration_training_fee_scams": {
+          "total": 4,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 2
+        },
+        "genuine_admin_data_entry": {
+          "total": 4,
+          "fp": 1,
+          "fn": 0,
+          "exact3": 3
+        },
+        "genuine_payment_disclaimers": {
+          "total": 4,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 4
+        },
+        "suspicious_email_website_combos": {
+          "total": 4,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 3
+        },
+        "url_metadata_suspicious": {
+          "total": 6,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 5
+        },
+        "genuine_incomplete_postings": {
+          "total": 4,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 4
+        },
+        "high_risk_corroborated": {
+          "total": 4,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 4
+        }
+      }
+    }
+  },
+  "phase6f_modern_synthetic": {
+    "H0_current_v1_baseline": {
+      "is_synthetic_diagnostic": true,
+      "total": 27,
+      "precision": 1.0,
+      "recall": 0.8125,
+      "f1": 0.8966,
+      "pr_auc": 0.9901,
+      "fp": 0,
+      "fn": 3,
+      "fp_ids": [],
+      "fn_ids": [
+        "M2-RA-02",
+        "M2-MA-02",
+        "M2-ID-02"
+      ],
+      "exact_3class": "18/27",
+      "exact_3class_rate": 0.6667,
+      "latency_p50_ms": 3.633,
+      "latency_p95_ms": 4.178,
+      "by_category": {
+        "fake_recruitment_agencies": {
+          "total": 3,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 2
+        },
+        "registration_application_fee_demands": {
+          "total": 3,
+          "fp": 0,
+          "fn": 1,
+          "exact3": 1
+        },
+        "training_placement_fee_scams": {
+          "total": 3,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 2
+        },
+        "fake_remote_work_opportunities": {
+          "total": 3,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 3
+        },
+        "messaging_app_recruitment_scams": {
+          "total": 3,
+          "fp": 0,
+          "fn": 1,
+          "exact3": 2
+        },
+        "crypto_payment_job_scams": {
+          "total": 3,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 3
+        },
+        "identity_document_harvesting": {
+          "total": 3,
+          "fp": 0,
+          "fn": 1,
+          "exact3": 1
+        },
+        "fake_interview_offer_letters": {
+          "total": 3,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 1
+        },
+        "genuine_unusual_legitimate_wording": {
+          "total": 3,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 3
+        }
+      }
+    },
+    "H1_strong_evidence_floor": {
+      "is_synthetic_diagnostic": true,
+      "total": 27,
+      "precision": 1.0,
+      "recall": 0.9375,
+      "f1": 0.9677,
+      "pr_auc": 1.0,
+      "fp": 0,
+      "fn": 1,
+      "fp_ids": [],
+      "fn_ids": [
+        "M2-MA-02"
+      ],
+      "exact_3class": "20/27",
+      "exact_3class_rate": 0.7407,
+      "latency_p50_ms": 3.408,
+      "latency_p95_ms": 4.354,
+      "by_category": {
+        "fake_recruitment_agencies": {
+          "total": 3,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 2
+        },
+        "registration_application_fee_demands": {
+          "total": 3,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 2
+        },
+        "training_placement_fee_scams": {
+          "total": 3,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 2
+        },
+        "fake_remote_work_opportunities": {
+          "total": 3,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 3
+        },
+        "messaging_app_recruitment_scams": {
+          "total": 3,
+          "fp": 0,
+          "fn": 1,
+          "exact3": 2
+        },
+        "crypto_payment_job_scams": {
+          "total": 3,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 3
+        },
+        "identity_document_harvesting": {
+          "total": 3,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 2
+        },
+        "fake_interview_offer_letters": {
+          "total": 3,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 1
+        },
+        "genuine_unusual_legitimate_wording": {
+          "total": 3,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 3
+        }
+      }
+    },
+    "H2_duplicate_signal_suppression": {
+      "is_synthetic_diagnostic": true,
+      "total": 27,
+      "precision": 1.0,
+      "recall": 0.75,
+      "f1": 0.8571,
+      "pr_auc": 0.9901,
+      "fp": 0,
+      "fn": 4,
+      "fp_ids": [],
+      "fn_ids": [
+        "M2-FR-02",
+        "M2-RA-02",
+        "M2-MA-02",
+        "M2-ID-02"
+      ],
+      "exact_3class": "16/27",
+      "exact_3class_rate": 0.5926,
+      "latency_p50_ms": 3.469,
+      "latency_p95_ms": 4.415,
+      "by_category": {
+        "fake_recruitment_agencies": {
+          "total": 3,
+          "fp": 0,
+          "fn": 1,
+          "exact3": 1
+        },
+        "registration_application_fee_demands": {
+          "total": 3,
+          "fp": 0,
+          "fn": 1,
+          "exact3": 1
+        },
+        "training_placement_fee_scams": {
+          "total": 3,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 2
+        },
+        "fake_remote_work_opportunities": {
+          "total": 3,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 2
+        },
+        "messaging_app_recruitment_scams": {
+          "total": 3,
+          "fp": 0,
+          "fn": 1,
+          "exact3": 2
+        },
+        "crypto_payment_job_scams": {
+          "total": 3,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 3
+        },
+        "identity_document_harvesting": {
+          "total": 3,
+          "fp": 0,
+          "fn": 1,
+          "exact3": 1
+        },
+        "fake_interview_offer_letters": {
+          "total": 3,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 1
+        },
+        "genuine_unusual_legitimate_wording": {
+          "total": 3,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 3
+        }
+      }
+    },
+    "H3_weak_vs_strong_ml_guard": {
+      "is_synthetic_diagnostic": true,
+      "total": 27,
+      "precision": 1.0,
+      "recall": 0.8125,
+      "f1": 0.8966,
+      "pr_auc": 0.9901,
+      "fp": 0,
+      "fn": 3,
+      "fp_ids": [],
+      "fn_ids": [
+        "M2-RA-02",
+        "M2-MA-02",
+        "M2-ID-02"
+      ],
+      "exact_3class": "18/27",
+      "exact_3class_rate": 0.6667,
+      "latency_p50_ms": 3.416,
+      "latency_p95_ms": 4.467,
+      "by_category": {
+        "fake_recruitment_agencies": {
+          "total": 3,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 2
+        },
+        "registration_application_fee_demands": {
+          "total": 3,
+          "fp": 0,
+          "fn": 1,
+          "exact3": 1
+        },
+        "training_placement_fee_scams": {
+          "total": 3,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 2
+        },
+        "fake_remote_work_opportunities": {
+          "total": 3,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 3
+        },
+        "messaging_app_recruitment_scams": {
+          "total": 3,
+          "fp": 0,
+          "fn": 1,
+          "exact3": 2
+        },
+        "crypto_payment_job_scams": {
+          "total": 3,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 3
+        },
+        "identity_document_harvesting": {
+          "total": 3,
+          "fp": 0,
+          "fn": 1,
+          "exact3": 1
+        },
+        "fake_interview_offer_letters": {
+          "total": 3,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 1
+        },
+        "genuine_unusual_legitimate_wording": {
+          "total": 3,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 3
+        }
+      }
+    },
+    "H4_confidence_aware_blend": {
+      "is_synthetic_diagnostic": true,
+      "total": 27,
+      "precision": 1.0,
+      "recall": 0.8125,
+      "f1": 0.8966,
+      "pr_auc": 0.9901,
+      "fp": 0,
+      "fn": 3,
+      "fp_ids": [],
+      "fn_ids": [
+        "M2-RA-02",
+        "M2-MA-02",
+        "M2-ID-02"
+      ],
+      "exact_3class": "18/27",
+      "exact_3class_rate": 0.6667,
+      "latency_p50_ms": 3.385,
+      "latency_p95_ms": 4.87,
+      "by_category": {
+        "fake_recruitment_agencies": {
+          "total": 3,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 2
+        },
+        "registration_application_fee_demands": {
+          "total": 3,
+          "fp": 0,
+          "fn": 1,
+          "exact3": 1
+        },
+        "training_placement_fee_scams": {
+          "total": 3,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 2
+        },
+        "fake_remote_work_opportunities": {
+          "total": 3,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 3
+        },
+        "messaging_app_recruitment_scams": {
+          "total": 3,
+          "fp": 0,
+          "fn": 1,
+          "exact3": 2
+        },
+        "crypto_payment_job_scams": {
+          "total": 3,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 3
+        },
+        "identity_document_harvesting": {
+          "total": 3,
+          "fp": 0,
+          "fn": 1,
+          "exact3": 1
+        },
+        "fake_interview_offer_letters": {
+          "total": 3,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 1
+        },
+        "genuine_unusual_legitimate_wording": {
+          "total": 3,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 3
+        }
+      }
+    },
+    "H5_missing_signal_neutral": {
+      "is_synthetic_diagnostic": true,
+      "total": 27,
+      "precision": 1.0,
+      "recall": 0.8125,
+      "f1": 0.8966,
+      "pr_auc": 0.9931,
+      "fp": 0,
+      "fn": 3,
+      "fp_ids": [],
+      "fn_ids": [
+        "M2-RA-02",
+        "M2-MA-02",
+        "M2-ID-02"
+      ],
+      "exact_3class": "18/27",
+      "exact_3class_rate": 0.6667,
+      "latency_p50_ms": 2.717,
+      "latency_p95_ms": 3.647,
+      "by_category": {
+        "fake_recruitment_agencies": {
+          "total": 3,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 2
+        },
+        "registration_application_fee_demands": {
+          "total": 3,
+          "fp": 0,
+          "fn": 1,
+          "exact3": 1
+        },
+        "training_placement_fee_scams": {
+          "total": 3,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 2
+        },
+        "fake_remote_work_opportunities": {
+          "total": 3,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 3
+        },
+        "messaging_app_recruitment_scams": {
+          "total": 3,
+          "fp": 0,
+          "fn": 1,
+          "exact3": 2
+        },
+        "crypto_payment_job_scams": {
+          "total": 3,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 3
+        },
+        "identity_document_harvesting": {
+          "total": 3,
+          "fp": 0,
+          "fn": 1,
+          "exact3": 1
+        },
+        "fake_interview_offer_letters": {
+          "total": 3,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 1
+        },
+        "genuine_unusual_legitimate_wording": {
+          "total": 3,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 3
+        }
+      }
+    },
+    "H6_combined_h1_h2_h3": {
+      "is_synthetic_diagnostic": true,
+      "total": 27,
+      "precision": 1.0,
+      "recall": 0.875,
+      "f1": 0.9333,
+      "pr_auc": 1.0,
+      "fp": 0,
+      "fn": 2,
+      "fp_ids": [],
+      "fn_ids": [
+        "M2-FR-02",
+        "M2-MA-02"
+      ],
+      "exact_3class": "18/27",
+      "exact_3class_rate": 0.6667,
+      "latency_p50_ms": 2.886,
+      "latency_p95_ms": 4.136,
+      "by_category": {
+        "fake_recruitment_agencies": {
+          "total": 3,
+          "fp": 0,
+          "fn": 1,
+          "exact3": 1
+        },
+        "registration_application_fee_demands": {
+          "total": 3,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 2
+        },
+        "training_placement_fee_scams": {
+          "total": 3,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 2
+        },
+        "fake_remote_work_opportunities": {
+          "total": 3,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 2
+        },
+        "messaging_app_recruitment_scams": {
+          "total": 3,
+          "fp": 0,
+          "fn": 1,
+          "exact3": 2
+        },
+        "crypto_payment_job_scams": {
+          "total": 3,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 3
+        },
+        "identity_document_harvesting": {
+          "total": 3,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 2
+        },
+        "fake_interview_offer_letters": {
+          "total": 3,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 1
+        },
+        "genuine_unusual_legitimate_wording": {
+          "total": 3,
+          "fp": 0,
+          "fn": 0,
+          "exact3": 3
+        }
+      }
+    }
+  },
+  "emscad_validation_text_only": {
+    "H0_current_v1_baseline": {
+      "total": 1572,
+      "metadata_available": false,
+      "precision": 0.7222,
+      "recall": 0.5493,
+      "f1": 0.624,
+      "pr_auc": 0.7206,
+      "fp": 15,
+      "fn": 32
+    },
+    "H1_strong_evidence_floor": {
+      "total": 1572,
+      "metadata_available": false,
+      "precision": 0.7091,
+      "recall": 0.5493,
+      "f1": 0.619,
+      "pr_auc": 0.7187,
+      "fp": 16,
+      "fn": 32
+    },
+    "H2_duplicate_signal_suppression": {
+      "total": 1572,
+      "metadata_available": false,
+      "precision": 0.7222,
+      "recall": 0.5493,
+      "f1": 0.624,
+      "pr_auc": 0.7206,
+      "fp": 15,
+      "fn": 32
+    },
+    "H3_weak_vs_strong_ml_guard": {
+      "total": 1572,
+      "metadata_available": false,
+      "precision": 0.7222,
+      "recall": 0.5493,
+      "f1": 0.624,
+      "pr_auc": 0.7206,
+      "fp": 15,
+      "fn": 32
+    },
+    "H4_confidence_aware_blend": {
+      "total": 1572,
+      "metadata_available": false,
+      "precision": 0.9615,
+      "recall": 0.3521,
+      "f1": 0.5155,
+      "pr_auc": 0.6356,
+      "fp": 1,
+      "fn": 46
+    },
+    "H5_missing_signal_neutral": {
+      "total": 1572,
+      "metadata_available": false,
+      "precision": 0.8537,
+      "recall": 0.493,
+      "f1": 0.625,
+      "pr_auc": 0.72,
+      "fp": 6,
+      "fn": 36
+    },
+    "H6_combined_h1_h2_h3": {
+      "total": 1572,
+      "metadata_available": false,
+      "precision": 0.7091,
+      "recall": 0.5493,
+      "f1": 0.619,
+      "pr_auc": 0.7187,
+      "fp": 16,
+      "fn": 32
+    }
+  },
+  "emscad_test_text_only_post_selection": {
+    "H0_current_v1_baseline": {
+      "total": 1572,
+      "metadata_available": false,
+      "precision": 0.6852,
+      "recall": 0.5139,
+      "f1": 0.5873,
+      "pr_auc": 0.6471,
+      "fp": 17,
+      "fn": 35
+    },
+    "H6_combined_h1_h2_h3": {
+      "total": 1572,
+      "metadata_available": false,
+      "precision": 0.6379,
+      "recall": 0.5139,
+      "f1": 0.5692,
+      "pr_auc": 0.6399,
+      "fp": 21,
+      "fn": 35
+    }
+  },
+  "candidate_decision": {
+    "decision": "RETAIN_EXISTING_HYBRID_SCORING",
+    "activated_in_production": false,
+    "h6_vs_h0_phase6b_f1_delta": 0.0708,
+    "h6_vs_h0_phase6f_f1_delta": 0.0367,
+    "h6_vs_h0_emscad_val_f1_delta": -0.005,
+    "rationale": "H6 vs H0: Phase 6B F1 0.8837->0.9545, Phase 6F F1 0.8966->0.9333, EMSCAD val F1 0.6240->0.6190 (FP 15->16). Results across synthetic suites and EMSCAD validation are mixed/inconclusive; retain existing hybrid scoring without modification."
+  },
+  "production_unchanged": true,
+  "v1_v2_artifacts_unchanged": true,
+  "existing_benchmarks_unchanged": true
+}

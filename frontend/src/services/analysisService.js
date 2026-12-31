@@ -21,6 +21,8 @@ export function normalizeAnalysis(raw) {
     website: raw.website || raw.job_url || 'Not provided',
     contactEmail: raw.contact_email || 'Not provided',
     salaryRange: raw.salary_range || 'Not disclosed',
+    requiredSkills: raw.required_skills || null,
+    experience: raw.experience || null,
     applicationLink: raw.application_link || raw.job_url || 'Not provided',
     jobUrl: raw.job_url || null,
     jobDescription: raw.job_description || '',

@@ -1,0 +1,362 @@
+{
+  "generated_at": "2026-12-30T09:05:26.336681+00:00",
+  "milestone": "Phase 6F",
+  "local_dataset_audit": {
+    "only_local_csv": "backend/ml/dataset/job_postings_train.csv",
+    "local_raw_rows": 12000,
+    "local_dedup_rows": 11005,
+    "remaining_5880_emscad_locally_available": false,
+    "candidate_dataset_created": false,
+    "reason": "Remaining ~5,880 EMSCAD records are not present locally; per Phase 6F instructions, no replacement data was downloaded."
+  },
+  "benchmark_qc": {
+    "benchmark_file": "modern_scam_benchmark_v2_cases.json",
+    "scored_cases": 27,
+    "uncertain_ambiguous_cases": 3,
+    "duplicate_ids": [],
+    "validation_errors": [],
+    "label_mismatches": [],
+    "uncertain_properly_segregated": true,
+    "exact_duplicates_internal": 0,
+    "exact_overlap_phase6b": 0,
+    "exact_overlap_emscad": 0,
+    "near_duplicates_internal": [],
+    "near_duplicates_vs_phase6b": [],
+    "near_duplicates_vs_emscad": 0,
+    "max_tfidf_cosine_vs_emscad": 0.5026,
+    "missing_categories": [],
+    "category_counts": {
+      "fake_recruitment_agencies": {
+        "total": 3,
+        "scam": 2,
+        "genuine": 1
+      },
+      "registration_application_fee_demands": {
+        "total": 3,
+        "scam": 2,
+        "genuine": 1
+      },
+      "training_placement_fee_scams": {
+        "total": 3,
+        "scam": 2,
+        "genuine": 1
+      },
+      "fake_remote_work_opportunities": {
+        "total": 3,
+        "scam": 2,
+        "genuine": 1
+      },
+      "messaging_app_recruitment_scams": {
+        "total": 3,
+        "scam": 2,
+        "genuine": 1
+      },
+      "crypto_payment_job_scams": {
+        "total": 3,
+        "scam": 2,
+        "genuine": 1
+      },
+      "identity_document_harvesting": {
+        "total": 3,
+        "scam": 2,
+        "genuine": 1
+      },
+      "fake_interview_offer_letters": {
+        "total": 3,
+        "scam": 2,
+        "genuine": 1
+      },
+      "genuine_unusual_legitimate_wording": {
+        "total": 3,
+        "scam": 0,
+        "genuine": 3
+      }
+    },
+    "genuine_count": 11,
+    "scam_count": 16
+  },
+  "v1_diagnostic_baseline": {
+    "note": "Synthetic diagnostic results only \u2014 NOT real-world production accuracy.",
+    "binary_accuracy": 0.8889,
+    "binary_precision": 1.0,
+    "binary_recall": 0.8125,
+    "binary_f1": 0.8966,
+    "tn": 11,
+    "fp": 0,
+    "fn": 3,
+    "tp": 13,
+    "exact_3class_matches": 18,
+    "per_case": [
+      {
+        "id": "M2-FR-01",
+        "category": "fake_recruitment_agencies",
+        "expected": "High Risk",
+        "predicted": "Suspicious",
+        "risk_score": 59,
+        "rules_score": 57,
+        "ml_score": 30,
+        "engine": "hybrid"
+      },
+      {
+        "id": "M2-FR-02",
+        "category": "fake_recruitment_agencies",
+        "expected": "Suspicious",
+        "predicted": "Suspicious",
+        "risk_score": 41,
+        "rules_score": 30,
+        "ml_score": 22,
+        "engine": "hybrid"
+      },
+      {
+        "id": "M2-FR-03",
+        "category": "fake_recruitment_agencies",
+        "expected": "Potentially Genuine",
+        "predicted": "Potentially Genuine",
+        "risk_score": 23,
+        "rules_score": 5,
+        "ml_score": 41,
+        "engine": "hybrid"
+      },
+      {
+        "id": "M2-RA-01",
+        "category": "registration_application_fee_demands",
+        "expected": "High Risk",
+        "predicted": "Suspicious",
+        "risk_score": 66,
+        "rules_score": 64,
+        "ml_score": 10,
+        "engine": "hybrid"
+      },
+      {
+        "id": "M2-RA-02",
+        "category": "registration_application_fee_demands",
+        "expected": "Suspicious",
+        "predicted": "Potentially Genuine",
+        "risk_score": 13,
+        "rules_score": 13,
+        "ml_score": 7,
+        "engine": "hybrid"
+      },
+      {
+        "id": "M2-RA-03",
+        "category": "registration_application_fee_demands",
+        "expected": "Potentially Genuine",
+        "predicted": "Potentially Genuine",
+        "risk_score": 13,
+        "rules_score": 5,
+        "ml_score": 19,
+        "engine": "hybrid"
+      },
+      {
+        "id": "M2-TP-01",
+        "category": "training_placement_fee_scams",
+        "expected": "High Risk",
+        "predicted": "Suspicious",
+        "risk_score": 68,
+        "rules_score": 66,
+        "ml_score": 10,
+        "engine": "hybrid"
+      },
+      {
+        "id": "M2-TP-02",
+        "category": "training_placement_fee_scams",
+        "expected": "High Risk",
+        "predicted": "High Risk",
+        "risk_score": 80,
+        "rules_score": 77,
+        "ml_score": 15,
+        "engine": "hybrid"
+      },
+      {
+        "id": "M2-TP-03",
+        "category": "training_placement_fee_scams",
+        "expected": "Potentially Genuine",
+        "predicted": "Potentially Genuine",
+        "risk_score": 8,
+        "rules_score": 5,
+        "ml_score": 9,
+        "engine": "hybrid"
+      },
+      {
+        "id": "M2-RW-01",
+        "category": "fake_remote_work_opportunities",
+        "expected": "High Risk",
+        "predicted": "High Risk",
+        "risk_score": 71,
+        "rules_score": 72,
+        "ml_score": 48,
+        "engine": "hybrid"
+      },
+      {
+        "id": "M2-RW-02",
+        "category": "fake_remote_work_opportunities",
+        "expected": "Suspicious",
+        "predicted": "Suspicious",
+        "risk_score": 57,
+        "rules_score": 40,
+        "ml_score": 61,
+        "engine": "hybrid"
+      },
+      {
+        "id": "M2-RW-03",
+        "category": "fake_remote_work_opportunities",
+        "expected": "Potentially Genuine",
+        "predicted": "Potentially Genuine",
+        "risk_score": 11,
+        "rules_score": 5,
+        "ml_score": 15,
+        "engine": "hybrid"
+      },
+      {
+        "id": "M2-MA-01",
+        "category": "messaging_app_recruitment_scams",
+        "expected": "High Risk",
+        "predicted": "High Risk",
+        "risk_score": 72,
+        "rules_score": 74,
+        "ml_score": 34,
+        "engine": "hybrid"
+      },
+      {
+        "id": "M2-MA-02",
+        "category": "messaging_app_recruitment_scams",
+        "expected": "Suspicious",
+        "predicted": "Potentially Genuine",
+        "risk_score": 39,
+        "rules_score": 31,
+        "ml_score": 28,
+        "engine": "hybrid"
+      },
+      {
+        "id": "M2-MA-03",
+        "category": "messaging_app_recruitment_scams",
+        "expected": "Potentially Genuine",
+        "predicted": "Potentially Genuine",
+        "risk_score": 12,
+        "rules_score": 5,
+        "ml_score": 17,
+        "engine": "hybrid"
+      },
+      {
+        "id": "M2-CP-01",
+        "category": "crypto_payment_job_scams",
+        "expected": "High Risk",
+        "predicted": "High Risk",
+        "risk_score": 85,
+        "rules_score": 86,
+        "ml_score": 43,
+        "engine": "hybrid"
+      },
+      {
+        "id": "M2-CP-02",
+        "category": "crypto_payment_job_scams",
+        "expected": "High Risk",
+        "predicted": "High Risk",
+        "risk_score": 80,
+        "rules_score": 81,
+        "ml_score": 31,
+        "engine": "hybrid"
+      },
+      {
+        "id": "M2-CP-03",
+        "category": "crypto_payment_job_scams",
+        "expected": "Potentially Genuine",
+        "predicted": "Potentially Genuine",
+        "risk_score": 12,
+        "rules_score": 5,
+        "ml_score": 18,
+        "engine": "hybrid"
+      },
+      {
+        "id": "M2-ID-01",
+        "category": "identity_document_harvesting",
+        "expected": "High Risk",
+        "predicted": "Suspicious",
+        "risk_score": 69,
+        "rules_score": 66,
+        "ml_score": 14,
+        "engine": "hybrid"
+      },
+      {
+        "id": "M2-ID-02",
+        "category": "identity_document_harvesting",
+        "expected": "Suspicious",
+        "predicted": "Potentially Genuine",
+        "risk_score": 35,
+        "rules_score": 35,
+        "ml_score": 14,
+        "engine": "hybrid"
+      },
+      {
+        "id": "M2-ID-03",
+        "category": "identity_document_harvesting",
+        "expected": "Potentially Genuine",
+        "predicted": "Potentially Genuine",
+        "risk_score": 8,
+        "rules_score": 5,
+        "ml_score": 9,
+        "engine": "hybrid"
+      },
+      {
+        "id": "M2-IO-01",
+        "category": "fake_interview_offer_letters",
+        "expected": "High Risk",
+        "predicted": "Suspicious",
+        "risk_score": 64,
+        "rules_score": 62,
+        "ml_score": 11,
+        "engine": "hybrid"
+      },
+      {
+        "id": "M2-IO-02",
+        "category": "fake_interview_offer_letters",
+        "expected": "Suspicious",
+        "predicted": "High Risk",
+        "risk_score": 75,
+        "rules_score": 75,
+        "ml_score": null,
+        "engine": "rules-only"
+      },
+      {
+        "id": "M2-IO-03",
+        "category": "fake_interview_offer_letters",
+        "expected": "Potentially Genuine",
+        "predicted": "Potentially Genuine",
+        "risk_score": 11,
+        "rules_score": 5,
+        "ml_score": 15,
+        "engine": "hybrid"
+      },
+      {
+        "id": "M2-GL-01",
+        "category": "genuine_unusual_legitimate_wording",
+        "expected": "Potentially Genuine",
+        "predicted": "Potentially Genuine",
+        "risk_score": 10,
+        "rules_score": 9,
+        "ml_score": 13,
+        "engine": "hybrid"
+      },
+      {
+        "id": "M2-GL-02",
+        "category": "genuine_unusual_legitimate_wording",
+        "expected": "Potentially Genuine",
+        "predicted": "Potentially Genuine",
+        "risk_score": 7,
+        "rules_score": 5,
+        "ml_score": 6,
+        "engine": "hybrid"
+      },
+      {
+        "id": "M2-GL-03",
+        "category": "genuine_unusual_legitimate_wording",
+        "expected": "Potentially Genuine",
+        "predicted": "Potentially Genuine",
+        "risk_score": 16,
+        "rules_score": 5,
+        "ml_score": 25,
+        "engine": "hybrid"
+      }
+    ]
+  }
+}

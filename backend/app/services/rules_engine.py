@@ -162,6 +162,120 @@ _TLD_SUPPORTING_PENALTY = 18
 _PUNYCODE_SUPPORTING_PENALTY = 20
 _APP_LINK_MISMATCH_PENALTY = 24
 
+# Clause-scoped keyword matching & negation helpers (Phase 6B-2)
+_CLAUSE_BREAK_RE = re.compile(
+    r"[.!?;:\n()\[\]—–]|\b(?:but|however|except|although|though|yet|whereas|unless|instead|nonetheless|nevertheless)\b",
+    re.IGNORECASE,
+)
+_NEGATION_CUE_RE = re.compile(
+    r"\b(?:no|not|never|without|zero|neither|nor|cannot|can't|won't|don't|doesn't|didn't|"
+    r"do\s+not|does\s+not|did\s+not|will\s+not|would\s+not|should\s+not|must\s+not|"
+    r"strictly\s+prohibit(?:ed|s)?|free\s+of)\b",
+    re.IGNORECASE,
+)
+# Prevent non-payment qualifiers (e.g. "no experience required") from negating a later payment demand.
+_CLOSED_NON_PAYMENT_RE = re.compile(
+    r"\b(?:no|zero|without)\s+(?:prior\s+|previous\s+)?(?:experience|skills?|degree|qualifications?|background|upfront\s+costs?|costs?)\b",
+    re.IGNORECASE,
+)
+_DEMAND_VERB_RE = re.compile(
+    r"\b(?:pay|paying|paid|send|sending|submit|(?<!wire\s)transfer|cover|charge|charging|buy|purchase|remit|wire(?!\s+transfer\b)|fund|deposit)\b",
+    re.IGNORECASE,
+)
+_LIST_GLUE_ONLY_RE = re.compile(
+    r"^\s*(?:(?:and|or|nor|any|a|an|the|upfront|refundable|additional|hidden|small|one-time|either)\b\s*)*$",
+    re.IGNORECASE,
+)
+_DIRECT_DEPOSIT_PREFIX_RE = re.compile(r"\bdirect[\s-]+$", re.IGNORECASE)
+_NEGATION_LOOKBACK_CHARS = 120
+_DIRECT_SEGMENT_MAX_WORDS = 12
+
+
+def _compile_phrase_pattern(phrase: str) -> re.Pattern[str]:
+    """Compile a case-insensitive alphanumeric word-boundary pattern for a phrase."""
+    tokens = [re.escape(part) for part in phrase.strip().split()]
+    body = r"\s+".join(tokens)
+    return re.compile(rf"(?<![a-z0-9]){body}(?![a-z0-9])", re.IGNORECASE)
+
+
+_KEYWORD_PATTERNS: dict[str, re.Pattern[str]] = {
+    rule["phrase"]: _compile_phrase_pattern(rule["phrase"]) for rule in KEYWORD_RULES
+}
+
+
+def _is_direct_deposit_occurrence(text: str, match_start: int, phrase: str) -> bool:
+    """Return True when bare 'deposit' is part of payroll phrase 'direct deposit'."""
+    if phrase != "deposit":
+        return False
+    prefix = text[max(0, match_start - 20) : match_start]
+    return bool(_DIRECT_DEPOSIT_PREFIX_RE.search(prefix))
+
+
+def _segment_has_direct_negation(segment: str) -> bool:
+    """Return True when a single comma-free segment directly negates the following phrase."""
+    words = segment.strip().split()
+    if len(words) > _DIRECT_SEGMENT_MAX_WORDS:
+        segment = " ".join(words[-_DIRECT_SEGMENT_MAX_WORDS:])
+    cue_matches = list(_NEGATION_CUE_RE.finditer(segment))
+    if not cue_matches:
+        return False
+    last_cue = cue_matches[-1]
+    tail = segment[last_cue.start() :]
+    if _CLOSED_NON_PAYMENT_RE.search(tail):
+        return False
+    return True
+
+
+def _is_clause_negated(text: str, match_start: int) -> bool:
+    """Return True if a keyword occurrence is negated within the same clause.
+
+    - Hard stops at sentence/clause punctuation and contrast terms (but, however, except, ...).
+    - Supports negated comma-separated noun lists (e.g. 'never ask for X, Y, or Z')
+      without allowing closed qualifiers ('no experience required, ...') or new
+      demand verbs ('..., pay a registration fee') to be falsely suppressed.
+    """
+    window_start = max(0, match_start - _NEGATION_LOOKBACK_CHARS)
+    prefix = text[window_start:match_start]
+
+    breaks = list(_CLAUSE_BREAK_RE.finditer(prefix))
+    clause = prefix[breaks[-1].end() :] if breaks else prefix
+
+    segments = clause.split(",")
+    current_seg = segments[-1]
+    if _segment_has_direct_negation(current_seg):
+        return True
+
+    # Allow cross-comma inheritance ONLY inside a negated noun list.
+    if len(segments) >= 2 and _LIST_GLUE_ONLY_RE.match(current_seg):
+        for prev_seg in reversed(segments[:-1]):
+            if _segment_has_direct_negation(prev_seg):
+                return True
+            if _CLOSED_NON_PAYMENT_RE.search(prev_seg):
+                return False
+            # If an intervening list item is very wordy or contains a demand verb, stop propagating.
+            if len(prev_seg.strip().split()) > 6 or _DEMAND_VERB_RE.search(prev_seg):
+                return False
+    return False
+
+
+def _has_active_keyword(text: str, phrase: str) -> bool:
+    """Return True if phrase has at least one non-negated, boundary-safe match.
+
+    Scans all occurrences so an earlier disclaimer or 'direct deposit' never hides
+    a genuine suspicious demand appearing elsewhere in the same posting.
+    """
+    pattern = _KEYWORD_PATTERNS.get(phrase)
+    if pattern is None:
+        pattern = _compile_phrase_pattern(phrase)
+    for match in pattern.finditer(text):
+        start = match.start()
+        if _is_direct_deposit_occurrence(text, start, phrase):
+            continue
+        if _is_clause_negated(text, start):
+            continue
+        return True
+    return False
+
 _HOURLY_REGEX = re.compile(r"\$\s*(\d+(?:,\d+)?)\s*/?\s*(?:hr|hour)", re.IGNORECASE)
 _DAILY_REGEX = re.compile(r"\$\s*(\d+(?:,\d+)?)\s*/?\s*day", re.IGNORECASE)
 _BARE_NUMERIC_SALARY_RE = re.compile(r"^[\d,.\s\-–—]+(?:to[\d,.\s]+)?$", re.IGNORECASE)
@@ -274,7 +388,7 @@ def _analyze_keywords(lower_text: str) -> tuple[list[dict[str, Any]], int]:
     flagged: list[dict[str, Any]] = []
     total_impact = 0
     for rule in KEYWORD_RULES:
-        if rule["phrase"] in lower_text:
+        if _has_active_keyword(lower_text, rule["phrase"]):
             flagged.append(dict(rule))
             total_impact += rule["impact"]
     return flagged, min(98, total_impact)
@@ -612,8 +726,15 @@ def analyze_job_posting(validated: dict[str, Any]) -> dict[str, Any]:
     # 5. Extract entities (reused for incomplete-information advisory)
     entities = _extract_entities(validated, lower_text, is_url_mode)
 
-    # 5. Communication channel risk
-    if "telegram" in lower_text or "whatsapp" in lower_text:
+    # 5. Communication channel risk (boundary- and negation-aware)
+    has_off_platform = bool(
+        lower_text
+        and (
+            _has_active_keyword(lower_text, "telegram")
+            or _has_active_keyword(lower_text, "whatsapp")
+        )
+    )
+    if has_off_platform:
         contact_risk = 84
     elif email_info["is_free"]:
         contact_risk = 64
@@ -627,7 +748,6 @@ def analyze_job_posting(validated: dict[str, Any]) -> dict[str, Any]:
         kw["category"] in {"Payment Demand", "Untraceable Payment", "Check Fraud Pattern"}
         for kw in flagged_keywords
     )
-    has_off_platform = "telegram" in lower_text or "whatsapp" in lower_text
 
     if is_url_mode and not validated["job_description"]:
         raw_score = (
@@ -788,7 +908,7 @@ def analyze_job_posting(validated: dict[str, Any]) -> dict[str, Any]:
             }
         )
 
-    if "telegram" in lower_text or "whatsapp" in lower_text:
+    if has_off_platform:
         warnings.append(
             {
                 "title": "Off-Platform Communication Channel",

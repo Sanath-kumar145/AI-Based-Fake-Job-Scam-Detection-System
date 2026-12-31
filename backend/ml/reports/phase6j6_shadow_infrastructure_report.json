@@ -1,0 +1,45 @@
+{
+  "milestone": "Phase 6J-6",
+  "title": "Shadow Evaluation Infrastructure Readiness",
+  "generated_date": "2026-12-30",
+  "mode": "offline_shadow_infrastructure_only",
+  "v2_activated": false,
+  "live_shadow_deployed": false,
+  "production_unchanged": true,
+  "writes_to_database": false,
+  "production_references_found": 0,
+  "shadow_runs_summary": {
+    "phase6b_vs_v2_raw": { "compared": 33, "changed_classifications": 3, "mean_delta": 0.48, "max_abs_delta": 14, "v2_isolated_errors": 0, "v1_fp_fn": [2, 3], "v2_fp_fn": [2, 4], "v2_latency_p50_ms": 23.047, "v2_latency_p95_ms": 70.294 },
+    "phase6b_vs_v2_sigmoid": { "compared": 33, "changed_classifications": 3, "mean_delta": 0.42, "max_abs_delta": 30, "v2_isolated_errors": 0, "v1_fp_fn": [2, 3], "v2_fp_fn": [2, 4], "v2_latency_p50_ms": 94.323, "v2_latency_p95_ms": 191.786 },
+    "phase6f_vs_v2_raw": { "compared": 26, "changed_classifications": 0, "mean_delta": 0.23, "max_abs_delta": 5, "v2_isolated_errors": 0, "v1_fp_fn": [0, 3], "v2_fp_fn": [0, 3], "v2_latency_p50_ms": 51.188, "v2_latency_p95_ms": 71.151 },
+    "phase6f_vs_v2_sigmoid": { "compared": 26, "changed_classifications": 1, "mean_delta": -1.31, "max_abs_delta": 8, "v2_isolated_errors": 0, "v1_fp_fn": [0, 3], "v2_fp_fn": [0, 4], "v2_latency_p50_ms": 89.547, "v2_latency_p95_ms": 142.096 }
+  },
+  "explanation_verification": {
+    "raw_wrapper": "pipeline",
+    "raw_estimators_used": 1,
+    "calibrated_wrapper": "calibrated_classifier_cv",
+    "calibrated_estimators_used": 4,
+    "sample_terms_v1": ["income", "hiring", "experience required"],
+    "sample_terms_v2_sigmoid": ["hiring", "experience required", "income"]
+  },
+  "artifacts_verified_unchanged": {
+    "serving_aligned_pipeline.joblib": { "bytes": 1532733, "last_write_utc": "2026-12-29 08:36:07" },
+    "job_scam_pipeline.joblib": { "bytes": 2489338, "last_write_utc": "2026-12-29 08:36:07" },
+    "metadata.json": { "bytes": 3002, "last_write_utc": "2026-12-29 08:36:07" },
+    "job_postings_train.csv": { "bytes": 33718215, "last_write_utc": "2026-12-29 08:21:11" },
+    "v2_shadow_raw_lr_v1.0.0.joblib": { "bytes": 1534509, "last_write_utc": "2026-12-30 09:26:14" },
+    "v2_shadow_sigmoid_lr_v1.0.0.joblib": { "bytes": 6392432, "last_write_utc": "2026-12-30 09:26:15" },
+    "hybrid_benchmark_cases.json": { "bytes": 36338, "last_write_utc": "2026-12-30 07:49:55" },
+    "modern_scam_benchmark_v2_cases.json": { "bytes": 33559, "last_write_utc": "2026-12-30 09:04:38" }
+  },
+  "files_created": [
+    "backend/ml/evaluation/shadow_model_config.py",
+    "backend/ml/evaluation/shadow_explanations.py",
+    "backend/ml/evaluation/shadow_runner.py",
+    "backend/ml/reports/phase6j6_rollback_and_isolation.md",
+    "backend/tests/test_phase6j6_shadow_infrastructure.py",
+    "backend/ml/reports/phase6j6_shadow_infrastructure_report.md",
+    "backend/ml/reports/phase6j6_shadow_infrastructure_report.json",
+    "backend/ml/artifacts/phase6j6/shadow_eval_phase6j6.json"
+  ]
+}

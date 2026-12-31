@@ -1,0 +1,184 @@
+{
+  "generated_at": "2026-12-30T09:21:13.202870+00:00",
+  "milestone": "Phase 6H-1",
+  "dataset_version": "emscad-v2-cand-1.0.0",
+  "source_csv": "ml\\dataset\\job_postings_train.csv",
+  "source_csv_sha256": "BFF4A764D6817A1051A3C46F38DE6AB4050CC41DDAFA6D6EE08022392A8D8375",
+  "deduplicated_rows": 11005,
+  "flagged_conflict_rows": 14,
+  "raw_dataset_audit": {
+    "raw_rows": 12000,
+    "raw_columns": [
+      "id",
+      "title",
+      "location",
+      "department",
+      "salary_range",
+      "company_profile",
+      "description",
+      "requirements",
+      "benefits",
+      "telecommuting",
+      "has_company_logo",
+      "has_questions",
+      "employment_type",
+      "required_experience",
+      "required_education",
+      "industry",
+      "function",
+      "fraudulent"
+    ],
+    "missing_pct_by_column": {
+      "id": 0.0,
+      "title": 0.0,
+      "location": 1.89,
+      "department": 63.97,
+      "salary_range": 83.64,
+      "company_profile": 18.46,
+      "description": 0.01,
+      "requirements": 14.97,
+      "benefits": 40.12,
+      "telecommuting": 0.0,
+      "has_company_logo": 0.0,
+      "has_questions": 0.0,
+      "employment_type": 19.6,
+      "required_experience": 39.65,
+      "required_education": 45.64,
+      "industry": 27.59,
+      "function": 35.79,
+      "fraudulent": 0.0
+    },
+    "fraud_label_counts_raw": {
+      "0": 11411,
+      "1": 589
+    },
+    "full_hash_duplicate_groups": 330
+  },
+  "prep_stats": {
+    "raw_rows": 12000,
+    "empty_text_rows_removed": 0,
+    "conflicting_label_rows_removed": 0,
+    "duplicate_full_text_rows_removed": 995,
+    "deduplicated_rows": 11005,
+    "unique_serving_text_groups": 10864,
+    "columns_excluded": [
+      "id",
+      "telecommuting",
+      "has_company_logo",
+      "has_questions"
+    ]
+  },
+  "grouping_stats": {
+    "total_rows": 11005,
+    "token_cosine_threshold": 0.95,
+    "word_jaccard_threshold": 0.75,
+    "max_group_size_cap": 50,
+    "exact_serving_hash_merges": 141,
+    "alnum_norm_extra_merges": 115,
+    "cosine_candidate_pairs_cross_exact": 6333,
+    "rejected_by_jaccard_gate": 0,
+    "dual_gate_qualifying_edges": 6333,
+    "dual_gate_merges_applied": 1356,
+    "chaining_blocked_merges": 1326,
+    "total_groups": 9393,
+    "multi_row_groups": 762,
+    "top_10_group_sizes": [
+      50,
+      39,
+      25,
+      24,
+      20,
+      16,
+      16,
+      15,
+      15,
+      14
+    ],
+    "size_distribution": {
+      "size_1": 8631,
+      "size_2_5": 695,
+      "size_6_15": 60,
+      "size_16_30": 5,
+      "size_31_50": 2,
+      "size_gt_50": 0
+    },
+    "conflicting_label_groups_kept": 3,
+    "conflicting_label_group_details": [
+      {
+        "group_size": 6,
+        "genuine_count": 5,
+        "fraud_count": 1,
+        "orig_splits_present": [
+          "train",
+          "val"
+        ]
+      },
+      {
+        "group_size": 6,
+        "genuine_count": 5,
+        "fraud_count": 1,
+        "orig_splits_present": [
+          "test",
+          "train",
+          "val"
+        ]
+      },
+      {
+        "group_size": 2,
+        "genuine_count": 1,
+        "fraud_count": 1,
+        "orig_splits_present": [
+          "train"
+        ]
+      }
+    ],
+    "exposure_in_original_v1_split": {
+      "cross_split_groups": 377,
+      "val_rows_with_train_match": 293,
+      "val_fraud_with_train_match": 6,
+      "test_rows_with_train_match": 243,
+      "test_fraud_with_train_match": 6
+    }
+  },
+  "splits": [
+    {
+      "split": "train",
+      "rows": 7861,
+      "pct_of_dataset": 71.43,
+      "genuine": 7504,
+      "fraudulent": 357,
+      "fraud_pct": 4.54,
+      "unique_dual_gate_groups": 6711
+    },
+    {
+      "split": "validation",
+      "rows": 1572,
+      "pct_of_dataset": 14.28,
+      "genuine": 1501,
+      "fraudulent": 71,
+      "fraud_pct": 4.52,
+      "unique_dual_gate_groups": 1341
+    },
+    {
+      "split": "test",
+      "rows": 1572,
+      "pct_of_dataset": 14.28,
+      "genuine": 1500,
+      "fraudulent": 72,
+      "fraud_pct": 4.58,
+      "unique_dual_gate_groups": 1341
+    }
+  ],
+  "benchmark_overlap": {
+    "phase6b": 0,
+    "phase6f": 0
+  },
+  "outputs": {
+    "candidate_csv": "ml\\dataset\\job_postings_v2_candidate_v1.0.0.csv",
+    "candidate_csv_sha256": "5FB3712034BC7870B448D5CCB80462FC20DD00150F8FF5A66E53C7889B5AAB35",
+    "split_metadata_json": "ml\\dataset\\v2_candidate_splits_v1.0.0.json",
+    "split_metadata_sha256": "9E83FBC4926941F7D2A3D4604097177F2008685267A005CBF44C713F1A9A6AAC"
+  },
+  "modern_scam_coverage_solved": false,
+  "ready_for_experimental_v2_training": true
+}

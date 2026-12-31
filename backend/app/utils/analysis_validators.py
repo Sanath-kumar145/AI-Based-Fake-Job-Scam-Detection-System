@@ -17,6 +17,8 @@ MAX_COMPANY_LENGTH = 200
 MAX_URL_LENGTH = 2048
 MAX_EMAIL_LENGTH = 254
 MAX_SALARY_LENGTH = 120
+MAX_SKILLS_LENGTH = 500
+MAX_EXPERIENCE_LENGTH = 200
 MAX_DESCRIPTION_LENGTH = 20_000
 MAX_SEARCH_QUERY_LENGTH = 120
 MAX_LIST_LIMIT = 50
@@ -198,6 +200,18 @@ def validate_analysis_payload(
     if err:
         return None, err
 
+    required_skills, err = _validate_optional_text(
+        payload.get("required_skills"), "required_skills", MAX_SKILLS_LENGTH
+    )
+    if err:
+        return None, err
+
+    experience, err = _validate_optional_text(
+        payload.get("experience"), "experience", MAX_EXPERIENCE_LENGTH
+    )
+    if err:
+        return None, err
+
     application_link, err = validate_url(
         payload.get("application_link"), "application_link", required=False
     )
@@ -236,6 +250,8 @@ def validate_analysis_payload(
             "website": website,
             "contact_email": contact_email,
             "salary_range": salary_range,
+            "required_skills": required_skills,
+            "experience": experience,
             "application_link": application_link,
             "job_url": job_url,
             "job_description": job_description or "",

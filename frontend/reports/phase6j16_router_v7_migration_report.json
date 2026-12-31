@@ -1,0 +1,131 @@
+{
+  "milestone": "Phase 6J-16",
+  "title": "React Router v7 Controlled Migration & Security Verification",
+  "generated_date": "2026-12-30",
+  "review_status": "PENDING_REVIEW_NOT_ACCEPTED",
+  "migration_status": "COMPLETED_AND_VERIFIED_PENDING_REVIEW",
+  "previous_versions": {
+    "react_router_dom": "6.30.6",
+    "react_router": "6.30.6"
+  },
+  "upgraded_versions": {
+    "react_router_dom": "7.18.8",
+    "react_router": "7.18.8",
+    "firebase_crashlytics_peer": "react-router-dom@7.18.8 deduped (satisfies >= 6.0.0)"
+  },
+  "used_force": false,
+  "backend_or_ml_modified": false,
+  "git_committed_or_pushed": false,
+  "files_created": [
+    "frontend/src/utils/safeRedirect.js",
+    "frontend/tests/safeRedirect.test.js",
+    "frontend/reports/phase6j16_router_v7_migration_report.md",
+    "frontend/reports/phase6j16_router_v7_migration_report.json"
+  ],
+  "files_modified": [
+    "frontend/package.json",
+    "frontend/package-lock.json",
+    "frontend/src/pages/LoginPage.jsx",
+    "frontend/src/components/AppLayout.jsx",
+    "frontend/vite.config.js"
+  ],
+  "files_temporarily_toggled_then_cleaned": [
+    "frontend/src/App.jsx (enabled v7 future flags during pre-upgrade v6 verification; removed once on v7 where flags are built-in defaults)"
+  ],
+  "behavior_change_caught_and_fixed": {
+    "file": "frontend/src/components/AppLayout.jsx",
+    "issue": "In React Router v7, navigate('/') is wrapped in React.startTransition by default and LandingPage is React.lazy(). Calling await logout() followed by navigate('/') allowed ProtectedRoute's urgent <Navigate to='/login' replace /> to preempt the transition to '/', sending logged-out users to /login instead of /.",
+    "fix": "Changed handleLogout() to run window.location.replace('/') after await logout(), removing the unused useNavigate import. Guarantees deterministic navigation to '/', flushes in-memory React state, and preserves cross-tab logout sync to /login."
+  },
+  "redirect_security_hardening": {
+    "helper": "frontend/src/utils/safeRedirect.js",
+    "test_file": "frontend/tests/safeRedirect.test.js",
+    "test_groups_passed": 5,
+    "allowlisted_paths": [
+      "/dashboard",
+      "/analyze",
+      "/history",
+      "/reports",
+      "/notifications",
+      "/profile",
+      "/^\\/results\\/[A-Za-z0-9_-]+$/"
+    ],
+    "rejected_patterns": [
+      "external URLs (http/https)",
+      "protocol-relative paths (//)",
+      "backslashes (\\)",
+      "control characters and whitespace (incl. tabs/newlines)",
+      "javascript:/data: schemes",
+      "/admin for non-admin redirects",
+      "path traversal and unknown routes",
+      "non-string values"
+    ]
+  },
+  "security_audit_results": {
+    "before_vulnerabilities": { "moderate": 1, "high": 1, "critical": 0, "total": 2 },
+    "after_vulnerabilities": { "info": 0, "low": 0, "moderate": 0, "high": 0, "critical": 0, "total": 0 },
+    "total_dependencies_audited": 427,
+    "advisories_resolved": [
+      "GHSA-wrjc-x8rr-h8h6 (moderate, CWE-601)",
+      "GHSA-337j-9hxr-rhxg (moderate, CWE-470, CVSS 6.1)",
+      "GHSA-7m2v-44vx-v55w (moderate, CWE-601)",
+      "GHSA-x8j4-g9rr-8j87 (high, CWE-400/1333)"
+    ]
+  },
+  "regression_results": {
+    "vitest_pre_upgrade_v6_with_flags": { "status": "PASSED", "files": 5, "tests": 36, "duration_seconds": 12.39 },
+    "vitest_post_upgrade_v7": {
+      "status": "PASSED",
+      "files": 5,
+      "tests": 36,
+      "duration_seconds": 11.81,
+      "react_router_future_flag_warnings": 0
+    },
+    "playwright_smoke_v7_dist": {
+      "status": "PASSED",
+      "passed": 3,
+      "skipped_blocked": 3,
+      "failed": 0,
+      "duration_seconds": 4.0
+    },
+    "playwright_phase6j12_live_e2e_v7": {
+      "status": "PASSED",
+      "mongo_mode": "isolated_in_memory_harness",
+      "passed": 12,
+      "failed": 0,
+      "duration_seconds": 29.6
+    },
+    "production_build": {
+      "status": "PASSED",
+      "duration_seconds": 17.14,
+      "entry_chunk": "index-Dy02ZsKd.js",
+      "entry_chunk_kb": 51.75,
+      "react_vendor_kb": 183.73,
+      "react_vendor_gzip_kb": 60.48,
+      "firebase_vendor_kb": 169.31,
+      "charts_vendor_kb": 435.32
+    },
+    "backend_pytest": {
+      "status": "PASSED",
+      "tests_passed": 415,
+      "warnings": 4,
+      "duration_seconds": 115.37
+    }
+  },
+  "notes": [
+    "Pre-existing npm EBADENGINE warnings were observed during npm install for @firebase/* packages requesting Node >= 24.12.0 (installed: v22.20.0); unrelated to react-router-dom@7.18.8 (requires Node >= 20.0.0).",
+    "When playwright.config.js is run without specifying tests/e2e/smoke.spec.js, it also picks up Phase 6J-12 live specs that require port 5055; running tests/e2e/smoke.spec.js specifically passes cleanly (3 passed, 3 skipped).",
+    "Firebase Google OAuth popup flow remains outside automated headless browser scope.",
+    "Live MongoDB persistence and real 30m/8h wall-clock elapsed timeout tests remain BLOCKED as documented in Phase 6J-12."
+  ],
+  "rollback_information": [
+    "Restore frontend/package.json react-router-dom to ^6.30.6 and revert package-lock.json.",
+    "Revert frontend/vite.config.js (@remix-run/ matcher) and frontend/src/components/AppLayout.jsx (if desired).",
+    "Run npm ci inside frontend/ and re-run Vitest, Playwright smoke/live E2E, vite build, and backend pytest."
+  ],
+  "active_v1_artifact_verification": {
+    "serving_aligned_pipeline_bytes": 1532733,
+    "serving_aligned_pipeline_sha256": "E0D04C5CD38A1B660CAB2147CA55058C35B2A16F206E2B9A957BC27F06DEBF55",
+    "unchanged": true
+  }
+}

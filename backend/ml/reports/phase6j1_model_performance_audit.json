@@ -1,0 +1,77 @@
+{
+  "milestone": "Phase 6J-1",
+  "title": "Comprehensive ML Model Performance & Improvement Audit",
+  "generated_date": "2026-12-30",
+  "mode": "offline_audit_only",
+  "active_production_model": "emscad-tfidf-v1.0",
+  "v2_activated": false,
+  "models_trained": false,
+  "external_datasets_downloaded": false,
+  "real_user_reports_used": false,
+  "production_unchanged": true,
+  "synthetic_disclaimer": "Phase 6B and Phase 6F synthetic benchmark metrics are diagnostic only and MUST NOT be claimed as real-world performance.",
+  "comparability_warnings": [
+    "V1 single-split test is NOT directly comparable to V2 test because 1,124 V2 test rows (71.5%) appeared in V1 train.",
+    "EMSCAD 2012-2014 metrics (4.5% fraud prevalence) are NOT comparable to Phase 6B (56.4%) or Phase 6F (59.3%) synthetic benchmarks."
+  ],
+  "metrics_summary": {
+    "v1_primary_full_text_single_split": { "n": 1572, "threshold": 0.65, "accuracy": 0.9796, "precision": 0.9149, "recall": 0.6056, "f1": 0.7288, "pr_auc": 0.8629, "roc_auc": 0.9815, "fpr": 0.0027, "fnr": 0.3944, "brier": null, "log_loss": null, "ece_10bin": null },
+    "v1_serving_single_split_069": { "n": 1572, "threshold": 0.69, "accuracy": 0.9701, "precision": 0.8000, "recall": 0.4507, "f1": 0.5766, "pr_auc": 0.6606, "roc_auc": 0.9404, "brier": 0.0349, "log_loss": 0.1532, "ece_10bin": 0.0847, "fpr": 0.0053, "fnr": 0.5493 },
+    "dual_gate_cv_raw_050": { "folds": 5, "n": 11005, "threshold": 0.50, "accuracy": 0.9671, "precision": 0.6519, "recall": 0.6020, "f1": 0.6238, "pr_auc": 0.6599, "roc_auc": 0.9197, "brier": 0.0348, "log_loss": 0.1542, "ece_10bin": 0.0837, "fpr": 0.0155, "fnr": 0.3980 },
+    "dual_gate_cv_sigmoid_050": { "folds": 5, "n": 11005, "threshold": 0.50, "accuracy": 0.9711, "precision": 0.8632, "recall": 0.4360, "f1": 0.5779, "pr_auc": 0.6537, "roc_auc": 0.9184, "brier": 0.0243, "log_loss": 0.0988, "ece_10bin": 0.0088, "fpr": 0.0034, "fnr": 0.5640 },
+    "v2_shadow_raw_test_066": { "n": 1572, "threshold": 0.66, "accuracy": 0.9695, "precision": 0.7727, "recall": 0.4722, "f1": 0.5862, "pr_auc": 0.6557, "roc_auc": 0.9425, "brier": 0.0348, "log_loss": 0.1530, "ece_10bin": 0.0830, "fpr": 0.0067, "fnr": 0.5278, "latency_p50_ms": 0.536, "latency_p95_ms": 0.595 },
+    "v2_shadow_sigmoid_test_038": { "n": 1572, "threshold": 0.38, "accuracy": 0.9669, "precision": 0.7000, "recall": 0.4861, "f1": 0.5738, "pr_auc": 0.6388, "roc_auc": 0.9438, "brier": 0.0252, "log_loss": 0.0957, "ece_10bin": 0.0078, "fpr": 0.0100, "fnr": 0.5139, "latency_p50_ms": 4.361, "latency_p95_ms": 6.160 },
+    "synthetic_phase6b_v1_hybrid": { "is_synthetic_diagnostic": true, "n": 39, "accuracy": 0.8718, "precision": 0.9048, "recall": 0.8636, "f1": 0.8837, "fpr": 0.1176, "fnr": 0.1364, "exact_3class": "31/39", "fp_ids": ["AD-01", "AD-02"], "fn_ids": ["WT-03", "RF-04", "EW-01"] },
+    "synthetic_phase6f_v1_hybrid": { "is_synthetic_diagnostic": true, "n": 27, "accuracy": 0.8889, "precision": 1.0000, "recall": 0.8125, "f1": 0.8966, "fpr": 0.0000, "fnr": 0.1875, "exact_3class": "18/27", "fp_ids": [], "fn_ids": ["M2-RA-02", "M2-MA-02", "M2-ID-02"] },
+    "synthetic_phase6b_v2_raw": { "is_synthetic_diagnostic": true, "n": 39, "accuracy": 0.8462, "precision": 0.9000, "recall": 0.8182, "f1": 0.8572, "exact_3class": "30/39", "fp_ids": ["AD-01", "AD-04"], "fn_ids": ["WT-03", "RF-04", "EW-01", "EW-02"] },
+    "synthetic_phase6b_v2_sigmoid": { "is_synthetic_diagnostic": true, "n": 39, "accuracy": 0.8462, "precision": 0.9000, "recall": 0.8182, "f1": 0.8572, "exact_3class": "30/39", "fp_ids": ["AD-01", "AD-04"], "fn_ids": ["WT-03", "RF-04", "EW-01", "EW-02"] },
+    "synthetic_phase6f_v2_raw": { "is_synthetic_diagnostic": true, "n": 27, "accuracy": 0.8889, "precision": 1.0000, "recall": 0.8125, "f1": 0.8966, "exact_3class": "18/27", "fp_ids": [], "fn_ids": ["M2-RA-02", "M2-MA-02", "M2-ID-02"] },
+    "synthetic_phase6f_v2_sigmoid": { "is_synthetic_diagnostic": true, "n": 27, "accuracy": 0.8519, "precision": 1.0000, "recall": 0.7500, "f1": 0.8571, "exact_3class": "17/27", "fp_ids": [], "fn_ids": ["M2-FR-02", "M2-RA-02", "M2-MA-02", "M2-ID-02"] }
+  },
+  "confirmed_error_patterns": [
+    "Genuine admin/data-entry false positives driven by EMSCAD ML (AD-01, AD-02 on V1; AD-01, AD-04 on V2 shadow).",
+    "EMSCAD V2 test template-cluster blind spot: 4 of 5 lowest-scoring FNs share dg_00994 (0.0786-0.0877 raw / 0.0121-0.0129 sigmoid).",
+    "Long ordinary-language fraud FN: emscad_v2_07802 (2,697 chars, 0.0574 raw / 0.0072 sigmoid).",
+    "Short salary-bearing genuine FP: emscad_v2_02255 (361 chars, 0.9763 raw / 0.9817 sigmoid).",
+    "Modern scam FNs caused by EMSCAD vocabulary gap + low rule scores (WT-03, RF-04, EW-01, M2-MA-02, M2-ID-02).",
+    "Mixed-clause disclaimer + fee dilution (M2-RA-02: risk=13)."
+  ],
+  "hypotheses_unverified": [
+    "Real-world false-positive rate on genuine remote/entry-level postings.",
+    "Real-world prevalence of company impersonation & cloned-ATS links.",
+    "Impact of missing contact_email/salary_range on legitimate startups vs. scammers.",
+    "Real-world lift of Platt calibration over raw LR on modern scam data."
+  ],
+  "roadmap_priorities": {
+    "priority_1_existing_data": [
+      "Negation-preserving TF-IDF and nested dual_gate_grouped Group-CV hyperparameter ablations.",
+      "Targeted mixed-clause adversative rule testing (M2-RA-02).",
+      "Diagnostic audit of high-weight admin/clerical LR coefficients."
+    ],
+    "priority_2_offline_engineering": [
+      "Metadata-driven threshold loader contract.",
+      "Shared-vectorizer optimization to reduce CalibratedClassifierCV latency."
+    ],
+    "priority_3_independent_modern_data": [
+      "Manual licensing/permission outreach for Anansi and BBB Scam Tracker.",
+      "Fair head-to-head V1-vs-V2 evaluation on independent modern data.",
+      "Data-driven V2 model retraining and hybrid fusion weight estimation."
+    ],
+    "priority_4_production_infrastructure": [
+      "Standalone opt-in consent UI, encrypted quarantine storage, RBAC distinct-reviewer identity, audit logs, and TTL withdrawal automation.",
+      "Feature-flagged shadow-mode serving pipeline."
+    ]
+  },
+  "recommended_next_milestone": "Phase 6J-2 — Offline Feature, Negation & Regularization Ablation on emscad-v2-cand-1.0.0 (dual_gate_grouped nested Group-CV, keeping V1 active and untouched)",
+  "phase6i_readiness_decision": "READY_FOR_RESEARCH_ONLY",
+  "ml_eval_tests_run": {
+    "command": "pytest tests/test_evaluation_harness.py tests/test_v2_dataset_prep.py tests/test_v2_shadow_artifacts.py tests/test_shadow_integration_compat.py tests/test_ml_service.py tests/test_rules_engine.py tests/test_training_imports.py -q",
+    "passed": 95,
+    "failed": 0,
+    "duration_seconds": 22.24
+  },
+  "files_created": [
+    "backend/ml/reports/phase6j1_model_performance_audit.md",
+    "backend/ml/reports/phase6j1_model_performance_audit.json"
+  ]
+}

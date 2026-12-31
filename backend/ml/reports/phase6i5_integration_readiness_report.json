@@ -1,0 +1,114 @@
+{
+  "milestone": "Phase 6I-5",
+  "title": "Independent Benchmark Integration Readiness Audit",
+  "generated_date": "2026-12-30",
+  "mode": "audit_and_isolated_remediation_only",
+  "readiness_decision": "READY_WITH_REMEDIATION",
+  "ready_independent_dataset_available": false,
+  "production_integration_added": false,
+  "feedback_collection_activated": false,
+  "model_training_performed": false,
+  "downloads_performed": false,
+  "real_pii_or_user_reports_used": false,
+  "components_audited": [
+    "phase6i1_dataset_discovery_report",
+    "independent_benchmark_schema.py",
+    "independent_benchmark_qc.py",
+    "phase6i3_access_verification_report",
+    "independent_dataset_acquisition_manifest_template.json",
+    "first_party_feedback_schema.py",
+    "first_party_feedback_policy.md"
+  ],
+  "findings": [
+    {
+      "id": "F-01",
+      "severity": "HIGH",
+      "status": "PATCHED",
+      "component": "backend/ml/evaluation/independent_benchmark_schema.py",
+      "summary": "Enforced cleared license_status and passed pii_review_status on ALL scorable binary (fraudulent/genuine) records regardless of label_confidence; uncertain records still allow UNKNOWN/pending_review with warnings."
+    },
+    {
+      "id": "F-02",
+      "severity": "MEDIUM",
+      "status": "PATCHED",
+      "component": "backend/ml/evaluation/first_party_feedback_schema.py",
+      "summary": "Added to_independent_benchmark_payload() bridging Phase 6I-4 labels (verified_fraudulent/verified_genuine) to Phase 6I-2 labels (fraudulent/genuine) strictly behind all 10 check_benchmark_admission() gates with zero PII exported."
+    },
+    {
+      "id": "F-03",
+      "severity": "MEDIUM",
+      "status": "PATCHED",
+      "component": "backend/ml/evaluation/first_party_feedback_schema.py",
+      "summary": "Rejected evidence_category='none' whenever evidence_status='corroborated' or verification_label is verified_fraudulent/verified_genuine."
+    },
+    {
+      "id": "F-04",
+      "severity": "MEDIUM",
+      "status": "OPEN",
+      "component": "independent_benchmark_schema.py / first_party_feedback_schema.py",
+      "summary": "Dual-review independence (distinct reviewer_1_id_hash != reviewer_2_id_hash) is not yet structurally enforced; required before production integration."
+    },
+    {
+      "id": "F-05",
+      "severity": "LOW",
+      "status": "PATCHED",
+      "component": "backend/ml/evaluation/independent_benchmark_qc.py",
+      "summary": "Added internal_near_duplicates check across the incoming batch, escalating label conflicts and cross-split leakage."
+    },
+    {
+      "id": "F-06",
+      "severity": "LOW",
+      "status": "PATCHED",
+      "component": "backend/ml/evaluation/independent_benchmark_qc.py",
+      "summary": "Switched internal near-duplicate vectorizer to use_idf=False to eliminate small-batch IDF distortion caught by interoperability tests; very short snippets (< ~32 non-stopword tokens) may still require an explicit near_dup_cosine override."
+    },
+    {
+      "id": "F-07",
+      "severity": "LOW",
+      "status": "OPEN",
+      "component": "backend/ml/evaluation/independent_benchmark_qc.py",
+      "summary": "scan_pii_patterns() checks emails, phones, and crypto wallets only; cannot detect names, street addresses, or social handles. Human privacy review remains mandatory."
+    }
+  ],
+  "test_results": {
+    "focused_phase6i_command": "pytest tests/test_phase6i_interoperability.py tests/test_independent_benchmark_qc.py tests/test_first_party_feedback_schema.py -v",
+    "focused_phase6i_passed": 23,
+    "focused_phase6i_failed": 0,
+    "focused_phase6i_duration_seconds": 3.92,
+    "full_backend_command": "pytest -q",
+    "full_backend_passed": 373,
+    "full_backend_failed": 0,
+    "full_backend_duration_seconds": 68.61
+  },
+  "artifacts_verified_unchanged": {
+    "serving_aligned_pipeline.joblib": { "bytes": 1532733, "last_write_utc": "2026-12-29 08:36:07" },
+    "job_scam_pipeline.joblib": { "bytes": 2489338, "last_write_utc": "2026-12-29 08:36:07" },
+    "metadata.json": { "bytes": 3002, "last_write_utc": "2026-12-29 08:36:07" },
+    "job_postings_train.csv": { "bytes": 33718215, "last_write_utc": "2026-12-29 08:21:11" },
+    "v2_shadow_raw_lr_v1.0.0.joblib": { "bytes": 1534509, "last_write_utc": "2026-12-30 09:26:14" },
+    "v2_shadow_sigmoid_lr_v1.0.0.joblib": { "bytes": 6392432, "last_write_utc": "2026-12-30 09:26:15" },
+    "hybrid_benchmark_cases.json": { "bytes": 36338, "last_write_utc": "2026-12-30 07:49:55" },
+    "modern_scam_benchmark_v2_cases.json": { "bytes": 33559, "last_write_utc": "2026-12-30 09:04:38" }
+  },
+  "prerequisites_before_production_integration": [
+    "Implement standalone opt-in consent UI, privacy notice, separate evaluation vs. training flags, and withdrawal workflow.",
+    "Provision encrypted quarantined storage, RBAC reviewer dashboard, audit logging, and automated retention/deletion enforcement.",
+    "Enforce structural dual-reviewer independence (reviewer_1_id_hash != reviewer_2_id_hash).",
+    "Acquire written permission/licensing for cleared independent real-world data or accumulate consented, corroborated first-party records.",
+    "Evaluate short-text near-duplicate threshold calibration for WhatsApp/Telegram-length snippets.",
+    "Keep mandatory human privacy review active alongside regex PII scanning."
+  ],
+  "files_modified": [
+    "backend/ml/evaluation/independent_benchmark_schema.py",
+    "backend/ml/evaluation/independent_benchmark_qc.py",
+    "backend/ml/evaluation/first_party_feedback_schema.py"
+  ],
+  "files_created": [
+    "backend/tests/test_phase6i_interoperability.py",
+    "backend/ml/reports/phase6i5_integration_readiness_report.md",
+    "backend/ml/reports/phase6i5_integration_readiness_report.json"
+  ],
+  "production_unchanged": true,
+  "v1_v2_artifacts_unchanged": true,
+  "existing_benchmarks_unchanged": true
+}

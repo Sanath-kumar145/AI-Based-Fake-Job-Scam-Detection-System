@@ -6,12 +6,34 @@ import { apiRequest } from './apiClient';
  */
 export function normalizeUser(rawUser) {
   if (!rawUser || typeof rawUser !== 'object') return null;
+  const rawPrefs =
+    rawUser.alert_preferences && typeof rawUser.alert_preferences === 'object'
+      ? rawUser.alert_preferences
+      : {};
   return {
     id: rawUser.id,
     full_name: rawUser.full_name || '',
     name: rawUser.full_name || '',
     email: rawUser.email || '',
     phone: rawUser.phone || '',
+    location: rawUser.location || '',
+    bio: rawUser.bio || '',
+    has_password:
+      typeof rawUser.has_password === 'boolean' ? rawUser.has_password : true,
+    alert_preferences: {
+      email_alerts:
+        typeof rawPrefs.email_alerts === 'boolean'
+          ? rawPrefs.email_alerts
+          : true,
+      high_risk_push:
+        typeof rawPrefs.high_risk_push === 'boolean'
+          ? rawPrefs.high_risk_push
+          : true,
+      weekly_digest:
+        typeof rawPrefs.weekly_digest === 'boolean'
+          ? rawPrefs.weekly_digest
+          : false,
+    },
     role: rawUser.role || 'user',
     is_active: Boolean(rawUser.is_active),
     created_at: rawUser.created_at || null,
@@ -46,11 +68,12 @@ export async function login({ email, password }) {
     ...response,
     accessToken: response?.data?.access_token || '',
     user: normalizeUser(response?.data?.user),
+    session: response?.data?.session || null,
   };
 }
 
 export async function googleLogin(idToken) {
-  // Never decode or trust Google token claims client-side; send straight to backend.
+  // Never decode or trust Firebase/Google token claims client-side; send straight to backend.
   const response = await apiRequest('/auth/google', {
     method: 'POST',
     body: { id_token: idToken },
@@ -60,6 +83,7 @@ export async function googleLogin(idToken) {
     ...response,
     accessToken: response?.data?.access_token || '',
     user: normalizeUser(response?.data?.user),
+    session: response?.data?.session || null,
   };
 }
 
@@ -75,10 +99,25 @@ export async function getCurrentUser() {
   const response = await apiRequest('/auth/me', {
     method: 'GET',
     auth: true,
+    // Handled inside AuthContext.hydrateSession() after sequence check so a
+    // stale 401 from an older token can never clear a newer authenticated session.
+    skipUnauthorizedHandler: true,
   });
   return {
     ...response,
     user: normalizeUser(response?.data?.user),
+    session: response?.data?.session || null,
+  };
+}
+
+export async function keepAliveSession() {
+  const response = await apiRequest('/auth/session/keepalive', {
+    method: 'POST',
+    auth: true,
+  });
+  return {
+    ...response,
+    session: response?.data?.session || null,
   };
 }
 
