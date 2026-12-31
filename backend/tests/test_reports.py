@@ -115,9 +115,20 @@ class Phase4FakeCollection(FakeCollection):
                 return copy.deepcopy(doc)
         return None
 
-    def find(self, query: dict[str, Any]) -> FakeCursor:
+    def find(
+        self,
+        query: dict[str, Any],
+        projection: dict[str, Any] | None = None,
+    ) -> FakeCursor:
         self.op_log.append(("find", copy.deepcopy(query)))
         matched = [copy.deepcopy(doc) for doc in self.docs if _matches_query(doc, query)]
+        if projection:
+            include_keys = {k for k, v in projection.items() if v}
+            if include_keys:
+                matched = [
+                    {k: v for k, v in doc.items() if k == "_id" or k in include_keys}
+                    for doc in matched
+                ]
         return FakeCursor(matched, log=self.op_log)
 
     def count_documents(self, query: dict[str, Any]) -> int:

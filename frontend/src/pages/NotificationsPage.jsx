@@ -29,6 +29,7 @@ export default function NotificationsPage() {
     notificationsError,
     unreadCount,
     refreshNotifications,
+    setNotificationsViewActive,
     markNotificationRead,
     markAllNotificationsRead,
     deleteNotification,
@@ -54,6 +55,18 @@ export default function NotificationsPage() {
   useEffect(() => {
     loadPage();
   }, [loadPage]);
+
+  useEffect(() => {
+    if (typeof setNotificationsViewActive !== 'function') return undefined;
+    setNotificationsViewActive(true, {
+      filter,
+      page,
+      limit: NOTIFICATIONS_PAGE_SIZE,
+    });
+    return () => {
+      setNotificationsViewActive(false);
+    };
+  }, [filter, page, setNotificationsViewActive]);
 
   const handleFilterChange = (nextFilter) => {
     if (nextFilter === filter) return;

@@ -16,6 +16,13 @@ from app.models.notification_model import (
     utc_now,
 )
 from app.services.auth_service import ServiceResult
+from app.sockets import (
+    EVENT_NOTIFICATION_DELETED,
+    EVENT_NOTIFICATION_NEW,
+    EVENT_NOTIFICATION_READ,
+    EVENT_NOTIFICATION_READ_ALL,
+    emit_notification_event,
+)
 from app.utils.report_validators import (
     parse_notification_list_params,
     parse_object_id,
@@ -40,6 +47,18 @@ def _to_utc(dt: Any) -> datetime:
     return datetime.min.replace(tzinfo=timezone.utc)
 
 
+def _safe_unread_count(db: Any, user_id: str) -> int | None:
+    """Return unread count for socket payloads without failing the caller."""
+    try:
+        return int(
+            db[NOTIFICATIONS_COLLECTION].count_documents(
+                {"user_id": user_id, "read": False}
+            )
+        )
+    except PyMongoError:
+        return None
+
+
 def create_notification(
     user_id: str,
     notification_type: str,
@@ -62,12 +81,19 @@ def create_notification(
     try:
         result = db[NOTIFICATIONS_COLLECTION].insert_one(doc)
         doc["_id"] = result.inserted_id
-        return serialize_notification(doc)
+        serialized = serialize_notification(doc)
     except PyMongoError as exc:
         current_app.logger.error(
             "Failed to create notification (%s).", type(exc).__name__
         )
         return None
+
+    unread_count = _safe_unread_count(db, user_id)
+    payload: dict[str, Any] = {"notification": serialized}
+    if unread_count is not None:
+        payload["unread_count"] = unread_count
+    emit_notification_event(user_id, EVENT_NOTIFICATION_NEW, payload)
+    return serialized
 
 
 def list_notifications(user_id: str, args: dict[str, str]) -> ServiceResult:
@@ -195,6 +221,7 @@ def mark_notification_read(user_id: str, notification_id: str) -> ServiceResult:
                 status_code=404,
             )
 
+        was_modified = False
         if not doc.get("read", False):
             now = utc_now()
             result = db[NOTIFICATIONS_COLLECTION].update_one(
@@ -204,6 +231,7 @@ def mark_notification_read(user_id: str, notification_id: str) -> ServiceResult:
             if result.modified_count > 0:
                 doc["read"] = True
                 doc["read_at"] = now
+                was_modified = True
             else:
                 refreshed = db[NOTIFICATIONS_COLLECTION].find_one(
                     {"_id": oid, "user_id": user_id}
@@ -221,10 +249,18 @@ def mark_notification_read(user_id: str, notification_id: str) -> ServiceResult:
             status_code=500,
         )
 
+    serialized = serialize_notification(doc)
+    if was_modified:
+        unread_count = _safe_unread_count(db, user_id)
+        payload: dict[str, Any] = {"notification": serialized}
+        if unread_count is not None:
+            payload["unread_count"] = unread_count
+        emit_notification_event(user_id, EVENT_NOTIFICATION_READ, payload)
+
     return ServiceResult(
         ok=True,
         message="Notification marked as read.",
-        data={"notification": serialize_notification(doc)},
+        data={"notification": serialized},
         status_code=200,
     )
 
@@ -252,11 +288,19 @@ def mark_all_notifications_read(user_id: str) -> ServiceResult:
             status_code=500,
         )
 
+    modified_count = int(result.modified_count)
+    if modified_count > 0:
+        emit_notification_event(
+            user_id,
+            EVENT_NOTIFICATION_READ_ALL,
+            {"modified_count": modified_count, "unread_count": 0},
+        )
+
     return ServiceResult(
         ok=True,
         message="All notifications marked as read.",
         data={
-            "modified_count": int(result.modified_count),
+            "modified_count": modified_count,
             "unread_count": 0,
         },
         status_code=200,
@@ -300,6 +344,12 @@ def delete_notification(user_id: str, notification_id: str) -> ServiceResult:
             message="Notification not found.",
             status_code=404,
         )
+
+    unread_count = _safe_unread_count(db, user_id)
+    payload: dict[str, Any] = {"id": notification_id}
+    if unread_count is not None:
+        payload["unread_count"] = unread_count
+    emit_notification_event(user_id, EVENT_NOTIFICATION_DELETED, payload)
 
     return ServiceResult(
         ok=True,

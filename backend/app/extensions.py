@@ -10,6 +10,7 @@ from flask_cors import CORS
 from flask_jwt_extended import JWTManager, get_jwt_identity
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
+from flask_socketio import SocketIO
 from pymongo import ASCENDING, DESCENDING, MongoClient
 from pymongo.database import Database
 from pymongo.errors import ConfigurationError, PyMongoError
@@ -29,6 +30,9 @@ cors = CORS()
 
 # JSON Web Token authentication manager
 jwt = JWTManager()
+
+# Shared real-time notification Socket.IO extension (initialized in create_app)
+socketio = SocketIO()
 
 
 def user_or_ip_rate_limit_key() -> str:

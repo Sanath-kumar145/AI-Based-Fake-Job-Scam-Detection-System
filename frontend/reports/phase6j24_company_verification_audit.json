@@ -1,0 +1,87 @@
+{
+  "audit": "Company Verification Feature Audit",
+  "date": "2026-12-31",
+  "git_checkpoint": "e020574",
+  "audit_mode": "read_only",
+  "source_files_modified": false,
+  "production_ml_artifacts_modified": false,
+  "active_v1_model": {
+    "artifact": "backend/ml/artifacts/serving_aligned_pipeline.joblib",
+    "model_version": "emscad-tfidf-v1.0",
+    "modified": false
+  },
+  "overall_status": "PARTIALLY IMPLEMENTED",
+  "external_sources_currently_integrated": [],
+  "existing_functionality": [
+    "Company-name completeness check reported strictly as +0 unverified evidence warning (rules_engine.py:920-952)",
+    "Safe organizational domain normalization handling subdomains and 19 multi-part suffixes (_extract_org_domain, _domains_match)",
+    "Trusted ATS exact/subdomain matching across 16 platforms preventing lookalike bypasses (TRUSTED_ATS_DOMAINS)",
+    "Application-link and job-URL domain mismatch detection against website (+24 URL score, medium warning)",
+    "URL metadata heuristics: 13 URL_SHORTENERS, 9 SUSPICIOUS_TLDS (+18 supporting), punycode/IDN xn-- (low standalone; +20 same-URL corroborated), raw IP (+36), userinfo @ (+32), excessive non-ACE hyphens (+14), HTTP (+30), non-standard ports (+0 warning), URL dedup",
+    "Email-domain checks: 7 FREE_EMAIL_DOMAINS (score 82), domain mismatch (score 70), matching corporate email (score 6), corporate without website (score 24), missing email (35 text / 15 URL)",
+    "Hybrid integration weights: text 0.45, url 0.25, email 0.15, salary 0.07, contact 0.08, +12 payment+unverified-channel bonus",
+    "Persisted & returned in MongoDB analyses as warnings[], verification[] (4 items), feature_breakdown[], entities.company",
+    "Displayed in ResultPage.jsx under 'Company & Link Verification' with Passed/Warning/Failed badges"
+  ],
+  "gaps": [
+    { "id": "CV-01", "severity": "high", "summary": "No official external corporate-registry verification", "location": "backend/app/" },
+    { "id": "CV-02", "severity": "high", "summary": "No domain ownership, RDAP/WHOIS age, or DNS MX/SPF/DMARC verification; clean phishing domain with HTTPS + matching email passes both metadata checks", "location": "backend/app/services/rules_engine.py:478-619,959-1039" },
+    { "id": "CV-03", "severity": "medium", "summary": "When website is omitted and job_url is a trusted ATS host, website_domain falls back to ATS host and can falsely flag corporate email mismatch", "location": "backend/app/services/rules_engine.py:694" },
+    { "id": "CV-04", "severity": "medium", "summary": "No structured 3-state company_verification object separating verified metadata signals, suspicious signals, and unverified/unavailable checks", "location": "backend/app/models/analysis_model.py:61-65" },
+    { "id": "CV-05", "severity": "medium", "summary": "ResultPage checklist uses Passed/Warning/Failed without an explicit Unverified / Not Checked Externally status or disclaimer", "location": "frontend/src/pages/ResultPage.jsx:504-543" },
+    { "id": "CV-06", "severity": "low_medium", "summary": "No company-name vs website-domain consistency advisory or ATS tenant-slug check", "location": "backend/app/services/rules_engine.py:689-725" },
+    { "id": "CV-07", "severity": "low", "summary": "FREE_EMAIL_DOMAINS covers only 7 providers (omits proton.me, live.com, msn.com, ymail.com, zoho.com, mail.com, gmx.com, yandex.com, rediffmail.com)", "location": "backend/app/services/rules_engine.py:73-83" },
+    { "id": "CV-08", "severity": "low", "summary": "has_non_standard_port emits a warning but is omitted from the URL Shortener & TLD Check warn branch", "location": "backend/app/services/rules_engine.py:998-1036" },
+    { "id": "CV-09", "severity": "medium", "summary": "test_rules_engine.py covers keywords/negation only; missing tests for CV-03, CV-08, structured unverified schema, and ResultPage Unverified disclosure", "location": "backend/tests/" },
+    { "id": "CV-10", "severity": "low", "summary": "_MULTI_PART_PUBLIC_SUFFIXES covers 19 suffixes rather than full Public Suffix List", "location": "backend/app/services/rules_engine.py:136-156" }
+  ],
+  "security_and_privacy": [
+    "Never claim a company is genuine solely because a website exists, uses HTTPS, or matches an email domain",
+    "Never fetch user-submitted URLs directly without strict SSRF blocking, DNS rebinding protection, redirect caps, and timeouts",
+    "Transmit only normalized public domain names or company legal names to any optional external source (no descriptions, emails, or PII)",
+    "Rate-limit and cache external lookups; fail open strictly to 'unverified' without penalizing risk score on errors or timeouts"
+  ],
+  "recommended_implementation": {
+    "phase_a_no_external_deps": [
+      "Fix CV-03 (exclude trusted ATS job_url from website_domain fallback for email mismatch)",
+      "Fix CV-08 (include has_non_standard_port in URL checklist warn condition)",
+      "Add backward-compatible company_verification object with checked_metadata_signals, suspicious_signals, and unverified_checks (CV-04)",
+      "Update ResultPage.jsx with explicit Unverified / Not Checked Externally pill and disclosure (CV-05)",
+      "Consider +0 company-name vs domain advisory (CV-06) and FREE_EMAIL_DOMAINS review (CV-07) without altering scoring weights or ML thresholds"
+    ],
+    "phase_b_optional_free_public_lookups": [
+      "RDAP domain registration age (free, no API key, domain-only, 24h cached, 3s timeout, supporting signal only)",
+      "Passive DNS MX/SPF/DMARC check (free, optional dnspython if approved, domain-only, fail-open)",
+      "Feature-flagged public registries (US SEC EDGAR, UK Companies House) explicitly reporting unavailable outside supported jurisdictions"
+    ]
+  },
+  "external_data_sources": [
+    { "name": "RDAP (rdap.org / IANA)", "cost": "free", "api_key_required": false, "coverage": "global_domains_age_only", "recommended": true },
+    { "name": "DNS MX/SPF/DMARC", "cost": "free", "api_key_required": false, "coverage": "global_domains", "recommended": true },
+    { "name": "US SEC EDGAR", "cost": "free", "api_key_required": false, "coverage": "us_public_companies_only", "recommended": false },
+    { "name": "UK Companies House", "cost": "free", "api_key_required": true, "coverage": "uk_registered_entities_only", "recommended": false },
+    { "name": "OpenCorporates / Paid KYB", "cost": "paid", "api_key_required": true, "coverage": "global", "recommended": false }
+  ],
+  "files_to_change_for_phase_a": [
+    "backend/app/services/rules_engine.py",
+    "backend/app/models/analysis_model.py",
+    "frontend/src/services/analysisService.js",
+    "frontend/src/pages/ResultPage.jsx",
+    "backend/tests/test_rules_engine.py",
+    "backend/tests/test_analyses.py",
+    "frontend/tests/pages.test.jsx"
+  ],
+  "required_tests": [
+    "Trusted ATS job_url with omitted website + corporate email triggers no false mismatch warning (CV-03)",
+    "Non-standard port URL sets URL checklist status to warn (CV-08)",
+    "Clean custom domain + matching email still marks official registry/RDAP/DNS as unverified",
+    "Missing company_name and website yields +0 penalty and explicit unverified evidence",
+    "Legacy analysis documents missing company_verification serialize and render safely",
+    "ResultPage displays Unverified / Not Checked Externally status and disclosure",
+    "All existing Phase 3D.1-3D.3 calibration, threshold, and payment safeguard tests remain unchanged and passing"
+  ],
+  "deliverables_created": [
+    "frontend/reports/phase6j24_company_verification_audit.md",
+    "frontend/reports/phase6j24_company_verification_audit.json"
+  ]
+}

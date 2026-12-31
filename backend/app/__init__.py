@@ -15,9 +15,10 @@ from werkzeug.exceptions import (
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from app.config import get_config
-from app.extensions import cors, init_mongo, jwt, limiter
+from app.extensions import cors, init_mongo, jwt, limiter, socketio
 from app.middleware.auth_middleware import register_jwt_callbacks
 from app.routes import register_routes
+from app.sockets import register_socket_handlers
 
 
 def _json_error(message: str, error: str, status_code: int) -> tuple[Response, int]:
@@ -290,5 +291,37 @@ def create_app(config_name: str | None = None) -> Flask:
     register_routes(app)
     register_error_handlers(app)
     _register_security_headers(app, is_production=is_production)
+
+    # Initialize Socket.IO after Flask extensions and routes are registered.
+    allowed_origins = list(app.config.get("CORS_ORIGINS") or [])
+    if is_production and any(origin.strip() == "*" for origin in allowed_origins):
+        raise RuntimeError(
+            "Wildcard CORS origin '*' is not allowed in production."
+        )
+
+    explicit_queue = (app.config.get("SOCKETIO_MESSAGE_QUEUE") or "").strip()
+    if app.config.get("TESTING"):
+        socket_message_queue: str | None = None
+    elif explicit_queue:
+        socket_message_queue = explicit_queue
+    elif is_redis_uri:
+        socket_message_queue = storage_uri
+    else:
+        socket_message_queue = None
+
+    socketio.init_app(
+        app,
+        cors_allowed_origins=allowed_origins,
+        async_mode=app.config.get("SOCKETIO_ASYNC_MODE", "threading"),
+        message_queue=socket_message_queue,
+        logger=False,
+        engineio_logger=False,
+        **(
+            {"client_manager": None}
+            if socket_message_queue is None
+            else {}
+        ),
+    )
+    register_socket_handlers()
 
     return app

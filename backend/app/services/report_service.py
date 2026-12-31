@@ -15,7 +15,9 @@ from app.models.notification_model import (
     NOTIFICATION_TYPE_DANGER,
     NOTIFICATION_TYPE_INFO,
     NOTIFICATION_TYPE_SUCCESS,
+    NOTIFICATION_TYPE_WARNING,
 )
+from app.models.user_model import ROLE_ADMIN, USERS_COLLECTION
 from app.models.report_model import (
     REPORT_STATUS_CONFIRMED_SCAM,
     REPORT_STATUS_DISMISSED,
@@ -77,6 +79,43 @@ def _to_utc(dt: Any) -> datetime:
     if isinstance(dt, datetime):
         return dt if dt.tzinfo is not None else dt.replace(tzinfo=timezone.utc)
     return datetime.min.replace(tzinfo=timezone.utc)
+
+
+def _notify_admins_new_report(db: Any, submitter_id: str) -> None:
+    """Create and emit a warning notification for each active admin account."""
+    try:
+        admin_docs = list(
+            db[USERS_COLLECTION].find(
+                {"role": ROLE_ADMIN, "is_active": True},
+                {"_id": 1},
+            )
+        )
+    except Exception as exc:
+        current_app.logger.warning(
+            "Could not look up active admins for report notification (%s).",
+            type(exc).__name__,
+        )
+        return
+
+    seen_admin_ids: set[str] = set()
+    for admin_doc in admin_docs:
+        raw_id = admin_doc.get("_id")
+        if raw_id is None:
+            continue
+        admin_id = str(raw_id)
+        if admin_id == submitter_id or admin_id in seen_admin_ids:
+            continue
+        seen_admin_ids.add(admin_id)
+        create_notification(
+            user_id=admin_id,
+            notification_type=NOTIFICATION_TYPE_WARNING,
+            title="New Suspicious Job Report",
+            message=(
+                "A new suspicious job report has been submitted "
+                "and is waiting for review."
+            ),
+            link="/admin",
+        )
 
 
 def create_report(user_doc: dict[str, Any], payload: dict[str, Any]) -> ServiceResult:
@@ -214,6 +253,7 @@ def create_report(user_doc: dict[str, Any], payload: dict[str, Any]) -> ServiceR
         ),
         link=f"/results/{analysis_id}" if analysis_id else None,
     )
+    _notify_admins_new_report(db, user_id)
 
     return ServiceResult(
         ok=True,

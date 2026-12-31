@@ -9,6 +9,11 @@ import React, {
 import * as analysisService from '../services/analysisService';
 import * as notificationService from '../services/notificationService';
 import * as reportService from '../services/reportService';
+import { getAccessToken } from '../services/apiClient';
+import {
+  createNotificationSocket,
+  disconnectNotificationSocket,
+} from '../services/socketClient';
 import { useAuth } from './AuthContext';
 
 const EMPTY_SUMMARY = {
@@ -41,6 +46,16 @@ export function DataProvider({ children }) {
   const reportSeqRef = useRef(0);
   const notifSeqRef = useRef(0);
   const unreadSeqRef = useRef(0);
+  const activeSocketRef = useRef(null);
+  const notifViewRef = useRef({
+    active: false,
+    filter: 'all',
+    page: 1,
+    limit: 20,
+  });
+  const seenNotifIdsRef = useRef(new Set());
+  const deletedNotifIdsRef = useRef(new Set());
+  const prevSessionKeyRef = useRef(`${currentUserId || ''}|${isAuthenticated}`);
 
   // Real per-user reports loaded strictly from the Flask API (never seeded mock data).
   const [reports, setReports] = useState([]);
@@ -57,12 +72,24 @@ export function DataProvider({ children }) {
   const [notificationsLoading, setNotificationsLoading] = useState(false);
   const [notificationsError, setNotificationsError] = useState('');
 
-  // Immediately clear user-specific analysis, report, and notification state on logout or account switch.
+  // Immediately clear user-specific state on logout or account switch (skip initial mount
+  // so child page effects that start fetching in the same commit are not invalidated).
   useEffect(() => {
+    const nextKey = `${currentUserId || ''}|${isAuthenticated}`;
+    if (prevSessionKeyRef.current === nextKey) {
+      return;
+    }
+    prevSessionKeyRef.current = nextKey;
     requestSeqRef.current += 1;
     reportSeqRef.current += 1;
     notifSeqRef.current += 1;
     unreadSeqRef.current += 1;
+    seenNotifIdsRef.current.clear();
+    deletedNotifIdsRef.current.clear();
+    if (activeSocketRef.current) {
+      disconnectNotificationSocket(activeSocketRef.current);
+      activeSocketRef.current = null;
+    }
     setAnalyses([]);
     setAnalysisSummary(EMPTY_SUMMARY);
     setAnalysesError('');
@@ -118,6 +145,9 @@ export function DataProvider({ children }) {
           limit,
         });
         if (seq === notifSeqRef.current) {
+          result.items.forEach((item) => {
+            if (item?.id) seenNotifIdsRef.current.add(item.id);
+          });
           setNotifications(result.items);
           setNotificationsPagination(result.pagination);
           setUnreadCount(result.unreadCount);
@@ -141,6 +171,20 @@ export function DataProvider({ children }) {
     [authLoading, isAuthenticated]
   );
 
+  const setNotificationsViewActive = useCallback((active, params = {}) => {
+    notifViewRef.current = active
+      ? {
+          active: true,
+          filter: params.filter === 'unread' ? 'unread' : 'all',
+          page: Number(params.page || 1),
+          limit: Number(params.limit || 20),
+        }
+      : {
+          ...notifViewRef.current,
+          active: false,
+        };
+  }, []);
+
   // Hydrate unread badge once auth is ready, and refresh lightly when the tab becomes visible.
   useEffect(() => {
     if (authLoading || !isAuthenticated) return undefined;
@@ -156,6 +200,202 @@ export function DataProvider({ children }) {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
   }, [authLoading, isAuthenticated, currentUserId, refreshUnreadCount]);
+
+  // Real-time Socket.IO lifecycle scoped strictly to the authenticated user session.
+  useEffect(() => {
+    if (authLoading || !isAuthenticated || !currentUserId) {
+      if (activeSocketRef.current) {
+        disconnectNotificationSocket(activeSocketRef.current);
+        activeSocketRef.current = null;
+      }
+      return undefined;
+    }
+
+    if (!getAccessToken()) {
+      return undefined;
+    }
+
+    let disposed = false;
+    if (activeSocketRef.current) {
+      disconnectNotificationSocket(activeSocketRef.current);
+      activeSocketRef.current = null;
+    }
+
+    const socket = createNotificationSocket();
+    activeSocketRef.current = socket;
+
+    const reconcileFromRest = () => {
+      if (disposed) return;
+      refreshUnreadCount();
+      const view = notifViewRef.current;
+      if (view.active) {
+        refreshNotifications({
+          filter: view.filter,
+          page: view.page,
+          limit: view.limit,
+        }).catch(() => {
+          // Silent fallback; existing REST error handling covers active page requests.
+        });
+      }
+    };
+
+    const handleNotificationNew = (payload) => {
+      if (disposed) return;
+      const incoming = notificationService.normalizeNotification(
+        payload?.notification
+      );
+      if (!incoming?.id) return;
+
+      const alreadySeen = seenNotifIdsRef.current.has(incoming.id);
+      seenNotifIdsRef.current.add(incoming.id);
+
+      const view = notifViewRef.current;
+      const matchesActiveFilter = view.filter === 'all' || !incoming.read;
+      if (view.active && view.page === 1 && matchesActiveFilter) {
+        setNotifications((prev) => {
+          if (prev.some((item) => item.id === incoming.id)) return prev;
+          return [incoming, ...prev].slice(0, view.limit);
+        });
+      }
+
+      if (!alreadySeen) {
+        setNotificationsAllTotal((prev) => prev + 1);
+        if (matchesActiveFilter) {
+          setNotificationsPagination((prev) => {
+            const nextTotal = prev.total + 1;
+            const limit = Math.max(1, prev.limit || view.limit || 20);
+            return {
+              ...prev,
+              total: nextTotal,
+              totalPages: Math.ceil(nextTotal / limit),
+            };
+          });
+        }
+      }
+
+      if (typeof payload?.unread_count === 'number') {
+        unreadSeqRef.current += 1;
+        setUnreadCount(Math.max(0, payload.unread_count));
+      } else if (!alreadySeen && !incoming.read) {
+        setUnreadCount((prev) => prev + 1);
+      }
+    };
+
+    const handleNotificationRead = (payload) => {
+      if (disposed) return;
+      const updated = notificationService.normalizeNotification(
+        payload?.notification
+      );
+      const targetId = updated?.id || payload?.id;
+      if (!targetId) return;
+
+      const view = notifViewRef.current;
+      setNotifications((prev) => {
+        if (view.active && view.filter === 'unread') {
+          return prev.filter((item) => item.id !== targetId);
+        }
+        return prev.map((item) =>
+          item.id === targetId
+            ? updated || {
+                ...item,
+                read: true,
+                readAt: item.readAt || new Date().toISOString(),
+              }
+            : item
+        );
+      });
+
+      if (typeof payload?.unread_count === 'number') {
+        unreadSeqRef.current += 1;
+        setUnreadCount(Math.max(0, payload.unread_count));
+      }
+    };
+
+    const handleNotificationReadAll = (payload) => {
+      if (disposed) return;
+      unreadSeqRef.current += 1;
+      setUnreadCount(
+        typeof payload?.unread_count === 'number'
+          ? Math.max(0, payload.unread_count)
+          : 0
+      );
+
+      const view = notifViewRef.current;
+      if (view.active && view.filter === 'unread') {
+        setNotifications([]);
+        setNotificationsPagination((prev) => ({
+          ...prev,
+          total: 0,
+          totalPages: 0,
+        }));
+      } else {
+        setNotifications((prev) =>
+          prev.map((item) => ({
+            ...item,
+            read: true,
+            readAt: item.readAt || new Date().toISOString(),
+          }))
+        );
+      }
+    };
+
+    const handleNotificationDeleted = (payload) => {
+      if (disposed) return;
+      const deletedId = payload?.id;
+      if (!deletedId) return;
+
+      const alreadyHandled = deletedNotifIdsRef.current.has(deletedId);
+      deletedNotifIdsRef.current.add(deletedId);
+
+      setNotifications((prev) => prev.filter((item) => item.id !== deletedId));
+      if (!alreadyHandled) {
+        setNotificationsAllTotal((prev) => Math.max(0, prev - 1));
+        setNotificationsPagination((prev) => {
+          const nextTotal = Math.max(0, prev.total - 1);
+          const limit = Math.max(1, prev.limit || notifViewRef.current.limit || 20);
+          return {
+            ...prev,
+            total: nextTotal,
+            totalPages: nextTotal > 0 ? Math.ceil(nextTotal / limit) : 0,
+          };
+        });
+      }
+
+      if (typeof payload?.unread_count === 'number') {
+        unreadSeqRef.current += 1;
+        setUnreadCount(Math.max(0, payload.unread_count));
+      }
+    };
+
+    socket.on('connect', reconcileFromRest);
+    socket.on('connect_error', () => {
+      // Silently fall back to REST without surfacing connection error banners.
+    });
+    socket.on('notification:new', handleNotificationNew);
+    socket.on('notification:read', handleNotificationRead);
+    socket.on('notification:read_all', handleNotificationReadAll);
+    socket.on('notification:deleted', handleNotificationDeleted);
+
+    try {
+      socket.connect();
+    } catch {
+      // Preserve existing REST functionality when Socket.IO cannot initialize.
+    }
+
+    return () => {
+      disposed = true;
+      disconnectNotificationSocket(socket);
+      if (activeSocketRef.current === socket) {
+        activeSocketRef.current = null;
+      }
+    };
+  }, [
+    authLoading,
+    isAuthenticated,
+    currentUserId,
+    refreshUnreadCount,
+    refreshNotifications,
+  ]);
 
   const refreshAnalyses = useCallback(
     async (params = { page: 1, limit: 6 }) => {
@@ -338,13 +578,22 @@ export function DataProvider({ children }) {
     });
 
     await notificationService.deleteNotification(id);
+    const alreadyDeleted = deletedNotifIdsRef.current.has(id);
+    deletedNotifIdsRef.current.add(id);
     setNotifications((prev) => prev.filter((n) => n.id !== id));
-    setNotificationsPagination((prev) => ({
-      ...prev,
-      total: Math.max(0, prev.total - 1),
-    }));
-    setNotificationsAllTotal((prev) => Math.max(0, prev - 1));
-    if (wasUnread) {
+    if (!alreadyDeleted) {
+      setNotificationsPagination((prev) => {
+        const nextTotal = Math.max(0, prev.total - 1);
+        const limit = Math.max(1, prev.limit || notifViewRef.current.limit || 20);
+        return {
+          ...prev,
+          total: nextTotal,
+          totalPages: nextTotal > 0 ? Math.ceil(nextTotal / limit) : 0,
+        };
+      });
+      setNotificationsAllTotal((prev) => Math.max(0, prev - 1));
+    }
+    if (wasUnread && !alreadyDeleted) {
       setUnreadCount((prev) => Math.max(0, prev - 1));
     }
     refreshUnreadCount();
@@ -375,6 +624,7 @@ export function DataProvider({ children }) {
         submitReport,
         refreshNotifications,
         refreshUnreadCount,
+        setNotificationsViewActive,
         markNotificationRead,
         markAllNotificationsRead,
         deleteNotification,

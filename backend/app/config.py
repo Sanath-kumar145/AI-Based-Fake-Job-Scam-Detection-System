@@ -220,6 +220,13 @@ class BaseConfig:
         "RATE_LIMIT_REPORTS_CREATE", "10 per hour"
     ).strip() or "10 per hour"
 
+    # Real-time Socket.IO configuration (threading mode for Python 3.13 compatibility)
+    SOCKETIO_ENABLED: bool = _parse_bool(os.getenv("SOCKETIO_ENABLED"), True)
+    SOCKETIO_ASYNC_MODE: str = "threading"
+    SOCKETIO_MESSAGE_QUEUE: str | None = (
+        os.getenv("SOCKETIO_MESSAGE_QUEUE") or ""
+    ).strip() or None
+
 
 class DevelopmentConfig(BaseConfig):
     """Configuration for local development."""
@@ -250,6 +257,9 @@ class TestingConfig(BaseConfig):
     RATE_LIMIT_STORAGE_URI: str = "memory://"
     RATE_LIMIT_REQUIRE_REDIS: bool = False
     TRUSTED_PROXY_COUNT: int = 0
+    # Keep Socket.IO disabled by default in isolated unit tests; socket tests opt in explicitly.
+    SOCKETIO_ENABLED: bool = False
+    SOCKETIO_MESSAGE_QUEUE: str | None = None
     # Disable exception propagation in tests that explicitly check 500 handlers
     # on a per-test basis when needed.
 
